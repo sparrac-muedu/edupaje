@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#090A0C">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="EduPaje - Panel docente con acceso rápido a Plumier XXI y Redar">
+    <title>EduPaje · Panel docente</title>
+    
+    <!-- Manifiesto PWA e Iconos estáticos -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        bgMain: '#090A0C',
+                        bgCard: '#111317',
+                        bgCardHover: '#16191F',
+                        borderSubtle: '#1E222A',
+                        accentBlue: '#3B82F6',
+                        accentGreen: '#10B981',
+                        accentGray: '#6B7280',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Estilo personalizado para el slider de hora demo */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #2563EB;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 8px rgba(37, 99, 235, 0.5);
+        }
+        html.dark input[type=range]::-webkit-slider-thumb {
+            background: #3B82F6;
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #CBD5E1;
+            border-radius: 2px;
+        }
+        html.dark input[type=range]::-webkit-slider-runnable-track {
+            background: #1E222A;
+        }
+
+        /* Animación suave para toast */
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-enter {
+            animation: slideUpFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center bg-[#F8FAFC] dark:bg-[#090A0C] text-[#0F172A] dark:text-[#F3F4F6] selection:bg-blue-500/30">
+
+    <!-- Contenedor principal adaptativo: Móvil (1 col) -> Tablet (2 cols) -> Portátil/Escritorio (Panorámico / Semanal) -->
+    <div class="w-full max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl min-h-screen bg-[#F8FAFC] dark:bg-[#090A0C] sm:border-x md:border-x-0 border-[#E2E8F0] dark:border-[#1E222A] flex flex-col px-4 md:px-6 lg:px-8 pt-5 pb-24 md:pb-10 relative transition-all duration-200">
+
+        <!-- CABECERA SUPERIOR -->
+        <header class="flex items-center justify-between mb-6 md:pb-4 md:border-b md:border-[#E2E8F0] dark:md:border-[#1E222A]">
+            <div class="flex items-center gap-3">
+                <div id="header-app-icon" class="w-11 h-11 rounded-xl bg-[#2563EB] flex items-center justify-center shadow-lg shadow-blue-600/20 dark:shadow-blue-900/20 shrink-0 text-white">
+                    <!-- Icono dinámico según selección de EduPaje -->
+                    <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg md:text-xl font-bold tracking-tight text-[#0F172A] dark:text-white leading-none">EduPaje</h1>
+                        <span class="hidden md:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#3B82F6] border border-blue-200 dark:border-blue-800/50">
+                            IES Juan de la Cierva
+                        </span>
+                    </div>
+                    <p class="text-xs text-[#475569] dark:text-gray-400 mt-1 font-medium">Tu asistente docente</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 md:gap-2">
+                <!-- Botón Instalación Nativa PWA (se muestra automáticamente cuando Chrome/Android lo permite) -->
+                <button onclick="triggerPWAInstall()" id="btn-install-header" class="hidden px-2.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold items-center gap-1.5 shadow-sm transition-colors">
+                    <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Instalar</span>
+                </button>
+
+                <!-- Selector Vista Día / Semana (visible en Tablet y Portátil) -->
+                <div class="hidden md:flex items-center bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg p-0.5 mr-1">
+                    <button onclick="setLayoutView('day')" id="btn-view-day" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all flex items-center gap-1.5">
+                        <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                        <span>Jornada</span>
+                    </button>
+                    <button onclick="setLayoutView('week')" id="btn-view-week" class="px-2.5 py-1 rounded-md text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center gap-1.5">
+                        <i data-lucide="columns-3" class="w-3.5 h-3.5"></i>
+                        <span>Semana</span>
+                    </button>
+                </div>
+
+                <!-- Botón Selector de Tema (Sol / Luna) -->
+                <button onclick="toggleTheme()" id="btn-theme" title="Cambiar entre tema claro y oscuro" class="p-2 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+                </button>
+
+                <!-- Botón Notificaciones -->
+                <button onclick="toggleNotifications()" id="btn-notif" title="Activar avisos 5 min antes" class="p-2 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors relative">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    <span id="notif-dot" class="hidden absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-[#22C55E]"></span>
+                </button>
+
+                <!-- Botón Editar / CSV -->
+                <button onclick="openModal('modal-schedule')" title="Gestionar Horario y CSV" class="p-2 md:px-3 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors flex items-center gap-1.5">
+                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                    <span class="hidden lg:inline text-xs font-medium">Horario / CSV</span>
+                </button>
+
+                <!-- Botón Calendario Escolar -->
+                <button onclick="openModal('modal-calendar')" title="Calendario escolar, festivos y evaluaciones" class="p-2 md:px-3 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors flex items-center gap-1.5 relative">
+                    <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                    <span class="hidden lg:inline text-xs font-medium">Calendario</span>
+                </button>
+
+                <!-- Botón Ajustes / Backup / PWA -->
+                <button onclick="openModal('modal-settings')" title="Configuración, Backup y PWA" class="p-2 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- CONTENEDOR ADAPTATIVO DE DOS COLUMNAS EN TABLET/PORTÁTIL -->
+        <div id="workspace-grid" class="flex-1 flex flex-col md:grid md:grid-cols-12 md:gap-6 lg:gap-8 items-start">
+
+            <!-- COLUMNA IZQUIERDA (Sidebar fijo en Tablet/Portátil): Reloj, Simulador, Leyenda y Accesos Directos -->
+            <aside id="left-sidebar" class="w-full md:col-span-5 lg:col-span-4 md:sticky md:top-6 flex flex-col gap-4 mb-4 md:mb-0">
+                
+                <!-- Tarjeta de Estado y Reloj -->
+                <section class="md:bg-white md:dark:bg-[#111317] md:border md:border-[#E2E8F0] md:dark:border-[#1E222A] md:rounded-2xl md:p-5 md:shadow-2xs">
+                    <div class="flex items-center justify-between">
+                        <span id="current-day-label" class="text-[11px] font-semibold tracking-wider text-[#475569] dark:text-gray-400 uppercase">JORNADA · MARTES</span>
+                        
+                        <!-- Selector Modo Real / Demo (Pulsa para alternar al simulador en cualquier momento) -->
+                        <button onclick="toggleDemoMode()" id="badge-mode" title="Pulsa para alternar entre hora real y simulador" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/80 text-[#16A34A] dark:text-[#22C55E] border border-emerald-200 dark:border-emerald-800/50 flex items-center gap-1.5 transition-all hover:opacity-90">
+                            <span id="badge-mode-dot" class="w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-[#22C55E] animate-pulse"></span>
+                            <span id="badge-mode-text">En vivo</span>
+                        </button>
+                    </div>
+
+                    <!-- Reloj Principal -->
+                    <div class="flex items-baseline justify-between mt-1.5">
+                        <div id="clock-display" class="text-4xl md:text-5xl font-bold tracking-tight text-[#0F172A] dark:text-white tabular-nums">--:--</div>
+                        <span id="next-event-countdown" class="text-xs text-[#475569] dark:text-gray-400 font-medium">Sincronizando...</span>
+                    </div>
+
+                    <!-- Subtítulo fecha / control deslizante de simulación -->
+                    <div class="mt-2.5">
+                        <div id="demo-controls" class="hidden bg-white dark:bg-[#121418] md:bg-[#F8FAFC] md:dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-2.5 mt-2 shadow-2xs dark:shadow-none">
+                            <div class="flex items-center justify-between text-[11px] text-[#475569] dark:text-gray-400 mb-1.5">
+                                <span class="flex items-center gap-1">
+                                    <i data-lucide="clock" class="w-3 h-3 text-[#2563EB] dark:text-[#3B82F6]"></i>
+                                    Simulador horario
+                                </span>
+                                <button onclick="setDemoMinutes(637)" class="text-[#2563EB] dark:text-[#3B82F6] hover:underline font-medium">10:37</button>
+                            </div>
+                            <input type="range" id="demo-slider" min="480" max="900" value="637" oninput="onDemoSliderChange(this.value)" class="w-full">
+                            <div class="flex justify-between text-[10px] text-slate-400 dark:text-gray-500 mt-1 font-mono">
+                                <span>08:00</span>
+                                <span>10:00</span>
+                                <span>12:00</span>
+                                <span>15:00</span>
+                            </div>
+                        </div>
+
+                        <div id="real-date-display" class="flex items-center justify-between text-xs text-[#475569] dark:text-gray-400 mt-2">
+                            <div class="flex items-center gap-1.5">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 dark:text-gray-500"></i>
+                                <span id="real-date-text">Hora sincronizada con el dispositivo</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta Resumen Sesión Activa (Visible en Tablet y Portátil) -->
+                    <div id="sidebar-active-summary" class="hidden md:block mt-4 pt-4 border-t border-[#E2E8F0] dark:border-[#1E222A]">
+                        <!-- Se rellena por JS con acceso directo a la clase/guardia actual -->
+                    </div>
+                </section>
+
+                <!-- Leyenda y Accesos Rápidos en Sidebar (Solo Tablet y Portátil) -->
+                <div class="hidden md:flex flex-col gap-3 bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 shadow-2xs">
+                    <span class="text-[11px] font-semibold tracking-wider text-[#475569] dark:text-gray-400 uppercase">Accesos institucionales</span>
+                    <div class="grid grid-cols-1 gap-2">
+                        <button onclick="openExternalPortal('plumier')" class="w-full py-2.5 px-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#090A0C] hover:bg-blue-50/70 dark:hover:bg-blue-950/30 border border-[#E2E8F0] dark:border-[#1E222A] flex items-center justify-between text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6] transition-colors">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="book-open" class="w-4 h-4"></i>
+                                <span>Plumier XXI · Registro Faltas</span>
+                            </span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-70"></i>
+                        </button>
+                        <button onclick="openExternalPortal('redar')" class="w-full py-2.5 px-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#090A0C] hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30 border border-[#E2E8F0] dark:border-[#1E222A] flex items-center justify-between text-xs font-semibold text-[#16A34A] dark:text-[#22C55E] transition-colors">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                                <span>Redar · Gestión de Guardias</span>
+                            </span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-70"></i>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- COLUMNA DERECHA: Selector de días + Lista de Franjas o Cuadrícula Semanal -->
+            <div id="right-main-column" class="w-full md:col-span-7 lg:col-span-8 flex flex-col">
+                
+                <!-- Barra superior de días y leyenda -->
+                <div id="day-controls-bar" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                    <!-- SELECTOR DE DÍAS DE LA SEMANA -->
+                    <nav id="day-selector-nav" class="grid grid-cols-5 gap-1.5 sm:w-auto sm:min-w-[300px]" aria-label="Días de la semana">
+                        <button onclick="selectDay('Lun')" data-day="Lun" class="day-tab py-2 px-3 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Lun</button>
+                        <button onclick="selectDay('Mar')" data-day="Mar" class="day-tab py-2 px-3 rounded-full text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white shadow-sm transition-all">Mar</button>
+                        <button onclick="selectDay('Mié')" data-day="Mié" class="day-tab py-2 px-3 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Mié</button>
+                        <button onclick="selectDay('Jue')" data-day="Jue" class="day-tab py-2 px-3 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Jue</button>
+                        <button onclick="selectDay('Vie')" data-day="Vie" class="day-tab py-2 px-3 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Vie</button>
+                    </nav>
+
+                    <!-- LEYENDA COMPACTA -->
+                    <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-[#475569] dark:text-gray-400 px-0.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#2563EB] dark:bg-[#3B82F6]"></span>
+                            <span>Clase</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#16A34A] dark:bg-[#22C55E]"></span>
+                            <span>Guardia</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#7C3AED] dark:bg-[#8B5CF6]"></span>
+                            <span>Reunión / Tutoría</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-[#6B7280]"></span>
+                            <span>Libre / recreo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LISTA DE FRANJAS HORARIAS (Vista Jornada) -->
+                <main id="schedule-container" class="flex flex-col gap-2.5 flex-1">
+                    <!-- Las tarjetas se renderizan dinámicamente aquí -->
+                </main>
+
+                <!-- CUADRÍCULA SEMANAL (Vista Semana para Tablet horizontal y Portátil) -->
+                <section id="week-grid-container" class="hidden grid-cols-1 md:grid-cols-5 gap-3 flex-1">
+                    <!-- Se renderiza dinámicamente en modo Semana -->
+                </section>
+            </div>
+        </div>
+
+        <!-- BARRA INFERIOR DE ACCESO RÁPIDO (Solo Móvil < 768px) -->
+        <footer class="md:hidden fixed bottom-0 left-0 right-0 flex justify-center pointer-events-none z-20">
+            <div class="w-full max-w-md bg-[#F8FAFC]/90 dark:bg-[#090A0C]/90 backdrop-blur-md border-t border-[#E2E8F0] dark:border-[#1E222A] px-4 py-2.5 flex items-center justify-between pointer-events-auto transition-colors duration-200">
+                <button onclick="openExternalPortal('plumier')" class="flex-1 mr-2 py-2 px-3 rounded-xl bg-white dark:bg-[#121418] hover:bg-slate-50 dark:hover:bg-[#191D24] border border-[#E2E8F0] dark:border-[#1E222A] flex items-center justify-center gap-2 text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6] shadow-2xs dark:shadow-none transition-colors">
+                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                    <span>Plumier XXI</span>
+                </button>
+                <button onclick="openExternalPortal('redar')" class="flex-1 ml-2 py-2 px-3 rounded-xl bg-white dark:bg-[#121418] hover:bg-slate-50 dark:hover:bg-[#191D24] border border-[#E2E8F0] dark:border-[#1E222A] flex items-center justify-center gap-2 text-xs font-semibold text-[#16A34A] dark:text-[#22C55E] shadow-2xs dark:shadow-none transition-colors">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    <span>Redar Guardias</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: CAMBIO DE AULA / TAREAS PENDIENTES -->
+    <!-- ========================================== -->
+    <div id="modal-room-override" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] w-full max-w-md rounded-2xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-[#0F172A] dark:text-white">Notas y tareas de la sesión</h3>
+                    <p id="override-subtitle" class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">Matemáticas · 1.º ESO A</p>
+                </div>
+                <button onclick="closeModal('modal-room-override')" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white bg-slate-100 dark:bg-[#1A1D24]">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Bloque A: Recordatorios persistentes (no caducan hasta tacharlos) -->
+                <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
+                            <i data-lucide="check-square" class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#3B82F6]"></i>
+                            Recordatorios pendientes (persistentes)
+                        </label>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <select id="new-task-scope" onchange="toggleTaskDateInput()" class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                            <option value="group">Todo el grupo</option>
+                            <option value="slot">Solo esta franja</option>
+                            <option value="date">Fecha concreta</option>
+                        </select>
+                        <input type="date" id="new-task-date" class="hidden bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-[11px] text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                    </div>
+                    <div class="flex gap-1.5">
+                        <input type="text" id="new-task-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addSessionTask();}" placeholder="Ej. Recoger autorizaciones / Corregir examen" class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                        <button type="button" onclick="addSessionTask()" class="px-3 py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shrink-0">
+                            Añadir
+                        </button>
+                    </div>
+                    <div id="session-tasks-list" class="space-y-1.5 pt-1">
+                        <!-- Se llena por JS -->
+                    </div>
+                </div>
+
+                <!-- Bloque B: Cambio puntual de hoy (caduca mañana) -->
+                <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3.5 space-y-2.5">
+                    <label class="block text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-amber-500"></i>
+                        Cambio puntual de hoy (caduca mañana)
+                    </label>
+                    <input type="text" id="override-input" placeholder="Ej. Cambio a Aula Plumier 2 / Cubrir 3.º B" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3.5 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]">
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="clearRoomOverride()" class="px-3 py-2 rounded-lg bg-slate-200/70 dark:bg-[#1A1D24] text-[11px] font-medium text-[#475569] dark:text-gray-300 hover:text-[#0F172A] dark:hover:text-white">
+                            Quitar aviso
+                        </button>
+                        <button onclick="clearAllOverridesToday()" class="px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-[11px] font-medium text-amber-700 dark:text-amber-300 hover:opacity-90">
+                            Limpiar todos hoy
+                        </button>
+                        <button onclick="saveRoomOverride()" class="flex-1 py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-xs font-semibold text-white">
+                            Guardar cambio
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: GESTIÓN DE HORARIO Y CSV          -->
+    <!-- ========================================== -->
+    <div id="modal-schedule" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] w-full max-w-md rounded-2xl p-5 max-h-[90vh] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between mb-4 shrink-0">
+                <div>
+                    <h3 class="text-base font-bold text-[#0F172A] dark:text-white">Gestionar Horario</h3>
+                    <p class="text-xs text-[#475569] dark:text-gray-400">Edita sesiones o importa tu CSV</p>
+                </div>
+                <button onclick="closeModal('modal-schedule')" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white bg-slate-100 dark:bg-[#1A1D24]">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Herramientas CSV -->
+            <div class="grid grid-cols-3 gap-2 mb-4 shrink-0">
+                <label class="cursor-pointer bg-[#F8FAFC] dark:bg-[#181B22] hover:bg-slate-100 dark:hover:bg-[#1F232C] border border-[#E2E8F0] dark:border-[#262B36] rounded-xl p-2.5 flex flex-col items-center justify-center text-center gap-1 transition-colors">
+                    <i data-lucide="upload" class="w-4 h-4 text-[#2563EB] dark:text-[#3B82F6]"></i>
+                    <span class="text-[11px] font-medium text-[#0F172A] dark:text-gray-200">Importar CSV</span>
+                    <input type="file" id="csv-file-input" accept=".csv" class="hidden" onchange="handleCSVUpload(event)">
+                </label>
+
+                <button onclick="exportCSV()" class="bg-[#F8FAFC] dark:bg-[#181B22] hover:bg-slate-100 dark:hover:bg-[#1F232C] border border-[#E2E8F0] dark:border-[#262B36] rounded-xl p-2.5 flex flex-col items-center justify-center text-center gap-1 transition-colors">
+                    <i data-lucide="download" class="w-4 h-4 text-[#16A34A] dark:text-[#22C55E]"></i>
+                    <span class="text-[11px] font-medium text-[#0F172A] dark:text-gray-200">Exportar CSV</span>
+                </button>
+
+                <button onclick="downloadCSVTemplate()" class="bg-[#F8FAFC] dark:bg-[#181B22] hover:bg-slate-100 dark:hover:bg-[#1F232C] border border-[#E2E8F0] dark:border-[#262B36] rounded-xl p-2.5 flex flex-col items-center justify-center text-center gap-1 transition-colors">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-amber-500 dark:text-amber-400"></i>
+                    <span class="text-[11px] font-medium text-[#0F172A] dark:text-gray-200">Plantilla CSV</span>
+                </button>
+            </div>
+
+            <!-- Formulario Añadir / Editar Sesión -->
+            <form id="session-form" onsubmit="saveSession(event)" class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3.5 mb-4 space-y-2.5 shrink-0">
+                <input type="hidden" id="edit-session-id">
+                <div class="flex items-center justify-between">
+                    <span id="form-title" class="text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6]">Nueva franja horaria</span>
+                    <button type="button" id="btn-cancel-edit" onclick="resetSessionForm()" class="hidden text-[11px] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white">Cancelar edición</button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Día</label>
+                        <select id="sess-day" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                            <option value="Lun">Lun</option>
+                            <option value="Mar">Mar</option>
+                            <option value="Mié">Mié</option>
+                            <option value="Jue">Jue</option>
+                            <option value="Vie">Vie</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Inicio</label>
+                        <input type="time" id="sess-start" required value="08:15" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Fin</label>
+                        <input type="time" id="sess-end" required value="09:10" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Tipo</label>
+                        <select id="sess-type" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                            <option value="class">Clase (Plumier)</option>
+                            <option value="guard">Guardia (Redar)</option>
+                            <option value="meeting">Reunión / Tutoría</option>
+                            <option value="free">Libre / Recreo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Materia / Título</label>
+                        <input type="text" id="sess-title" required placeholder="Ej. Matemáticas" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Grupo / Tipo guardia</label>
+                        <input type="text" id="sess-group" placeholder="Ej. 1.º ESO A" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Aula / Zona</label>
+                        <input type="text" id="sess-room" placeholder="Ej. Aula 2.4" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-xs font-semibold text-white transition-colors">
+                    Guardar franja
+                </button>
+            </form>
+
+            <!-- Lista editable del día seleccionado -->
+            <div class="overflow-y-auto flex-1 pr-1 space-y-1.5" id="modal-sessions-list">
+                <!-- Se llena por JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: AJUSTES, BACKUP JSON Y PWA        -->
+    <!-- ========================================== -->
+    <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] w-full max-w-md rounded-2xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-[#0F172A] dark:text-white">Configuración, Backup y PWA</h3>
+                    <p class="text-xs text-[#475569] dark:text-gray-400">Enlaces institucionales y copia de seguridad</p>
+                </div>
+                <button onclick="closeModal('modal-settings')" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white bg-slate-100 dark:bg-[#1A1D24]">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Botón Instalación Directa PWA (visible si el navegador lo soporta) -->
+                <div id="pwa-install-card" class="hidden bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold text-[#2563EB] dark:text-[#3B82F6] flex items-center gap-1.5">
+                            <i data-lucide="smartphone" class="w-4 h-4"></i>
+                            Instalar EduPaje en este dispositivo
+                        </h4>
+                    </div>
+                    <p class="text-[11px] text-[#475569] dark:text-gray-300 leading-relaxed">
+                        Instala EduPaje como aplicación nativa a pantalla completa y con acceso sin conexión.
+                    </p>
+                    <button onclick="triggerPWAInstall()" class="w-full py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shadow-sm">
+                        Instalar App ahora
+                    </button>
+                </div>
+
+                <!-- Selector de Icono EduPaje -->
+                <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#3B82F6]"></i>
+                            Icono de EduPaje (5 propuestas)
+                        </h4>
+                        <button onclick="downloadSelectedIconSVG()" class="text-[11px] font-medium text-[#2563EB] dark:text-[#3B82F6] hover:underline">
+                            Descargar icon.svg
+                        </button>
+                    </div>
+                    <div id="icon-selector-grid" class="grid grid-cols-5 gap-2">
+                        <!-- Se rellena dinámicamente con las 5 opciones -->
+                    </div>
+                    <p id="icon-selected-desc" class="text-[11px] text-[#475569] dark:text-gray-400">
+                        1. Escudo del Paje: Protección y guardias con verificación rápida.
+                    </p>
+                </div>
+
+                <!-- Enlaces -->
+                <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3.5 space-y-3">
+                    <h4 class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
+                        <i data-lucide="link" class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#3B82F6]"></i>
+                        Enlaces directos (Deep Links)
+                    </h4>
+                    <div>
+                        <label class="block text-[11px] text-[#475569] dark:text-gray-400 mb-1">URL Plumier XXI (Faltas de asistencia)</label>
+                        <input type="url" id="setting-plumier-url" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-[#475569] dark:text-gray-400 mb-1">URL Redar (Registro de guardias)</label>
+                        <input type="url" id="setting-redar-url" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#16A34A]">
+                    </div>
+                    <button onclick="saveSettings()" class="w-full py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-xs font-semibold text-white">
+                        Guardar URLs
+                    </button>
+                </div>
+
+                <!-- Copia de Seguridad Completa JSON -->
+                <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3.5 space-y-2.5">
+                    <h4 class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
+                        <i data-lucide="database-backup" class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400"></i>
+                        Copia de seguridad completa (.json)
+                    </h4>
+                    <p class="text-[11px] text-[#475569] dark:text-gray-400 leading-relaxed">
+                        Exporta o importa tu horario, URLs personalizadas y preferencias entre tu móvil, tablet y portátil.
+                    </p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="exportBackupJSON()" class="py-2 px-3 rounded-lg bg-white dark:bg-[#181B22] hover:bg-slate-100 dark:hover:bg-[#20242E] border border-[#E2E8F0] dark:border-[#262B36] text-xs font-medium text-[#0F172A] dark:text-white flex items-center justify-center gap-1.5">
+                            <i data-lucide="download" class="w-3.5 h-3.5 text-[#2563EB]"></i>
+                            <span>Exportar JSON</span>
+                        </button>
+                        <label class="cursor-pointer py-2 px-3 rounded-lg bg-white dark:bg-[#181B22] hover:bg-slate-100 dark:hover:bg-[#20242E] border border-[#E2E8F0] dark:border-[#262B36] text-xs font-medium text-[#0F172A] dark:text-white flex items-center justify-center gap-1.5">
+                            <i data-lucide="upload" class="w-3.5 h-3.5 text-[#16A34A]"></i>
+                            <span>Restaurar JSON</span>
+                            <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Notificaciones -->
+                <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
+                            <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-[#16A34A] dark:text-[#22C55E]"></i>
+                            Avisos antes de clase (5 min)
+                        </h4>
+                        <span id="notif-status-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-gray-800 text-[#475569] dark:text-gray-400">Desactivado</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="toggleNotifications(true)" class="flex-1 py-2 rounded-lg bg-white dark:bg-[#181B22] hover:bg-slate-100 dark:hover:bg-[#20242E] border border-[#E2E8F0] dark:border-[#262B36] text-xs font-medium text-[#0F172A] dark:text-white">
+                            Activar permisos
+                        </button>
+                        <button onclick="sendTestNotification()" class="px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800/50 text-xs font-medium text-[#16A34A] dark:text-[#22C55E]">
+                            Probar aviso
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Guía Instalación Manual Android -->
+                <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3.5 space-y-2">
+                    <h4 class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-slate-500"></i>
+                        Instalación manual en Android
+                    </h4>
+                    <ol class="text-[11px] text-[#475569] dark:text-gray-400 space-y-1 list-decimal list-inside leading-relaxed">
+                        <li>Abre EduPaje en <strong>Google Chrome</strong> (alojada en HTTPS).</li>
+                        <li>Pulsa el menú de los <strong>tres puntos (⋮)</strong> arriba a la derecha.</li>
+                        <li>Selecciona <strong>"Añadir a pantalla de inicio"</strong> o <strong>"Instalar aplicación"</strong>.</li>
+                    </ol>
+                </div>
+
+                <!-- Restaurar datos demo -->
+                <div class="pt-1 flex justify-between items-center">
+                    <button onclick="resetToDefaultData()" class="text-[11px] text-red-600 dark:text-red-400 hover:underline">
+                        Restaurar horario de ejemplo
+                    </button>
+                    <span class="text-[11px] text-[#475569] dark:text-gray-500">EduPaje v1.4 PWA</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 4: CALENDARIO ESCOLAR DEL CURSO      -->
+    <!-- ========================================== -->
+    <div id="modal-calendar" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] w-full max-w-lg rounded-2xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-[#0F172A] dark:text-white">Calendario del Curso</h3>
+                    <p class="text-xs text-[#475569] dark:text-gray-400">Días no lectivos, evaluaciones y hitos del centro</p>
+                </div>
+                <button onclick="closeModal('modal-calendar')" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white bg-slate-100 dark:bg-[#1A1D24]">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Navegación del mes -->
+            <div class="flex items-center justify-between bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3 py-2 mb-3">
+                <button onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-[#1A1D24] text-[#475569] dark:text-gray-300">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <span id="calendar-month-label" class="text-sm font-bold text-[#0F172A] dark:text-white capitalize">Diciembre 2026</span>
+                <button onclick="changeCalendarMonth(1)" class="p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-[#1A1D24] text-[#475569] dark:text-gray-300">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Leyenda del calendario -->
+            <div class="flex flex-wrap items-center gap-3 text-[11px] text-[#475569] dark:text-gray-400 mb-3 px-1">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>No lectivo / Festivo</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Evaluación / Notas</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#2563EB]"></span>Evento / Claustro</span>
+            </div>
+
+            <!-- Cabecera días semana -->
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">
+                <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span class="text-rose-500/80">S</span><span class="text-rose-500/80">D</span>
+            </div>
+
+            <!-- Cuadrícula de días -->
+            <div id="calendar-days-grid" class="grid grid-cols-7 gap-1 mb-4">
+                <!-- Se genera dinámicamente -->
+            </div>
+
+            <!-- Formulario rápido para añadir/editar fecha -->
+            <form onsubmit="saveCalendarEvent(event)" class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3.5 space-y-2.5 mb-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6]">Marcar fecha en el calendario</span>
+                    <button type="button" onclick="loadDefaultSchoolCalendar()" class="text-[11px] text-[#475569] dark:text-gray-400 hover:underline">Cargar festivos curso</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Fecha</label>
+                        <input type="date" id="cal-event-date" required class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Categoría</label>
+                        <select id="cal-event-type" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                            <option value="holiday">Día no lectivo / Festivo</option>
+                            <option value="eval">Evaluación / Entrega notas</option>
+                            <option value="event">Claustro / Actividad</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="cal-event-title" required placeholder="Ej. Puente Inmaculada / 1.ª Evaluación" class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                    <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shrink-0">Guardar</button>
+                </div>
+            </form>
+
+            <!-- Lista de eventos del mes actual -->
+            <div id="calendar-month-events" class="space-y-1.5">
+                <!-- Se llena dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN RÁPIDA -->
+    <div id="toast-container" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-max max-w-[92vw]"></div>
+
+    <script>
+        // =========================================================================
+        // 1. CONFIGURACIÓN INICIAL Y DATOS POR DEFECTO
+        // =========================================================================
+        const DEFAULT_SETTINGS = {
+            plumierUrl: 'https://profesores.murciaeduca.es/GICWeb/skips.ctrl',
+            redarUrl: 'https://iesjuandelaciervatotana.redar.es/',
+            notificationsEnabled: false,
+            theme: 'dark',
+            iconId: 'shield'
+        };
+
+        const EDUPAJE_ICONS = [
+            {
+                id: 'shield',
+                name: '1. Escudo del Paje',
+                desc: '1. Escudo del Paje: Heráldica docente con marca de control y guardias.',
+                headerSvg: `<svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>`,
+                fullSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><path d="M256 106L128 158v104c0 88 54.6 168.4 128 194 73.4-25.6 128-106 128-194V158L256 106z" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linejoin="round"/><path d="M204 260l38 38 72-76" fill="none" stroke="#22C55E" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+            },
+            {
+                id: 'scroll',
+                name: '2. Pergamino Real',
+                desc: '2. Pergamino Real: El paje mensajero que despliega tu horario diario.',
+                headerSvg: `<svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M10 8h5"/><path d="M10 12h5"/></svg>`,
+                fullSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#1E40AF"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><rect x="144" y="112" width="224" height="288" rx="32" fill="#FFFFFF"/><path d="M192 184h128M192 248h128M192 312h80" stroke="#2563EB" stroke-width="26" stroke-linecap="round"/><circle cx="352" cy="368" r="46" fill="#22C55E"/><path d="M334 368l14 14 26-28" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+            },
+            {
+                id: 'feather',
+                name: '3. Sombrero y Pluma',
+                desc: '3. Sombrero y Pluma: Guiño clásico al paje mensajero con pluma de anotación.',
+                headerSvg: `<svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>`,
+                fullSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1D4ED8"/><stop offset="100%" stop-color="#312E81"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><path d="M372 132c-46-24-112-6-158 40L128 258v110h110l86-86c46-46 64-112 48-150z" fill="#FFFFFF"/><path d="M112 392L292 212" stroke="#3B82F6" stroke-width="24" stroke-linecap="round"/></svg>`
+            },
+            {
+                id: 'chronos',
+                name: '4. Reloj Heráldico',
+                desc: '4. Reloj Heráldico: Puntualidad exacta entre cambios de clase y guardia.',
+                headerSvg: `<svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/><path d="M12 2v3"/></svg>`,
+                fullSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#0F172A"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><rect x="216" y="88" width="80" height="28" rx="14" fill="#93C5FD"/><circle cx="256" cy="276" r="144" fill="none" stroke="#FFFFFF" stroke-width="28"/><path d="M256 196v80l54 44" fill="none" stroke="#22C55E" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+            },
+            {
+                id: 'monogram',
+                name: '5. Monograma eP',
+                desc: '5. Monograma eP: Minimalista, moderno y de alta legibilidad en Android.',
+                headerSvg: `<svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14H4.5a3.5 3.5 0 1 1 3.2-4.9"/><path d="M14 19V7h3.5a3.5 3.5 0 0 1 0 7H14"/></svg>`,
+                fullSvg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><text x="256" y="318" font-family="Inter, system-ui, sans-serif" font-size="210" font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="-8">eP</text><circle cx="388" cy="144" r="24" fill="#22C55E"/></svg>`
+            }
+        ];
+
+        const DEFAULT_SCHEDULE = [
+            // LUNES
+            { id: 'lun-1', day: 'Lun', start: '08:15', end: '09:10', type: 'class', title: 'Matemáticas', group: '2.º ESO B', room: 'Aula 1.2' },
+            { id: 'lun-2', day: 'Lun', start: '09:10', end: '10:05', type: 'class', title: 'Matemáticas', group: '1.º ESO A', room: 'Aula 2.4' },
+            { id: 'lun-3', day: 'Lun', start: '10:05', end: '11:00', type: 'meeting', title: 'Reunión de Departamento', group: 'Depto. Matemáticas', room: 'Sala Prof.' },
+            { id: 'lun-4', day: 'Lun', start: '11:00', end: '11:30', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
+            { id: 'lun-5', day: 'Lun', start: '11:30', end: '12:25', type: 'guard', title: 'Guardia', group: 'Guardia de recreo / aula', room: 'Patio Norte' },
+            { id: 'lun-6', day: 'Lun', start: '12:25', end: '13:20', type: 'class', title: 'Matemáticas Académicas', group: '4.º ESO A', room: 'Aula 3.1' },
+
+            // MARTES
+            { id: 'mar-1', day: 'Mar', start: '08:15', end: '09:10', type: 'class', title: 'Matemáticas', group: '1.º ESO A', room: 'Aula 2.4' },
+            { id: 'mar-2', day: 'Mar', start: '09:10', end: '10:05', type: 'class', title: 'Matemáticas', group: '2.º ESO B', room: 'Aula 1.2' },
+            { id: 'mar-3', day: 'Mar', start: '10:05', end: '11:00', type: 'guard', title: 'Guardia', group: 'Guardia de aula', room: 'Pasillo 1' },
+            { id: 'mar-4', day: 'Mar', start: '11:00', end: '11:55', type: 'class', title: 'Matemáticas', group: '3.º ESO A', room: 'Aula 2.1' },
+            { id: 'mar-5', day: 'Mar', start: '11:55', end: '12:25', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Cafetería' },
+            { id: 'mar-6', day: 'Mar', start: '12:25', end: '13:20', type: 'class', title: 'Matemáticas Académicas', group: '4.º ESO A', room: 'Aula 3.1' },
+
+            // MIÉRCOLES
+            { id: 'mie-1', day: 'Mié', start: '08:15', end: '09:10', type: 'guard', title: 'Guardia', group: 'Guardia de biblioteca', room: 'Biblioteca' },
+            { id: 'mie-2', day: 'Mié', start: '09:10', end: '10:05', type: 'class', title: 'Matemáticas', group: '3.º ESO A', room: 'Aula 2.1' },
+            { id: 'mie-3', day: 'Mié', start: '10:05', end: '11:00', type: 'class', title: 'Matemáticas', group: '1.º ESO A', room: 'Aula 2.4' },
+            { id: 'mie-4', day: 'Mié', start: '11:00', end: '11:30', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
+            { id: 'mie-5', day: 'Mié', start: '11:30', end: '12:25', type: 'class', title: 'Matemáticas', group: '2.º ESO B', room: 'Aula 1.2' },
+            { id: 'mie-6', day: 'Mié', start: '12:25', end: '13:20', type: 'meeting', title: 'Atención a Familias', group: 'Tutoría 2.º ESO B', room: 'Despacho 2' },
+
+            // JUEVES
+            { id: 'jue-1', day: 'Jue', start: '08:15', end: '09:10', type: 'class', title: 'Matemáticas Académicas', group: '4.º ESO A', room: 'Aula 3.1' },
+            { id: 'jue-2', day: 'Jue', start: '09:10', end: '10:05', type: 'meeting', title: 'Reunión de Tutores', group: 'Equipo Docente 2.º ESO', room: 'Sala Juntas' },
+            { id: 'jue-3', day: 'Jue', start: '10:05', end: '11:00', type: 'class', title: 'Matemáticas', group: '1.º ESO A', room: 'Aula 2.4' },
+            { id: 'jue-4', day: 'Jue', start: '11:00', end: '11:30', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
+            { id: 'jue-5', day: 'Jue', start: '11:30', end: '12:25', type: 'guard', title: 'Guardia', group: 'Guardia de aula', room: 'Pasillo 2' },
+            { id: 'jue-6', day: 'Jue', start: '12:25', end: '13:20', type: 'class', title: 'Matemáticas', group: '3.º ESO A', room: 'Aula 2.1' },
+
+            // VIERNES
+            { id: 'vie-1', day: 'Vie', start: '08:15', end: '09:10', type: 'class', title: 'Matemáticas', group: '3.º ESO A', room: 'Aula 2.1' },
+            { id: 'vie-2', day: 'Vie', start: '09:10', end: '10:05', type: 'class', title: 'Matemáticas Académicas', group: '4.º ESO A', room: 'Aula 3.1' },
+            { id: 'vie-3', day: 'Vie', start: '10:05', end: '11:00', type: 'class', title: 'Matemáticas', group: '2.º ESO B', room: 'Aula 1.2' },
+            { id: 'vie-4', day: 'Vie', start: '11:00', end: '11:30', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
+            { id: 'vie-5', day: 'Vie', start: '11:30', end: '12:25', type: 'free', title: 'Libre / Preparación', group: 'Depto. Matemáticas', room: 'Sala Prof.' }
+        ];
+
+        const DEFAULT_SCHOOL_CALENDAR = [
+            { date: '2026-10-12', type: 'holiday', title: 'Fiesta Nacional de España' },
+            { date: '2026-11-02', type: 'holiday', title: 'Día no lectivo (Todos los Santos)' },
+            { date: '2026-12-07', type: 'holiday', title: 'Día no lectivo · Puente Constitución' },
+            { date: '2026-12-08', type: 'holiday', title: 'Inmaculada Concepción' },
+            { date: '2026-12-16', type: 'eval', title: 'Sesiones 1.ª Evaluación' },
+            { date: '2026-12-23', type: 'holiday', title: 'Inicio Vacaciones de Navidad' },
+            { date: '2026-12-24', type: 'holiday', title: 'Vacaciones de Navidad' },
+            { date: '2026-12-25', type: 'holiday', title: 'Navidad' },
+            { date: '2026-12-28', type: 'holiday', title: 'Vacaciones de Navidad' },
+            { date: '2026-12-29', type: 'holiday', title: 'Vacaciones de Navidad' },
+            { date: '2026-12-30', type: 'holiday', title: 'Vacaciones de Navidad' },
+            { date: '2026-12-31', type: 'holiday', title: 'Vacaciones de Navidad' },
+            { date: '2027-01-01', type: 'holiday', title: 'Año Nuevo' },
+            { date: '2027-01-04', type: 'holiday', title: 'Vacaciones de Navidad' },
+            { date: '2027-01-05', type: 'holiday', title: 'Vacaciones de Navidad' },
+            { date: '2027-01-06', type: 'holiday', title: 'Epifanía del Señor' },
+            { date: '2027-03-17', type: 'eval', title: 'Sesiones 2.ª Evaluación' },
+            { date: '2027-03-19', type: 'holiday', title: 'San José · Festivo escolar' },
+            { date: '2027-03-22', type: 'holiday', title: 'Vacaciones Semana Santa' },
+            { date: '2027-03-23', type: 'holiday', title: 'Vacaciones Semana Santa' },
+            { date: '2027-03-24', type: 'holiday', title: 'Vacaciones Semana Santa' },
+            { date: '2027-03-25', type: 'holiday', title: 'Jueves Santo' },
+            { date: '2027-03-26', type: 'holiday', title: 'Viernes Santo' },
+            { date: '2027-05-01', type: 'holiday', title: 'Fiesta del Trabajo' },
+            { date: '2027-06-09', type: 'holiday', title: 'Día de la Región de Murcia' },
+            { date: '2027-06-22', type: 'eval', title: 'Evaluación Final Ordinaria' }
+        ];
+
+        // =========================================================================
+        // 2. ESTADO DE LA APLICACIÓN
+        // =========================================================================
+        let state = {
+            schedule: [],
+            settings: { ...DEFAULT_SETTINGS },
+            overrides: {},
+            overridesDate: '',
+            tasks: {}, // { [sessionId]: [{ id, text, done }] }
+            calendarEvents: [], // [{ date: 'YYYY-MM-DD', type: 'holiday'|'eval'|'event', title }]
+            calendarViewDate: new Date(),
+            selectedDay: 'Mar',
+            lastSyncedRealDay: null,
+            layoutView: 'day', // 'day' | 'week'
+            isDemoMode: false, // Arranque en hora real por defecto
+            demoMinutes: 637,  // 10:37 por defecto al activar simulador
+            activeOverrideId: null,
+            notifiedSessions: new Set(),
+            deferredInstallPrompt: null
+        };
+
+        const DAY_NAMES_FULL = {
+            'Lun': 'LUNES',
+            'Mar': 'MARTES',
+            'Mié': 'MIÉRCOLES',
+            'Jue': 'JUEVES',
+            'Vie': 'VIERNES'
+        };
+
+        // =========================================================================
+        // 3. INICIALIZACIÓN, SERVICE WORKER Y PERSISTENCIA
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            registerServiceWorker();
+            setupInstallPrompt();
+            loadFromStorage();
+            applyTheme(state.settings.theme);
+            applySelectedIcon(state.settings.iconId || 'shield');
+            syncRealTimeDayIfNeeded(true);
+            updateRealDateText();
+            lucide.createIcons();
+            updateUI();
+
+            window.addEventListener('resize', () => {
+                if (window.innerWidth < 768 && state.layoutView === 'week') {
+                    setLayoutView('day', false);
+                }
+            });
+
+            // Reloj en tiempo real cada segundo (sin pisar el día seleccionado manualmente)
+            setInterval(() => {
+                if (!state.isDemoMode) {
+                    checkDailyOverrideExpiration();
+                    syncRealTimeDayIfNeeded(false);
+                    updateRealDateText();
+                    updateUI();
+                    checkUpcomingNotifications();
+                }
+            }, 1000);
+        });
+
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(() => console.log('Service Worker de AulaHub registrado'))
+                    .catch(err => console.warn('Aviso Service Worker:', err));
+            }
+        }
+
+        function setupInstallPrompt() {
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                state.deferredInstallPrompt = e;
+                const headerBtn = document.getElementById('btn-install-header');
+                const modalCard = document.getElementById('pwa-install-card');
+                if (headerBtn) {
+                    headerBtn.classList.remove('hidden');
+                    headerBtn.classList.add('inline-flex');
+                }
+                if (modalCard) modalCard.classList.remove('hidden');
+            });
+
+            window.addEventListener('appinstalled', () => {
+                state.deferredInstallPrompt = null;
+                const headerBtn = document.getElementById('btn-install-header');
+                const modalCard = document.getElementById('pwa-install-card');
+                if (headerBtn) headerBtn.classList.add('hidden');
+                if (modalCard) modalCard.classList.add('hidden');
+                showToast('EduPaje instalada correctamente');
+            });
+        }
+
+        async function triggerPWAInstall() {
+            if (!state.deferredInstallPrompt) {
+                openModal('modal-settings');
+                return;
+            }
+            state.deferredInstallPrompt.prompt();
+            const { outcome } = await state.deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                state.deferredInstallPrompt = null;
+            }
+        }
+
+        function getTodayDateKey() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function checkDailyOverrideExpiration() {
+            const todayKey = getTodayDateKey();
+            if (state.overridesDate && state.overridesDate !== todayKey) {
+                state.overrides = {};
+                state.overridesDate = todayKey;
+                saveToStorage();
+            }
+        }
+
+        function loadFromStorage() {
+            try {
+                const savedSchedule = localStorage.getItem('aulahub_schedule');
+                const savedSettings = localStorage.getItem('aulahub_settings');
+                const savedOverrides = localStorage.getItem('aulahub_overrides');
+                const savedOverridesDate = localStorage.getItem('aulahub_overrides_date');
+                const savedTasks = localStorage.getItem('edupaje_tasks');
+                const savedCalendar = localStorage.getItem('edupaje_calendar');
+                const savedTheme = localStorage.getItem('aulahub_theme');
+
+                state.schedule = savedSchedule ? JSON.parse(savedSchedule) : [...DEFAULT_SCHEDULE];
+                state.settings = savedSettings ? { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) } : { ...DEFAULT_SETTINGS };
+                state.tasks = savedTasks ? JSON.parse(savedTasks) : {};
+                state.calendarEvents = savedCalendar ? JSON.parse(savedCalendar) : [...DEFAULT_SCHOOL_CALENDAR];
+
+                const todayKey = getTodayDateKey();
+                if (savedOverridesDate === todayKey && savedOverrides) {
+                    state.overrides = JSON.parse(savedOverrides);
+                    state.overridesDate = todayKey;
+                } else {
+                    state.overrides = {};
+                    state.overridesDate = todayKey;
+                }
+
+                if (savedTheme) {
+                    state.settings.theme = savedTheme;
+                }
+
+                // Migración de URLs antiguas si existieran
+                if (state.settings.plumierUrl === 'https://plumierxxi.murciaeduca.es/') {
+                    state.settings.plumierUrl = DEFAULT_SETTINGS.plumierUrl;
+                }
+                if (state.settings.redarUrl === 'https://redar.murciaeduca.es/') {
+                    state.settings.redarUrl = DEFAULT_SETTINGS.redarUrl;
+                }
+            } catch (e) {
+                console.error('Error cargando almacenamiento local:', e);
+                state.schedule = [...DEFAULT_SCHEDULE];
+                state.settings = { ...DEFAULT_SETTINGS };
+                state.overrides = {};
+                state.tasks = {};
+                state.calendarEvents = [...DEFAULT_SCHOOL_CALENDAR];
+                state.overridesDate = getTodayDateKey();
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem('aulahub_schedule', JSON.stringify(state.schedule));
+                localStorage.setItem('aulahub_settings', JSON.stringify(state.settings));
+                localStorage.setItem('aulahub_overrides', JSON.stringify(state.overrides));
+                localStorage.setItem('aulahub_overrides_date', state.overridesDate || getTodayDateKey());
+                localStorage.setItem('edupaje_tasks', JSON.stringify(state.tasks));
+                localStorage.setItem('edupaje_calendar', JSON.stringify(state.calendarEvents));
+                localStorage.setItem('aulahub_theme', state.settings.theme);
+            } catch (e) {
+                console.error('Error guardando almacenamiento local:', e);
+            }
+        }
+
+        // =========================================================================
+        // 4. TEMA CLARO / OSCURO
+        // =========================================================================
+        function toggleTheme() {
+            state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+            applyTheme(state.settings.theme);
+            saveToStorage();
+            showToast(state.settings.theme === 'dark' ? 'Tema oscuro activado' : 'Tema claro activado');
+        }
+
+        function applyTheme(theme) {
+            const htmlEl = document.documentElement;
+            const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+
+            if (theme === 'dark') {
+                htmlEl.classList.add('dark');
+                if (metaThemeColor) metaThemeColor.setAttribute('content', '#090A0C');
+            } else {
+                htmlEl.classList.remove('dark');
+                if (metaThemeColor) metaThemeColor.setAttribute('content', '#F8FAFC');
+            }
+        }
+
+        function applySelectedIcon(iconId) {
+            const selected = EDUPAJE_ICONS.find(i => i.id === iconId) || EDUPAJE_ICONS[0];
+            state.settings.iconId = selected.id;
+            const headerBox = document.getElementById('header-app-icon');
+            if (headerBox) {
+                headerBox.innerHTML = selected.headerSvg;
+            }
+            renderIconSelector();
+        }
+
+        function renderIconSelector() {
+            const grid = document.getElementById('icon-selector-grid');
+            const descEl = document.getElementById('icon-selected-desc');
+            if (!grid) return;
+
+            const current = EDUPAJE_ICONS.find(i => i.id === state.settings.iconId) || EDUPAJE_ICONS[0];
+            if (descEl) descEl.textContent = current.desc;
+
+            grid.innerHTML = EDUPAJE_ICONS.map(icon => {
+                const isSelected = icon.id === current.id;
+                return `
+                    <button type="button" onclick="selectAppIcon('${icon.id}')" title="${icon.name}" class="p-2.5 rounded-xl flex items-center justify-center border transition-all ${
+                        isSelected
+                            ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-sm scale-105'
+                            : 'bg-white dark:bg-[#121418] text-[#475569] dark:text-gray-300 border-[#E2E8F0] dark:border-[#1E222A] hover:border-[#2563EB]'
+                    }">
+                        ${icon.headerSvg}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectAppIcon(iconId) {
+            applySelectedIcon(iconId);
+            saveToStorage();
+            showToast('Icono de EduPaje actualizado');
+        }
+
+        function downloadSelectedIconSVG() {
+            const current = EDUPAJE_ICONS.find(i => i.id === state.settings.iconId) || EDUPAJE_ICONS[0];
+            triggerDownload(current.fullSvg, 'icon.svg', 'image/svg+xml');
+            showToast(`Descargado icon.svg (${current.name})`);
+        }
+
+        // =========================================================================
+        // 5. GESTIÓN DEL RELOJ Y MODO SIMULACIÓN (DEMO)
+        // =========================================================================
+        function timeToMinutes(timeStr) {
+            if (!timeStr) return 0;
+            const [h, m] = timeStr.split(':').map(Number);
+            return (h * 60) + (m || 0);
+        }
+
+        function minutesToTime(totalMins) {
+            const h = Math.floor(totalMins / 60);
+            const m = totalMins % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        function getCurrentMinutesAndTime() {
+            if (state.isDemoMode) {
+                return {
+                    minutes: state.demoMinutes,
+                    timeStr: minutesToTime(state.demoMinutes)
+                };
+            }
+            const now = new Date();
+            const mins = now.getHours() * 60 + now.getMinutes();
+            return {
+                minutes: mins,
+                timeStr: minutesToTime(mins)
+            };
+        }
+
+        function updateRealDateText() {
+            const options = { weekday: 'long', day: 'numeric', month: 'long' };
+            const dateStr = new Date().toLocaleDateString('es-ES', options);
+            const el = document.getElementById('real-date-text');
+            if (el) el.textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+        }
+
+        function toggleDemoMode() {
+            state.isDemoMode = !state.isDemoMode;
+            const demoControls = document.getElementById('demo-controls');
+            const realDateDisplay = document.getElementById('real-date-display');
+            const badgeModeText = document.getElementById('badge-mode-text');
+            const badgeMode = document.getElementById('badge-mode');
+            const badgeDot = document.getElementById('badge-mode-dot');
+
+            if (state.isDemoMode) {
+                demoControls.classList.remove('hidden');
+                realDateDisplay.classList.add('hidden');
+                badgeModeText.textContent = `Demo · ${minutesToTime(state.demoMinutes)}`;
+                badgeMode.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 dark:bg-blue-950/80 text-[#2563EB] dark:text-[#3B82F6] border border-blue-200 dark:border-blue-800/50 flex items-center gap-1.5 transition-all';
+                badgeDot.className = 'w-1.5 h-1.5 rounded-full bg-[#2563EB] dark:bg-[#3B82F6]';
+                showToast('Simulador horario activado');
+            } else {
+                demoControls.classList.add('hidden');
+                realDateDisplay.classList.remove('hidden');
+                badgeModeText.textContent = 'En vivo';
+                badgeMode.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/80 text-[#16A34A] dark:text-[#22C55E] border border-emerald-200 dark:border-emerald-800/50 flex items-center gap-1.5 transition-all';
+                badgeDot.className = 'w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-[#22C55E] animate-pulse';
+                syncRealTimeDayIfNeeded(true);
+                updateRealDateText();
+                showToast('Sincronizado con reloj real');
+            }
+            updateUI();
+        }
+
+        function onDemoSliderChange(val) {
+            state.demoMinutes = parseInt(val, 10);
+            document.getElementById('badge-mode-text').textContent = `Demo · ${minutesToTime(state.demoMinutes)}`;
+            updateUI();
+        }
+
+        function setDemoMinutes(mins) {
+            state.demoMinutes = mins;
+            const slider = document.getElementById('demo-slider');
+            if (slider) slider.value = mins;
+            document.getElementById('badge-mode-text').textContent = `Demo · ${minutesToTime(mins)}`;
+            updateUI();
+        }
+
+        function syncRealTimeDayIfNeeded(force = false) {
+            const dayMap = { 1: 'Lun', 2: 'Mar', 3: 'Mié', 4: 'Jue', 5: 'Vie' };
+            const todayNum = new Date().getDay();
+            const currentRealDay = dayMap[todayNum];
+            if (currentRealDay && (force || state.lastSyncedRealDay !== currentRealDay)) {
+                state.selectedDay = currentRealDay;
+                state.lastSyncedRealDay = currentRealDay;
+            }
+        }
+
+        // =========================================================================
+        // 6. TARJETAS DE HORARIO, LÍNEA "AHORA" Y ACCIONES PLUMIER / REDAR
+        // =========================================================================
+        function createNowSeparator(timeStr) {
+            const div = document.createElement('div');
+            div.className = 'flex items-center gap-2.5 my-1 select-none';
+            div.innerHTML = `
+                <div class="h-[2px] flex-1 bg-[#16A34A] dark:bg-[#22C55E] rounded-full opacity-80"></div>
+                <span class="px-3 py-0.5 rounded-full text-[11px] font-bold tracking-wider bg-emerald-50 dark:bg-[#0B2918] text-[#16A34A] dark:text-[#22C55E] border border-emerald-200 dark:border-emerald-800/60 tabular-nums">
+                    AHORA · ${timeStr}
+                </span>
+                <div class="h-[2px] flex-1 bg-[#16A34A] dark:bg-[#22C55E] rounded-full opacity-80"></div>
+            `;
+            return div;
+        }
+
+        function createSessionCard(session, isCurrent) {
+            const card = document.createElement('div');
+            const overrideText = state.overrides[session.id];
+            const sessionTasks = getTasksForSession(session).filter(t => !t.done);
+
+            let barColor = 'bg-slate-400 dark:bg-[#6B7280]';
+            let rightIcon = '';
+            let hoverClass = 'hover:bg-slate-50 dark:hover:bg-[#16191F]';
+
+            if (session.type === 'class') {
+                barColor = 'bg-[#2563EB] dark:bg-[#3B82F6]';
+                rightIcon = `<i data-lucide="book-open" class="w-4 h-4 text-[#2563EB] dark:text-[#3B82F6]"></i>`;
+            } else if (session.type === 'guard') {
+                barColor = 'bg-[#16A34A] dark:bg-[#22C55E]';
+                rightIcon = `
+                    <div class="flex items-center gap-1 text-[#16A34A] dark:text-[#22C55E]">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-75"></i>
+                    </div>
+                `;
+            } else if (session.type === 'meeting') {
+                barColor = 'bg-[#7C3AED] dark:bg-[#8B5CF6]';
+                rightIcon = `<i data-lucide="users" class="w-4 h-4 text-[#7C3AED] dark:text-[#8B5CF6]"></i>`;
+            } else {
+                rightIcon = `<i data-lucide="coffee" class="w-4 h-4 text-slate-400 dark:text-gray-600"></i>`;
+            }
+
+            const borderAndBg = isCurrent
+                ? 'bg-blue-50/70 dark:bg-[#162033] border-2 border-[#2563EB] dark:border-[#3B82F6] shadow-md shadow-blue-500/10'
+                : `bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] ${hoverClass} shadow-2xs dark:shadow-none`;
+
+            card.className = `rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition-all ${borderAndBg}`;
+            card.onclick = () => handleSessionClick(session);
+
+            const subtitleParts = [session.group, session.room].filter(Boolean).join(' · ');
+            const tasksHtml = sessionTasks.length > 0 ? `
+                <div class="flex flex-wrap gap-1.5 mt-1.5">
+                    ${sessionTasks.map(t => {
+                        const scopeTag = t.scope === 'group'
+                            ? `<span class="opacity-75 font-semibold">[${t.groupKey}]</span>`
+                            : (t.scope === 'date' && t.targetDate ? `<span class="opacity-75 font-semibold">[${t.targetDate.slice(8,10)}/${t.targetDate.slice(5,7)}]</span>` : '');
+                        return `
+                            <button type="button" onclick="event.stopPropagation(); toggleSessionTask('${t.bucketKey}', '${t.id}')" title="Pulsa para marcar como completada" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] border border-blue-200 dark:border-blue-800/60 hover:line-through transition-all">
+                                <i data-lucide="square" class="w-2.5 h-2.5 shrink-0"></i>
+                                ${scopeTag}
+                                <span class="truncate max-w-[190px]">${t.text}</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            ` : '';
+
+            card.innerHTML = `
+                <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                    <!-- Horas apiladas -->
+                    <div class="flex flex-col text-left shrink-0 w-11 tabular-nums">
+                        <span class="text-xs font-bold text-[#0F172A] dark:text-white leading-tight">${session.start}</span>
+                        <span class="text-[11px] text-[#475569] dark:text-gray-500 leading-tight mt-0.5">${session.end}</span>
+                    </div>
+
+                    <!-- Barra vertical de estado -->
+                    <div class="w-1 h-9 rounded-full ${barColor} shrink-0"></div>
+
+                    <!-- Contenido principal -->
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-sm font-bold text-[#0F172A] dark:text-white truncate">${session.title}</h2>
+                        </div>
+                        <p class="text-xs text-[#475569] dark:text-gray-400 truncate mt-0.5">${subtitleParts || 'Sin detalles'}</p>
+                        ${overrideText ? `
+                            <div class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50">
+                                <i data-lucide="alert-circle" class="w-3 h-3 shrink-0"></i>
+                                <span class="truncate">${overrideText}</span>
+                            </div>
+                        ` : ''}
+                        ${tasksHtml}
+                    </div>
+                </div>
+
+                <!-- Acciones derecha -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="event.stopPropagation(); openRoomOverride('${session.id}')" title="Anotar tarea pendiente o cambio de aula" class="p-1.5 rounded-lg text-slate-400 dark:text-gray-500 hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E222A] transition-colors relative">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        ${sessionTasks.length > 0 ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#2563EB]"></span>` : ''}
+                    </button>
+                    <div class="pl-0.5">
+                        ${rightIcon}
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        function handleSessionClick(session) {
+            if (session.type === 'class') {
+                const copyText = `${session.group || session.title}${session.room ? ' - ' + session.room : ''}`;
+                copyToClipboard(copyText);
+                showToast(`Copiado "${copyText}" · Abriendo Plumier XXI...`);
+                setTimeout(() => {
+                    window.open(state.settings.plumierUrl, '_blank', 'noopener,noreferrer');
+                }, 350);
+            } else if (session.type === 'guard') {
+                showToast('Abriendo Redar Guardias...');
+                setTimeout(() => {
+                    window.open(state.settings.redarUrl, '_blank', 'noopener,noreferrer');
+                }, 300);
+            } else {
+                openRoomOverride(session.id);
+            }
+        }
+
+        function openExternalPortal(portal) {
+            if (portal === 'plumier') {
+                showToast('Abriendo Plumier XXI (Faltas)...');
+                window.open(state.settings.plumierUrl, '_blank', 'noopener,noreferrer');
+            } else if (portal === 'redar') {
+                showToast('Abriendo Redar...');
+                window.open(state.settings.redarUrl, '_blank', 'noopener,noreferrer');
+            }
+        }
+
+        function copyToClipboard(text) {
+            try {
+                const tempInput = document.createElement('input');
+                tempInput.value = text;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+            } catch (e) {
+                console.warn('No se pudo copiar al portapapeles', e);
+            }
+        }
+
+        // =========================================================================
+        // 7. CAMBIOS PUNTUALES DE AULA Y RECORDATORIOS DE TAREAS PERSISTENTES
+        // =========================================================================
+        function getGroupTaskBucketKey(groupName) {
+            return `group::${String(groupName || '').trim().toLowerCase()}`;
+        }
+
+        function getDateForSelectedWeekday(dayShort) {
+            const targetMap = { 'Lun': 1, 'Mar': 2, 'Mié': 3, 'Jue': 4, 'Vie': 5 };
+            const targetDow = targetMap[dayShort];
+            const now = new Date();
+            if (!targetDow) return getTodayDateKey();
+            const currentDow = now.getDay() === 0 ? 7 : now.getDay();
+            const diff = targetDow - currentDow;
+            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getTasksForSession(session, includeAllDatesInModal = false) {
+            const results = [];
+            const activeDateIso = getDateForSelectedWeekday(session.day);
+
+            // 1. Tareas propias de esta franja (y fechas concretas asociadas a ella)
+            const slotItems = state.tasks[session.id] || [];
+            slotItems.forEach(t => {
+                if (t.scope === 'date') {
+                    if (includeAllDatesInModal || t.targetDate === activeDateIso) {
+                        results.push({ ...t, bucketKey: session.id, scope: 'date' });
+                    }
+                } else {
+                    results.push({ ...t, bucketKey: session.id, scope: 'slot' });
+                }
+            });
+
+            // 2. Tareas compartidas por grupo (ej. todas las sesiones de E1H)
+            if (session.group && session.group.trim()) {
+                const gKey = getGroupTaskBucketKey(session.group);
+                const groupItems = state.tasks[gKey] || [];
+                groupItems.forEach(t => {
+                    results.push({ ...t, bucketKey: gKey, scope: 'group', groupKey: session.group.trim() });
+                });
+            }
+
+            return results;
+        }
+
+        function toggleTaskDateInput() {
+            const scope = document.getElementById('new-task-scope').value;
+            const dateInput = document.getElementById('new-task-date');
+            if (!dateInput) return;
+            if (scope === 'date') {
+                dateInput.classList.remove('hidden');
+                if (!dateInput.value) {
+                    const session = state.schedule.find(s => s.id === state.activeOverrideId);
+                    dateInput.value = session ? getDateForSelectedWeekday(session.day) : getTodayDateKey();
+                }
+            } else {
+                dateInput.classList.add('hidden');
+            }
+        }
+
+        function openRoomOverride(sessionId) {
+            const session = state.schedule.find(s => s.id === sessionId);
+            if (!session) return;
+            state.activeOverrideId = sessionId;
+            document.getElementById('override-subtitle').textContent = `${session.title} · ${session.group || session.start}`;
+            document.getElementById('override-input').value = state.overrides[sessionId] || '';
+            document.getElementById('new-task-input').value = '';
+
+            const scopeSelect = document.getElementById('new-task-scope');
+            const groupOpt = scopeSelect.querySelector('option[value="group"]');
+            if (session.group && session.group.trim()) {
+                groupOpt.disabled = false;
+                groupOpt.textContent = `Todo el grupo (${session.group.trim()})`;
+                scopeSelect.value = 'group';
+            } else {
+                groupOpt.disabled = true;
+                groupOpt.textContent = 'Todo el grupo (sin grupo)';
+                scopeSelect.value = 'slot';
+            }
+            document.getElementById('new-task-date').value = getDateForSelectedWeekday(session.day);
+            toggleTaskDateInput();
+
+            renderSessionTasksList();
+            openModal('modal-room-override');
+        }
+
+        function renderSessionTasksList() {
+            const listEl = document.getElementById('session-tasks-list');
+            if (!listEl || !state.activeOverrideId) return;
+
+            const session = state.schedule.find(s => s.id === state.activeOverrideId);
+            const items = session ? getTasksForSession(session, true) : [];
+            if (items.length === 0) {
+                listEl.innerHTML = `<p class="text-[11px] text-[#475569] dark:text-gray-500 italic">Sin tareas pendientes para esta sesión o grupo.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = items.map(t => {
+                const scopeBadge = t.scope === 'group'
+                    ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-blue-100 dark:bg-blue-950 text-[#2563EB] dark:text-[#60A5FA] shrink-0">Grupo</span>`
+                    : (t.scope === 'date'
+                        ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 shrink-0">${t.targetDate || 'Fecha'}</span>`
+                        : `<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-200 dark:bg-[#1E222A] text-[#475569] dark:text-gray-400 shrink-0">Franja</span>`);
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5">
+                        <button type="button" onclick="toggleSessionTask('${t.bucketKey}', '${t.id}')" class="flex items-center gap-2 text-left flex-1 min-w-0">
+                            <i data-lucide="${t.done ? 'check-square' : 'square'}" class="w-3.5 h-3.5 shrink-0 ${t.done ? 'text-[#16A34A]' : 'text-[#2563EB]'}"></i>
+                            <span class="text-xs truncate ${t.done ? 'line-through text-slate-400 dark:text-gray-500' : 'text-[#0F172A] dark:text-white'}">${t.text}</span>
+                            ${scopeBadge}
+                        </button>
+                        <button type="button" onclick="deleteSessionTask('${t.bucketKey}', '${t.id}')" class="text-slate-400 hover:text-red-500 p-0.5">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function addSessionTask() {
+            if (!state.activeOverrideId) return;
+            const session = state.schedule.find(s => s.id === state.activeOverrideId);
+            if (!session) return;
+
+            const input = document.getElementById('new-task-input');
+            const scope = document.getElementById('new-task-scope').value;
+            const targetDate = document.getElementById('new-task-date').value;
+            const text = input.value.trim();
+            if (!text) return;
+
+            let bucketKey = state.activeOverrideId;
+            const newTask = {
+                id: `task-${Date.now()}`,
+                text,
+                done: false,
+                scope
+            };
+
+            if (scope === 'group' && session.group && session.group.trim()) {
+                bucketKey = getGroupTaskBucketKey(session.group);
+            } else if (scope === 'date') {
+                newTask.targetDate = targetDate || getDateForSelectedWeekday(session.day);
+            }
+
+            if (!state.tasks[bucketKey]) {
+                state.tasks[bucketKey] = [];
+            }
+            state.tasks[bucketKey].push(newTask);
+
+            input.value = '';
+            saveToStorage();
+            renderSessionTasksList();
+            updateUI();
+            showToast(scope === 'group' ? `Recordatorio añadido a todo ${session.group}` : 'Recordatorio añadido');
+        }
+
+        function toggleSessionTask(bucketKey, taskId) {
+            const list = state.tasks[bucketKey];
+            if (!list) return;
+            const item = list.find(t => t.id === taskId);
+            if (item) {
+                item.done = !item.done;
+                saveToStorage();
+                renderSessionTasksList();
+                updateUI();
+                if (item.done) showToast('Tarea completada ✓');
+            }
+        }
+
+        function deleteSessionTask(bucketKey, taskId) {
+            if (!state.tasks[bucketKey]) return;
+            state.tasks[bucketKey] = state.tasks[bucketKey].filter(t => t.id !== taskId);
+            saveToStorage();
+            renderSessionTasksList();
+            updateUI();
+        }
+
+        function saveRoomOverride() {
+            if (!state.activeOverrideId) return;
+            const val = document.getElementById('override-input').value.trim();
+            if (val) {
+                state.overrides[state.activeOverrideId] = val;
+                state.overridesDate = getTodayDateKey();
+                showToast('Aviso guardado para hoy');
+            } else {
+                delete state.overrides[state.activeOverrideId];
+            }
+            saveToStorage();
+            closeModal('modal-room-override');
+            updateUI();
+        }
+
+        function clearRoomOverride() {
+            if (!state.activeOverrideId) return;
+            delete state.overrides[state.activeOverrideId];
+            saveToStorage();
+            closeModal('modal-room-override');
+            updateUI();
+            showToast('Aviso eliminado');
+        }
+
+        function clearAllOverridesToday() {
+            state.overrides = {};
+            state.overridesDate = getTodayDateKey();
+            saveToStorage();
+            closeModal('modal-room-override');
+            updateUI();
+            showToast('Todos los avisos de hoy limpios');
+        }
+
+        // =========================================================================
+        // 8. EDICIÓN DE HORARIO, CSV Y BACKUP JSON
+        // =========================================================================
+        function renderModalSessionsList() {
+            const listEl = document.getElementById('modal-sessions-list');
+            const daySessions = state.schedule
+                .filter(s => s.day === state.selectedDay)
+                .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+            if (daySessions.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-center text-gray-500 py-4">No hay sesiones en ${state.selectedDay}.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = daySessions.map(s => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A]">
+                    <div class="min-w-0 pr-2">
+                        <div class="text-xs font-bold text-[#0F172A] dark:text-white truncate">${s.start}-${s.end} · ${s.title}</div>
+                        <div class="text-[11px] text-[#475569] dark:text-gray-400 truncate">${[s.group, s.room].filter(Boolean).join(' · ')}</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="editSession('${s.id}')" class="p-1.5 rounded-lg text-[#2563EB] dark:text-[#3B82F6] hover:bg-blue-50 dark:hover:bg-blue-950/50">
+                            <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" onclick="deleteSession('${s.id}')" class="p-1.5 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function saveSession(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-session-id').value;
+            const sessionData = {
+                id: id || `sess-${Date.now()}`,
+                day: document.getElementById('sess-day').value,
+                start: document.getElementById('sess-start').value,
+                end: document.getElementById('sess-end').value,
+                type: document.getElementById('sess-type').value,
+                title: document.getElementById('sess-title').value.trim(),
+                group: document.getElementById('sess-group').value.trim(),
+                room: document.getElementById('sess-room').value.trim()
+            };
+
+            if (id) {
+                const idx = state.schedule.findIndex(s => s.id === id);
+                if (idx !== -1) state.schedule[idx] = sessionData;
+                showToast('Franja actualizada');
+            } else {
+                state.schedule.push(sessionData);
+                showToast('Franja añadida');
+            }
+
+            state.selectedDay = sessionData.day;
+            saveToStorage();
+            resetSessionForm();
+            renderModalSessionsList();
+            updateUI();
+        }
+
+        function editSession(id) {
+            const s = state.schedule.find(item => item.id === id);
+            if (!s) return;
+            document.getElementById('edit-session-id').value = s.id;
+            document.getElementById('sess-day').value = s.day;
+            document.getElementById('sess-start').value = s.start;
+            document.getElementById('sess-end').value = s.end;
+            document.getElementById('sess-type').value = s.type;
+            document.getElementById('sess-title').value = s.title;
+            document.getElementById('sess-group').value = s.group || '';
+            document.getElementById('sess-room').value = s.room || '';
+
+            document.getElementById('form-title').textContent = 'Editando franja';
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+        }
+
+        function deleteSession(id) {
+            state.schedule = state.schedule.filter(s => s.id !== id);
+            delete state.overrides[id];
+            saveToStorage();
+            renderModalSessionsList();
+            updateUI();
+            showToast('Franja eliminada');
+        }
+
+        function resetSessionForm() {
+            document.getElementById('session-form').reset();
+            document.getElementById('edit-session-id').value = '';
+            document.getElementById('sess-day').value = state.selectedDay;
+            document.getElementById('form-title').textContent = 'Nueva franja horaria';
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+        }
+
+        function downloadCSVTemplate() {
+            const csvContent = [
+                'Dia,Inicio,Fin,Tipo,Materia,Grupo,Aula',
+                'Lun,08:15,09:10,class,Matemáticas,1.º ESO A,Aula 2.4',
+                'Lun,09:10,10:05,guard,Guardia,Guardia de aula,Pasillo 1',
+                'Lun,10:05,11:00,meeting,Reunión Departamento,Depto. Matemáticas,Sala Prof.',
+                'Lun,11:00,11:30,free,Recreo,Descanso,Patio'
+            ].join('\n');
+            triggerDownload(csvContent, 'plantilla_horario_edupaje.csv', 'text/csv;charset=utf-8;');
+            showToast('Plantilla CSV descargada');
+        }
+
+        function exportCSV() {
+            const header = 'Dia,Inicio,Fin,Tipo,Materia,Grupo,Aula';
+            const rows = state.schedule.map(s =>
+                [s.day, s.start, s.end, s.type, s.title, s.group || '', s.room || '']
+                    .map(v => `"${String(v).replace(/"/g, '""')}"`)
+                    .join(',')
+            );
+            triggerDownload([header, ...rows].join('\n'), 'mi_horario_edupaje.csv', 'text/csv;charset=utf-8;');
+            showToast('Horario exportado a CSV');
+        }
+
+        function handleCSVUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const text = e.target.result;
+                    const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+                    if (lines.length < 2) throw new Error('Archivo vacío');
+
+                    const separator = lines[0].includes(';') ? ';' : ',';
+                    const newSchedule = [];
+
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = lines[i].split(separator).map(c => c.replace(/^"|"$/g, '').trim());
+                        if (cols.length < 5) continue;
+
+                        const [dayRaw, start, end, typeRaw, title, group = '', room = ''] = cols;
+                        const dayNorm = normalizeDay(dayRaw);
+                        const typeNorm = normalizeType(typeRaw);
+
+                        if (dayNorm && start && end && title) {
+                            newSchedule.push({
+                                id: `csv-${i}-${Date.now()}`,
+                                day: dayNorm,
+                                start,
+                                end,
+                                type: typeNorm,
+                                title,
+                                group,
+                                room
+                            });
+                        }
+                    }
+
+                    if (newSchedule.length > 0) {
+                        state.schedule = newSchedule;
+                        saveToStorage();
+                        renderModalSessionsList();
+                        updateUI();
+                        showToast(`Importadas ${newSchedule.length} franjas correctamente`);
+                    } else {
+                        showToast('No se encontraron filas válidas en el CSV');
+                    }
+                } catch (err) {
+                    showToast('Error al leer el archivo CSV');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function exportBackupJSON() {
+            const payload = {
+                app: 'EduPaje',
+                version: '1.4',
+                exportedAt: new Date().toISOString(),
+                schedule: state.schedule,
+                tasks: state.tasks,
+                calendarEvents: state.calendarEvents,
+                settings: state.settings
+            };
+            triggerDownload(JSON.stringify(payload, null, 2), `edupaje_backup_${getTodayDateKey()}.json`, 'application/json');
+            showToast('Copia de seguridad JSON descargada');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!Array.isArray(data.schedule)) throw new Error('Formato inválido');
+
+                    state.schedule = data.schedule;
+                    if (data.tasks) state.tasks = data.tasks;
+                    if (Array.isArray(data.calendarEvents)) state.calendarEvents = data.calendarEvents;
+                    if (data.settings) {
+                        state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+                        applyTheme(state.settings.theme);
+                        applySelectedIcon(state.settings.iconId || 'shield');
+                    }
+                    saveToStorage();
+                    closeModal('modal-settings');
+                    updateUI();
+                    showToast('Copia de seguridad restaurada');
+                } catch (err) {
+                    showToast('El archivo JSON no es válido');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function normalizeDay(d) {
+            const lower = d.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            if (lower.startsWith('lun')) return 'Lun';
+            if (lower.startsWith('mar')) return 'Mar';
+            if (lower.startsWith('mie')) return 'Mié';
+            if (lower.startsWith('jue')) return 'Jue';
+            if (lower.startsWith('vie')) return 'Vie';
+            return null;
+        }
+
+        function normalizeType(t) {
+            const lower = t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            if (lower.includes('guard') || lower === 'g') return 'guard';
+            if (lower.includes('reun') || lower.includes('tutor') || lower.includes('dep') || lower.includes('fam') || lower === 'meeting') return 'meeting';
+            if (lower.includes('lib') || lower.includes('rec') || lower === 'free') return 'free';
+            return 'class';
+        }
+
+        function triggerDownload(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // =========================================================================
+        // 9. AJUSTES, NOTIFICACIONES Y NAVEGACIÓN DE VISTAS
+        // =========================================================================
+        function saveSettings() {
+            const pUrl = document.getElementById('setting-plumier-url').value.trim();
+            const rUrl = document.getElementById('setting-redar-url').value.trim();
+            if (pUrl) state.settings.plumierUrl = pUrl;
+            if (rUrl) state.settings.redarUrl = rUrl;
+            saveToStorage();
+            closeModal('modal-settings');
+            showToast('Enlaces guardados');
+        }
+
+        async function toggleNotifications(forceEnable = false) {
+            if (!('Notification' in window)) {
+                showToast('Tu navegador no soporta notificaciones');
+                return;
+            }
+
+            if (state.settings.notificationsEnabled && !forceEnable) {
+                state.settings.notificationsEnabled = false;
+                saveToStorage();
+                updateUI();
+                showToast('Avisos desactivados');
+                return;
+            }
+
+            const permission = await Notification.requestPermission();
+            if (permission === 'granted') {
+                state.settings.notificationsEnabled = true;
+                saveToStorage();
+                updateUI();
+                showToast('Avisos activados (5 min antes)');
+            } else {
+                showToast('Permiso de notificaciones denegado');
+            }
+        }
+
+        function sendTestNotification() {
+            if (!('Notification' in window) || Notification.permission !== 'granted') {
+                toggleNotifications(true);
+                return;
+            }
+            new Notification('EduPaje · Aviso de prueba', {
+                body: 'Siguiente clase: Matemáticas (1.º ESO A · Aula 2.4) en 5 min.'
+            });
+        }
+
+        function selectDay(day) {
+            state.selectedDay = day;
+            updateUI();
+        }
+
+        function setLayoutView(view, shouldUpdate = true) {
+            state.layoutView = view;
+            const btnDay = document.getElementById('btn-view-day');
+            const btnWeek = document.getElementById('btn-view-week');
+            const dayNav = document.getElementById('day-selector-nav');
+            const scheduleContainer = document.getElementById('schedule-container');
+            const weekGridContainer = document.getElementById('week-grid-container');
+
+            if (view === 'week') {
+                if (btnWeek) btnWeek.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all flex items-center gap-1.5';
+                if (btnDay) btnDay.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center gap-1.5';
+                if (dayNav) dayNav.classList.add('md:invisible');
+                scheduleContainer.classList.add('hidden');
+                weekGridContainer.classList.remove('hidden');
+                weekGridContainer.classList.add('grid');
+            } else {
+                if (btnDay) btnDay.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all flex items-center gap-1.5';
+                if (btnWeek) btnWeek.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center gap-1.5';
+                if (dayNav) dayNav.classList.remove('md:invisible');
+                weekGridContainer.classList.add('hidden');
+                weekGridContainer.classList.remove('grid');
+                scheduleContainer.classList.remove('hidden');
+            }
+
+            if (shouldUpdate) updateUI();
+        }
+
+        function updateUI() {
+            const { minutes, timeStr } = getCurrentMinutesAndTime();
+
+            const clockEl = document.getElementById('clock-display');
+            if (clockEl) clockEl.textContent = timeStr;
+
+            const dayLabelEl = document.getElementById('current-day-label');
+            if (dayLabelEl) dayLabelEl.textContent = `JORNADA · ${DAY_NAMES_FULL[state.selectedDay] || state.selectedDay}`;
+
+            document.querySelectorAll('.day-tab').forEach(btn => {
+                const isSelected = btn.getAttribute('data-day') === state.selectedDay;
+                if (isSelected) {
+                    btn.className = 'day-tab py-2 px-3 rounded-full text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white shadow-sm transition-all';
+                } else {
+                    btn.className = 'day-tab py-2 px-3 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all';
+                }
+            });
+
+            const notifDot = document.getElementById('notif-dot');
+            const notifBadge = document.getElementById('notif-status-badge');
+            if (state.settings.notificationsEnabled) {
+                if (notifDot) notifDot.classList.remove('hidden');
+                if (notifBadge) {
+                    notifBadge.textContent = 'Activo';
+                    notifBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-[#16A34A] dark:text-[#22C55E] font-medium';
+                }
+            } else {
+                if (notifDot) notifDot.classList.add('hidden');
+                if (notifBadge) {
+                    notifBadge.textContent = 'Desactivado';
+                    notifBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-gray-800 text-[#475569] dark:text-gray-400';
+                }
+            }
+
+            renderDaySchedule(minutes, timeStr);
+            if (state.layoutView === 'week') {
+                renderWeekGrid(minutes, timeStr);
+            }
+
+            lucide.createIcons();
+        }
+
+        function renderDaySchedule(currentMinutes, timeStr) {
+            const container = document.getElementById('schedule-container');
+            const countdownEl = document.getElementById('next-event-countdown');
+            if (!container) return;
+
+            container.innerHTML = '';
+
+            // Comprobar si hoy (o la fecha real) es día no lectivo en el calendario escolar
+            const todayIso = getTodayDateKey();
+            const dayMap = { 1: 'Lun', 2: 'Mar', 3: 'Mié', 4: 'Jue', 5: 'Vie' };
+            const realTodayName = dayMap[new Date().getDay()];
+            const todayCalEvent = state.calendarEvents.find(ev => ev.date === todayIso);
+            const isViewingRealToday = !realTodayName || state.selectedDay === realTodayName;
+
+            if (isViewingRealToday && (new Date().getDay() === 0 || new Date().getDay() === 6 || (todayCalEvent && todayCalEvent.type === 'holiday'))) {
+                const reason = todayCalEvent ? todayCalEvent.title : 'Fin de semana';
+                const banner = document.createElement('div');
+                banner.className = 'bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 rounded-2xl p-3.5 flex items-center justify-between gap-3 mb-1';
+                banner.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="calendar-off" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-rose-800 dark:text-rose-300">Día no lectivo · ${reason}</div>
+                            <div class="text-[11px] text-rose-600 dark:text-rose-400/80">Puedes consultar tu horario habitual abajo o abrir el Calendario.</div>
+                        </div>
+                    </div>
+                    <button onclick="openModal('modal-calendar')" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121418] border border-rose-200 dark:border-rose-800/50 text-[11px] font-semibold text-rose-700 dark:text-rose-300 shrink-0">
+                        Calendario
+                    </button>
+                `;
+                container.appendChild(banner);
+            } else if (isViewingRealToday && todayCalEvent) {
+                const infoBanner = document.createElement('div');
+                infoBanner.className = 'bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 mb-1';
+                infoBanner.innerHTML = `
+                    <div class="flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                        <span>Hoy en calendario: ${todayCalEvent.title}</span>
+                    </div>
+                `;
+                container.appendChild(infoBanner);
+            }
+
+            const daySessions = state.schedule
+                .filter(s => s.day === state.selectedDay)
+                .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+            if (daySessions.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-8 text-center">
+                        <p class="text-sm font-medium text-[#475569] dark:text-gray-400">No hay clases registradas para el ${DAY_NAMES_FULL[state.selectedDay]}.</p>
+                        <button onclick="openModal('modal-schedule')" class="mt-3 px-4 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-semibold">Añadir franja</button>
+                    </div>
+                `;
+                if (countdownEl) countdownEl.textContent = 'Sin sesiones';
+                updateSidebarActiveSummary(null, null);
+                return;
+            }
+
+            let activeSession = null;
+            let nextSession = null;
+            let separatorInserted = false;
+
+            daySessions.forEach((session) => {
+                const startMins = timeToMinutes(session.start);
+                const endMins = timeToMinutes(session.end);
+                const isCurrent = currentMinutes >= startMins && currentMinutes < endMins;
+
+                if (isCurrent) {
+                    activeSession = session;
+                } else if (startMins > currentMinutes && !nextSession) {
+                    nextSession = session;
+                }
+
+                if (!separatorInserted && !activeSession && currentMinutes < startMins) {
+                    container.appendChild(createNowSeparator(timeStr));
+                    separatorInserted = true;
+                }
+
+                const card = createSessionCard(session, isCurrent);
+                container.appendChild(card);
+
+                if (isCurrent && !separatorInserted) {
+                    container.appendChild(createNowSeparator(timeStr));
+                    separatorInserted = true;
+                }
+            });
+
+            if (!separatorInserted && daySessions.length > 0) {
+                const lastEnd = timeToMinutes(daySessions[daySessions.length - 1].end);
+                if (currentMinutes >= lastEnd) {
+                    container.appendChild(createNowSeparator(timeStr));
+                }
+            }
+
+            if (countdownEl) {
+                if (activeSession) {
+                    const remaining = timeToMinutes(activeSession.end) - currentMinutes;
+                    countdownEl.textContent = `Quedan ${remaining} min`;
+                } else if (nextSession) {
+                    const untilNext = timeToMinutes(nextSession.start) - currentMinutes;
+                    countdownEl.textContent = `Siguiente en ${untilNext} min`;
+                } else {
+                    countdownEl.textContent = 'Jornada finalizada';
+                }
+            }
+
+            updateSidebarActiveSummary(activeSession, nextSession);
+        }
+
+        function updateSidebarActiveSummary(activeSession, nextSession) {
+            const summaryEl = document.getElementById('sidebar-active-summary');
+            if (!summaryEl) return;
+
+            const target = activeSession || nextSession;
+            if (!target) {
+                summaryEl.innerHTML = `
+                    <div class="text-xs text-[#475569] dark:text-gray-400 flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-[#16A34A] dark:text-[#22C55E]"></i>
+                        <span>Sin más sesiones pendientes hoy</span>
+                    </div>
+                `;
+                return;
+            }
+
+            const isNow = Boolean(activeSession);
+            const overrideText = state.overrides[target.id];
+            const actionLabel = target.type === 'class'
+                ? 'Pasar falta en Plumier'
+                : (target.type === 'guard'
+                    ? 'Abrir guardia en Redar'
+                    : (target.type === 'meeting' ? 'Anotar orden del día / cita' : 'Añadir nota'));
+            const btnStyle = target.type === 'class'
+                ? 'bg-[#2563EB] hover:bg-blue-700 text-white'
+                : (target.type === 'guard'
+                    ? 'bg-[#16A34A] hover:bg-emerald-700 text-white'
+                    : (target.type === 'meeting'
+                        ? 'bg-[#7C3AED] hover:bg-purple-700 text-white'
+                        : 'bg-slate-200 dark:bg-[#1E222A] text-[#0F172A] dark:text-white'));
+
+            summaryEl.innerHTML = `
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[10px] font-bold uppercase tracking-wider ${isNow ? 'text-[#2563EB] dark:text-[#3B82F6]' : 'text-[#475569] dark:text-gray-400'}">
+                        ${isNow ? 'En curso ahora' : 'Próxima franja'} · ${target.start} - ${target.end}
+                    </span>
+                </div>
+                <div class="text-sm font-bold text-[#0F172A] dark:text-white">${target.title}</div>
+                <div class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">${[target.group, target.room].filter(Boolean).join(' · ')}</div>
+                ${overrideText ? `<div class="mt-1.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">⚠ ${overrideText}</div>` : ''}
+                <button id="sidebar-quick-action-btn" class="mt-3 w-full py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${btnStyle}">
+                    <span>${actionLabel}</span>
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </button>
+            `;
+
+            const quickBtn = document.getElementById('sidebar-quick-action-btn');
+            if (quickBtn) {
+                quickBtn.onclick = () => handleSessionClick(target);
+            }
+        }
+
+        function renderWeekGrid(currentMinutes, timeStr) {
+            const gridEl = document.getElementById('week-grid-container');
+            if (!gridEl) return;
+
+            const days = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
+            gridEl.innerHTML = '';
+
+            days.forEach(day => {
+                const isSelectedDay = day === state.selectedDay;
+                const col = document.createElement('div');
+                col.className = `flex flex-col gap-2 rounded-2xl p-2.5 border transition-all ${
+                    isSelectedDay
+                        ? 'bg-blue-50/40 dark:bg-[#121620] border-[#2563EB]/40 dark:border-[#3B82F6]/40'
+                        : 'bg-white/60 dark:bg-[#111317]/60 border-[#E2E8F0] dark:border-[#1E222A]'
+                }`;
+
+                col.innerHTML = `
+                    <div class="flex items-center justify-between px-1 pb-1 border-b border-[#E2E8F0] dark:border-[#1E222A]">
+                        <span class="text-xs font-bold ${isSelectedDay ? 'text-[#2563EB] dark:text-[#3B82F6]' : 'text-[#0F172A] dark:text-white'}">${DAY_NAMES_FULL[day]}</span>
+                        ${isSelectedDay ? `<span class="text-[10px] font-bold text-[#16A34A] dark:text-[#22C55E] tabular-nums">${timeStr}</span>` : ''}
+                    </div>
+                `;
+
+                const sessions = state.schedule
+                    .filter(s => s.day === day)
+                    .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+                sessions.forEach(s => {
+                    const startM = timeToMinutes(s.start);
+                    const endM = timeToMinutes(s.end);
+                    const isCurrent = isSelectedDay && currentMinutes >= startM && currentMinutes < endM;
+                    const overrideText = state.overrides[s.id];
+
+                    let dotColor = 'bg-slate-400';
+                    if (s.type === 'class') dotColor = 'bg-[#2563EB] dark:bg-[#3B82F6]';
+                    if (s.type === 'guard') dotColor = 'bg-[#16A34A] dark:bg-[#22C55E]';
+                    if (s.type === 'meeting') dotColor = 'bg-[#7C3AED] dark:bg-[#8B5CF6]';
+
+                    const cell = document.createElement('div');
+                    cell.className = `p-2.5 rounded-xl border cursor-pointer transition-all min-h-[82px] flex flex-col justify-between ${
+                        isCurrent
+                            ? 'bg-blue-50 dark:bg-[#162033] border-[#2563EB] dark:border-[#3B82F6] shadow-xs'
+                            : 'bg-white dark:bg-[#111317] border-[#E2E8F0] dark:border-[#1E222A] hover:border-slate-300 dark:hover:border-gray-700'
+                    }`;
+                    cell.onclick = () => handleSessionClick(s);
+
+                    const subText = [s.group, s.room].filter(Boolean).join(' · ');
+
+                    cell.innerHTML = `
+                        <div>
+                            <div class="flex items-center justify-between text-[10px] text-[#475569] dark:text-gray-400 tabular-nums mb-1">
+                                <span>${s.start} - ${s.end}</span>
+                                <span class="w-2 h-2 rounded-full ${dotColor}"></span>
+                            </div>
+                            <div class="text-xs font-bold text-[#0F172A] dark:text-white leading-snug truncate">${s.title}</div>
+                            <div class="text-[11px] text-[#475569] dark:text-gray-400 truncate mt-0.5 min-h-[16px]">${subText || '&nbsp;'}</div>
+                        </div>
+                        ${overrideText ? `<div class="mt-1 text-[10px] font-medium text-amber-600 dark:text-amber-400 truncate">⚠ ${overrideText}</div>` : ''}
+                    `;
+                    col.appendChild(cell);
+                });
+
+                gridEl.appendChild(col);
+            });
+        }
+
+        function checkUpcomingNotifications() {
+            if (!state.settings.notificationsEnabled) return;
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+            const dayMap = { 1: 'Lun', 2: 'Mar', 3: 'Mié', 4: 'Jue', 5: 'Vie' };
+            const realToday = dayMap[new Date().getDay()];
+            if (!realToday) return;
+
+            const { minutes } = getCurrentMinutesAndTime();
+            const daySessions = state.schedule.filter(s => s.day === realToday);
+
+            daySessions.forEach(s => {
+                const startMins = timeToMinutes(s.start);
+                const diff = startMins - minutes;
+                const key = `${s.day}-${s.id}-${new Date().toDateString()}`;
+
+                if (diff === 5 && !state.notifiedSessions.has(key)) {
+                    state.notifiedSessions.add(key);
+                    new Notification(`EduPaje · En 5 min: ${s.title}`, {
+                        body: `${[s.group, s.room].filter(Boolean).join(' · ')}`
+                    });
+                }
+            });
+        }
+
+        // =========================================================================
+        // 10. CALENDARIO ESCOLAR DEL CURSO
+        // =========================================================================
+        function changeCalendarMonth(delta) {
+            const d = state.calendarViewDate;
+            state.calendarViewDate = new Date(d.getFullYear(), d.getMonth() + delta, 1);
+            renderCalendarModal();
+        }
+
+        function renderCalendarModal() {
+            const d = state.calendarViewDate;
+            const year = d.getFullYear();
+            const month = d.getMonth();
+
+            const labelEl = document.getElementById('calendar-month-label');
+            if (labelEl) {
+                const monthName = d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+                labelEl.textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+            }
+
+            const gridEl = document.getElementById('calendar-days-grid');
+            const eventsListEl = document.getElementById('calendar-month-events');
+            if (!gridEl) return;
+
+            gridEl.innerHTML = '';
+            const firstDay = new Date(year, month, 1);
+            const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const todayIso = getTodayDateKey();
+
+            for (let i = 0; i < startOffset; i++) {
+                gridEl.appendChild(document.createElement('div'));
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const weekDay = new Date(year, month, day).getDay();
+                const isWeekend = weekDay === 0 || weekDay === 6;
+                const ev = state.calendarEvents.find(e => e.date === iso);
+                const isToday = iso === todayIso;
+
+                let cellStyle = 'bg-[#F8FAFC] dark:bg-[#090A0C] text-[#0F172A] dark:text-gray-200 border-[#E2E8F0] dark:border-[#1E222A]';
+                if (isWeekend) {
+                    cellStyle = 'bg-slate-100/60 dark:bg-[#0D0F13] text-slate-400 dark:text-gray-600 border-transparent';
+                }
+                if (ev) {
+                    if (ev.type === 'holiday') {
+                        cellStyle = 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-800 font-bold';
+                    } else if (ev.type === 'eval') {
+                        cellStyle = 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800 font-bold';
+                    } else {
+                        cellStyle = 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] border-blue-300 dark:border-blue-800 font-bold';
+                    }
+                }
+                if (isToday) {
+                    cellStyle += ' ring-2 ring-[#2563EB]';
+                }
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `h-9 rounded-lg border text-xs flex flex-col items-center justify-center transition-all hover:opacity-80 ${cellStyle}`;
+                btn.title = ev ? ev.title : iso;
+                btn.onclick = () => {
+                    document.getElementById('cal-event-date').value = iso;
+                    if (ev) {
+                        document.getElementById('cal-event-title').value = ev.title;
+                        document.getElementById('cal-event-type').value = ev.type;
+                    } else {
+                        document.getElementById('cal-event-title').value = '';
+                    }
+                };
+                btn.innerHTML = `<span>${day}</span>`;
+                gridEl.appendChild(btn);
+            }
+
+            // Listar eventos del mes visible
+            const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+            const monthEvents = state.calendarEvents
+                .filter(e => e.date.startsWith(monthPrefix))
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            if (eventsListEl) {
+                if (monthEvents.length === 0) {
+                    eventsListEl.innerHTML = `<p class="text-xs text-center text-[#475569] dark:text-gray-500 py-2">Sin fechas señaladas en este mes.</p>`;
+                } else {
+                    eventsListEl.innerHTML = monthEvents.map(ev => {
+                        const badgeColor = ev.type === 'holiday'
+                            ? 'bg-rose-500'
+                            : (ev.type === 'eval' ? 'bg-amber-500' : 'bg-[#2563EB]');
+                        const dayNum = ev.date.split('-')[2];
+                        return `
+                            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A]">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="w-2 h-2 rounded-full ${badgeColor} shrink-0"></span>
+                                    <span class="text-xs font-bold text-[#0F172A] dark:text-white tabular-nums">Día ${dayNum}</span>
+                                    <span class="text-xs text-[#475569] dark:text-gray-300 truncate">${ev.title}</span>
+                                </div>
+                                <button type="button" onclick="deleteCalendarEvent('${ev.date}')" class="p-1 text-slate-400 hover:text-red-500">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function saveCalendarEvent(e) {
+            e.preventDefault();
+            const date = document.getElementById('cal-event-date').value;
+            const type = document.getElementById('cal-event-type').value;
+            const title = document.getElementById('cal-event-title').value.trim();
+            if (!date || !title) return;
+
+            state.calendarEvents = state.calendarEvents.filter(ev => ev.date !== date);
+            state.calendarEvents.push({ date, type, title });
+            saveToStorage();
+            document.getElementById('cal-event-title').value = '';
+            renderCalendarModal();
+            updateUI();
+            showToast('Fecha guardada en el calendario');
+        }
+
+        function deleteCalendarEvent(date) {
+            state.calendarEvents = state.calendarEvents.filter(ev => ev.date !== date);
+            saveToStorage();
+            renderCalendarModal();
+            updateUI();
+            showToast('Fecha eliminada');
+        }
+
+        function loadDefaultSchoolCalendar() {
+            state.calendarEvents = [...DEFAULT_SCHOOL_CALENDAR];
+            saveToStorage();
+            renderCalendarModal();
+            updateUI();
+            showToast('Calendario escolar cargado');
+        }
+
+        // =========================================================================
+        // 11. MODALES, TOAST Y RESTAURACIÓN
+        // =========================================================================
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+
+            if (modalId === 'modal-schedule') {
+                resetSessionForm();
+                renderModalSessionsList();
+            } else if (modalId === 'modal-calendar') {
+                document.getElementById('cal-event-date').value = getTodayDateKey();
+                renderCalendarModal();
+            } else if (modalId === 'modal-settings') {
+                document.getElementById('setting-plumier-url').value = state.settings.plumierUrl;
+                document.getElementById('setting-redar-url').value = state.settings.redarUrl;
+            }
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function resetToDefaultData() {
+            state.schedule = [...DEFAULT_SCHEDULE];
+            state.overrides = {};
+            state.overridesDate = getTodayDateKey();
+            state.settings = { ...DEFAULT_SETTINGS, theme: state.settings.theme };
+            saveToStorage();
+            closeModal('modal-settings');
+            updateUI();
+            showToast('Horario de ejemplo restaurado');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            container.innerHTML = `
+                <div class="toast-enter bg-[#0F172A] dark:bg-[#1E222A] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl border border-slate-700 dark:border-gray-700 flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#3B82F6]"></span>
+                    <span>${message}</span>
+                </div>
+            `;
+
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                container.innerHTML = '';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
