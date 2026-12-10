@@ -27,6 +27,8 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
+    <!-- JSZip para importar fotos directamente desde el ZIP de Plumier XXI -->
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <!-- Compresión ligera y QR (con respaldo seguro) -->
     <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -762,6 +764,30 @@
                 </div>
 
                 <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
+                            <i data-lucide="image" class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#3B82F6]"></i>
+                            Fotos de alumnado (ZIP de Plumier XXI)
+                        </h4>
+                        <span id="photos-count-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] font-semibold">0 fotos</span>
+                    </div>
+                    <p class="text-[11px] text-[#475569] dark:text-gray-400 leading-relaxed">
+                        Sube el archivo <code class="text-[10px] bg-slate-200/70 dark:bg-[#181B22] px-1 py-0.5 rounded">.zip</code> de fotos exportado desde Plumier (<code class="text-[10px] bg-slate-200/70 dark:bg-[#181B22] px-1 py-0.5 rounded">NRE.jpg</code>). Se guardan comprimidas solo en este dispositivo (<code class="text-[10px] bg-slate-200/70 dark:bg-[#181B22] px-1 py-0.5 rounded">IndexedDB</code>) para mantener tus backups ligeros.
+                    </p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer py-2 px-3 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white flex items-center justify-center gap-1.5">
+                            <i data-lucide="folder-archive" class="w-3.5 h-3.5"></i>
+                            <span>Importar ZIP</span>
+                            <input type="file" accept=".zip" class="hidden" onchange="handlePlumierPhotosZip(event)">
+                        </label>
+                        <button type="button" onclick="clearAllStoredPhotos()" class="py-2 px-3 rounded-lg bg-white dark:bg-[#181B22] hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-[#E2E8F0] dark:border-[#262B36] text-xs font-medium text-rose-600 dark:text-rose-400 flex items-center justify-center gap-1.5">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <span>Borrar fotos</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3.5 space-y-2.5">
                     <h4 class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
                         <i data-lucide="database-backup" class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400"></i>
                         Copia de seguridad completa (.json)
@@ -816,7 +842,7 @@
                     <button onclick="resetToDefaultData()" class="text-[11px] text-red-600 dark:text-red-400 hover:underline">
                         Restaurar horario de ejemplo
                     </button>
-                    <span class="text-[11px] text-[#475569] dark:text-gray-500">EduPaje v2.3 PWA</span>
+                    <span class="text-[11px] text-[#475569] dark:text-gray-500">EduPaje v2.4 PWA</span>
                 </div>
             </div>
         </div>
@@ -1068,17 +1094,25 @@
     <!-- MODAL 9: FICHA INDIVIDUAL DE ALUMNO -->
     <div id="modal-student-profile" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
         <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] w-full max-w-lg rounded-2xl p-5 max-h-[92vh] flex flex-col shadow-2xl">
-            <div class="flex items-start justify-between gap-2 mb-3 shrink-0">
-                <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2">
-                        <h3 id="stu-profile-name" class="text-base font-bold text-[#0F172A] dark:text-white truncate">Nombre del Alumno/a</h3>
+            <div class="flex items-start justify-between gap-2.5 mb-3 shrink-0">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <div id="stu-profile-avatar" class="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-800/60 text-[#2563EB] dark:text-[#60A5FA] font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+                        --
                     </div>
-                    <p id="stu-profile-group" class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">Grupo</p>
+                    <div class="min-w-0 flex-1">
+                        <h3 id="stu-profile-name" class="text-base font-bold text-[#0F172A] dark:text-white truncate">Nombre del Alumno/a</h3>
+                        <p id="stu-profile-group" class="text-xs text-[#475569] dark:text-gray-400 mt-0.5 truncate">Grupo</p>
+                        <div id="stu-profile-meta-badges" class="flex flex-wrap items-center gap-1.5 mt-1"></div>
+                    </div>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
+                <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
+                    <a id="btn-stu-plumier-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-2.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-[11px] font-bold items-center gap-1 shadow-2xs">
+                        <span>Plumier XXI</span>
+                        <i data-lucide="external-link" class="w-3 h-3"></i>
+                    </a>
                     <button type="button" onclick="openAppointmentFromStudentProfile()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs">
                         <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-                        <span>+ Citar familia</span>
+                        <span>+ Citar</span>
                     </button>
                     <button type="button" onclick="closeModal('modal-student-profile')" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white bg-slate-100 dark:bg-[#1A1D24]">
                         <i data-lucide="x" class="w-4 h-4"></i>
@@ -1263,6 +1297,7 @@
             registerServiceWorker();
             setupInstallPrompt();
             loadFromStorage();
+            initPhotosFromIndexedDB();
             detectAndSaveRealAppUrl();
             applyTheme(state.settings.theme);
             syncRealTimeDayIfNeeded(true);
@@ -3085,6 +3120,7 @@
                 const gClientInput = document.getElementById('setting-google-client-id');
                 if (gClientInput) gClientInput.value = state.settings.googleClientId || '';
                 updateGoogleDriveUI();
+                updatePhotosSettingsBadge();
             }
             modal.classList.remove('hidden');
             if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -3377,6 +3413,7 @@
                         <div class="flex items-center justify-between gap-1.5">
                             <div onclick="openStudentProfileModal('${escapeHTML(state.activeRosterGroupKey)}', '${escapeHTML(stu.id)}')" title="Abrir ficha individual" class="flex items-center gap-1.5 min-w-0 flex-1 cursor-pointer hover:text-[#2563EB]">
                                 <span class="text-[10px] font-mono text-slate-400 dark:text-gray-500 w-4 shrink-0 text-right">${idx + 1}.</span>
+                                ${renderStudentAvatarHTML(stu, 'w-6 h-6 text-[9px] rounded-full')}
                                 <span class="text-xs font-semibold text-[#0F172A] dark:text-white hover:text-[#2563EB] dark:hover:text-[#60A5FA] truncate">${escapeHTML(stu.name)}</span>
                                 <span title="${escapeHTML(statsTooltip)}" class="text-[9px] font-mono text-[#475569] dark:text-gray-400 shrink-0 hidden sm:inline">(${escapeHTML(ptsLabel)} · F:${stu.absences || 0})</span>
                             </div>
@@ -4379,9 +4416,11 @@
                                 <div class="flex items-center justify-between gap-2">
                                     <div onclick="openStudentProfileModal('${escapeHTML(currentGroup.key)}', '${escapeHTML(stu.id)}')" title="Pulsa para abrir ficha completa del alumno" class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer group">
                                         <span class="text-[11px] font-mono text-slate-400 dark:text-gray-500 w-5 shrink-0 text-right">${globalIdx + 1}.</span>
+                                        ${renderStudentAvatarHTML(stu, 'w-7 h-7 text-[10px] rounded-full')}
                                         <div class="min-w-0 flex-1">
                                             <div class="text-xs font-semibold text-[#0F172A] dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors flex items-center gap-1.5">
                                                 <span class="truncate">${escapeHTML(stu.name)}</span>
+                                                ${stu.nre ? `<span class="hidden md:inline px-1.5 py-0.2 rounded text-[9px] font-mono bg-slate-100 dark:bg-[#181B22] text-[#475569] dark:text-gray-400 shrink-0">${escapeHTML(stu.nre)}</span>` : ''}
                                                 ${(stu.logs && stu.logs.length > 0) ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] shrink-0">${stu.logs.length}</span>` : ''}
                                             </div>
                                             <div title="${escapeHTML(statsTooltip)}" class="text-[10px] font-mono text-[#475569] dark:text-gray-400 flex items-center gap-2 mt-0.5">
@@ -4436,9 +4475,19 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-1.5">
-                            <button type="button" onclick="toggleViewRosterImportPanel()" class="px-2.5 py-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white flex items-center gap-1.5 shadow-2xs">
-                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-                                <span>Pegar / Añadir alumnos</span>
+                            <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white flex items-center gap-1.5 shadow-2xs">
+                                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                                <span>CSV Plumier</span>
+                                <input type="file" accept=".csv" class="hidden" onchange="handlePlumierStudentsCSV(event)">
+                            </label>
+                            <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 border border-indigo-200 dark:border-indigo-800/60 text-xs font-semibold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+                                <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                                <span>Fotos ZIP</span>
+                                <input type="file" accept=".zip" class="hidden" onchange="handlePlumierPhotosZip(event)">
+                            </label>
+                            <button type="button" onclick="toggleViewRosterImportPanel()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#181B22] hover:bg-slate-200 dark:hover:bg-[#20242E] border border-[#E2E8F0] dark:border-[#262B36] text-xs font-semibold text-[#0F172A] dark:text-white flex items-center gap-1.5">
+                                <i data-lucide="user-plus" class="w-3.5 h-3.5 text-[#2563EB]"></i>
+                                <span>Pegar lista</span>
                             </button>
                             <button type="button" onclick="openAppointmentModal({ group: '${escapeHTML(currentGroup.label)}' })" class="px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/50 text-xs font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-1">
                                 <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
@@ -4638,13 +4687,20 @@
             const { groupKey, studentId } = state.activeStudentProfile;
             const stu = state.rosters[groupKey]?.students.find(s => s.id === studentId);
             if (!stu) return;
+            const nreInput = document.getElementById('stu-profile-nre');
+            const expInput = document.getElementById('stu-profile-expediente');
+            const birthInput = document.getElementById('stu-profile-birthdate');
             const noteInput = document.getElementById('stu-profile-fixed-note');
             const contactInput = document.getElementById('stu-profile-family-contact');
+            if (nreInput) stu.nre = nreInput.value.trim();
+            if (expInput) stu.expediente = expInput.value.trim();
+            if (birthInput) stu.birthDate = birthInput.value.trim();
             if (noteInput) stu.note = noteInput.value.trim();
             if (contactInput) stu.familyContact = contactInput.value.trim();
             saveToStorage();
+            renderStudentProfileModal();
             updateUI(true);
-            showToast('Datos fijos del alumno guardados');
+            showToast('Datos administrativos y ficha guardados');
         }
 
         function addStudentProfileLogEntry() {
@@ -4697,6 +4753,45 @@
 
             if (nameEl) nameEl.textContent = stu.name;
             if (groupEl) groupEl.textContent = roster.label || groupKey;
+
+            const avatarEl = document.getElementById('stu-profile-avatar');
+            if (avatarEl) {
+                const photoUrl = stu.nre ? state.studentPhotosCache?.[String(stu.nre).trim()] : null;
+                if (photoUrl) {
+                    avatarEl.innerHTML = `<img src="${photoUrl}" alt="${escapeHTML(stu.name)}" class="w-full h-full object-cover">`;
+                } else {
+                    avatarEl.textContent = getStudentInitials(stu.name);
+                }
+            }
+
+            const metaBadgesEl = document.getElementById('stu-profile-meta-badges');
+            if (metaBadgesEl) {
+                const badges = [];
+                if (stu.nre) {
+                    badges.push(`<button type="button" onclick="copyToClipboard('${escapeHTML(stu.nre)}'); showToast('NRE ${escapeHTML(stu.nre)} copiado');" title="Pulsa para copiar NRE" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-100 dark:bg-[#1A1D24] text-[#0F172A] dark:text-gray-200 border border-[#E2E8F0] dark:border-[#262B36] hover:border-[#2563EB]">NRE: ${escapeHTML(stu.nre)}</button>`);
+                }
+                if (stu.expediente) {
+                    badges.push(`<span class="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-100 dark:bg-[#1A1D24] text-[#475569] dark:text-gray-400">Exp: ${escapeHTML(stu.expediente)}</span>`);
+                }
+                if (stu.birthDate) {
+                    const age = calculateAgeFromIso(stu.birthDate);
+                    badges.push(`<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-blue-50/80 dark:bg-blue-950/50 text-[#2563EB] dark:text-[#60A5FA]">🎂 ${escapeHTML(formatBirthDateDisplay(stu.birthDate))}${age !== null ? ` (${age} años)` : ''}</span>`);
+                }
+                metaBadgesEl.innerHTML = badges.join('');
+            }
+
+            const plumierBtn = document.getElementById('btn-stu-plumier-link');
+            if (plumierBtn) {
+                const cleanNre = String(stu.nre || '').trim();
+                if (cleanNre) {
+                    plumierBtn.href = `https://profesores.murciaeduca.es/GICWeb/fichaAlumno.ctrl?idAlumno=${encodeURIComponent(cleanNre)}`;
+                    plumierBtn.classList.remove('hidden');
+                    plumierBtn.classList.add('inline-flex');
+                } else {
+                    plumierBtn.classList.add('hidden');
+                    plumierBtn.classList.remove('inline-flex');
+                }
+            }
 
             const ptsLabel = stu.positives > 0 ? `+${stu.positives}` : `${stu.positives || 0}`;
             if (statsEl) {
@@ -4760,9 +4855,26 @@
                     }).join('');
 
                 bodyEl.innerHTML = `
-                    <!-- OBSERVACIÓN FIJA Y CONTACTO FAMILIAR -->
-                    <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
-                        <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block">Datos clave y observación destacada</span>
+                    <!-- DATOS PLUMIER, OBSERVACIÓN FIJA Y CONTACTO FAMILIAR -->
+                    <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200">Datos Plumier XXI y contacto</span>
+                            ${stu.nre ? `<a href="https://profesores.murciaeduca.es/GICWeb/fichaAlumno.ctrl?idAlumno=${encodeURIComponent(stu.nre)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline flex items-center gap-1">Abrir ficha en Plumier ↗</a>` : ''}
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">NRE</label>
+                                <input type="text" id="stu-profile-nre" value="${escapeHTML(stu.nre || '')}" placeholder="Ej. 1234567" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs font-mono text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Expediente</label>
+                                <input type="text" id="stu-profile-expediente" value="${escapeHTML(stu.expediente || '')}" placeholder="Opcional" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs font-mono text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Fecha nac.</label>
+                                <input type="date" id="stu-profile-birthdate" value="${escapeHTML(stu.birthDate || '')}" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                            </div>
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
                                 <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Observación visible en lista</label>
@@ -4774,7 +4886,7 @@
                             </div>
                         </div>
                         <div class="flex justify-end">
-                            <button type="button" onclick="saveStudentProfileFixedData()" class="px-3 py-1 rounded-lg bg-slate-200 dark:bg-[#1E222A] hover:bg-slate-300 dark:hover:bg-[#282D37] text-[11px] font-semibold text-[#0F172A] dark:text-white">Guardar datos clave</button>
+                            <button type="button" onclick="saveStudentProfileFixedData()" class="px-3 py-1 rounded-lg bg-slate-200 dark:bg-[#1E222A] hover:bg-slate-300 dark:hover:bg-[#282D37] text-[11px] font-semibold text-[#0F172A] dark:text-white">Guardar datos</button>
                         </div>
                     </div>
 
@@ -4854,6 +4966,290 @@
             }
 
             if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        // ==========================================
+        // MÓDULO PLUMIER XXI: CSV ALUMNADO Y FOTOS ZIP (v2.4)
+        // ==========================================
+        state.studentPhotosCache = {};
+        const PHOTOS_DB_NAME = 'edupaje_photos_db';
+        const PHOTOS_STORE_NAME = 'photos';
+
+        function openPhotosDB() {
+            return new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) {
+                    reject(new Error('IndexedDB no soportado'));
+                    return;
+                }
+                const req = indexedDB.open(PHOTOS_DB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(PHOTOS_STORE_NAME)) {
+                        db.createObjectStore(PHOTOS_STORE_NAME);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function initPhotosFromIndexedDB() {
+            try {
+                const db = await openPhotosDB();
+                const tx = db.transaction(PHOTOS_STORE_NAME, 'readonly');
+                const store = tx.objectStore(PHOTOS_STORE_NAME);
+                const req = store.openCursor();
+                const map = {};
+                req.onsuccess = (e) => {
+                    const cursor = e.target.result;
+                    if (cursor) {
+                        map[String(cursor.key)] = cursor.value;
+                        cursor.continue();
+                    } else {
+                        state.studentPhotosCache = map;
+                        updatePhotosSettingsBadge();
+                        if (Object.keys(map).length > 0) updateUI(true);
+                    }
+                };
+            } catch (err) {
+                console.warn('No se pudieron cargar fotos locales:', err);
+            }
+        }
+
+        function updatePhotosSettingsBadge() {
+            const badge = document.getElementById('photos-count-badge');
+            if (!badge) return;
+            const total = Object.keys(state.studentPhotosCache || {}).length;
+            badge.textContent = `${total} ${total === 1 ? 'foto' : 'fotos'}`;
+        }
+
+        async function clearAllStoredPhotos() {
+            try {
+                const db = await openPhotosDB();
+                const tx = db.transaction(PHOTOS_STORE_NAME, 'readwrite');
+                tx.objectStore(PHOTOS_STORE_NAME).clear();
+                await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
+                state.studentPhotosCache = {};
+                updatePhotosSettingsBadge();
+                updateUI(true);
+                if (state.activeStudentProfile) renderStudentProfileModal();
+                showToast('Fotos locales eliminadas del dispositivo');
+            } catch (e) {
+                showToast('Error al borrar las fotos');
+            }
+        }
+
+        function compressImageBlobToDataURL(blob, maxSize = 160) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const url = URL.createObjectURL(blob);
+                img.onload = () => {
+                    URL.revokeObjectURL(url);
+                    const scale = Math.min(1, maxSize / Math.max(img.width || maxSize, img.height || maxSize));
+                    const w = Math.max(1, Math.round((img.width || maxSize) * scale));
+                    const h = Math.max(1, Math.round((img.height || maxSize) * scale));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', 0.78));
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('Imagen no válida'));
+                };
+                img.src = url;
+            });
+        }
+
+        async function handlePlumierPhotosZip(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (typeof JSZip === 'undefined') {
+                showToast('Librería ZIP no disponible sin conexión inicial');
+                event.target.value = '';
+                return;
+            }
+            try {
+                showToast('Procesando ZIP de fotos de Plumier...');
+                const zip = await JSZip.loadAsync(file);
+                const entries = [];
+                zip.forEach((relativePath, zipEntry) => {
+                    if (zipEntry.dir) return;
+                    const baseName = relativePath.split('/').pop();
+                    if (/\.(jpe?g|png|webp)$/i.test(baseName)) {
+                        const nreKey = baseName.replace(/\.[^.]+$/, '').trim();
+                        if (nreKey) entries.push({ nreKey, zipEntry });
+                    }
+                });
+
+                if (entries.length === 0) {
+                    showToast('No se encontraron imágenes (NRE.jpg) dentro del ZIP');
+                    event.target.value = '';
+                    return;
+                }
+
+                const db = await openPhotosDB();
+                let savedCount = 0;
+                for (const item of entries) {
+                    try {
+                        const blob = await item.zipEntry.async('blob');
+                        const dataUrl = await compressImageBlobToDataURL(blob, 160);
+                        const tx = db.transaction(PHOTOS_STORE_NAME, 'readwrite');
+                        tx.objectStore(PHOTOS_STORE_NAME).put(dataUrl, item.nreKey);
+                        await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
+                        state.studentPhotosCache[item.nreKey] = dataUrl;
+                        savedCount++;
+                    } catch (e) {}
+                }
+
+                updatePhotosSettingsBadge();
+                updateUI(true);
+                if (state.activeStudentProfile) renderStudentProfileModal();
+                showToast(`${savedCount} fotos vinculadas por NRE correctamente`);
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudo leer el archivo ZIP');
+            }
+            event.target.value = '';
+        }
+
+        function getStudentInitials(name) {
+            const clean = String(name || '').replace(/,/g, ' ').trim();
+            if (!clean) return '--';
+            const parts = clean.split(/\s+/);
+            return parts.slice(0, 2).map(p => p[0]?.toUpperCase() || '').join('');
+        }
+
+        function renderStudentAvatarHTML(stu, sizeClasses = 'w-7 h-7 text-[10px] rounded-full') {
+            const nre = stu && stu.nre ? String(stu.nre).trim() : '';
+            const photoUrl = nre ? state.studentPhotosCache?.[nre] : null;
+            if (photoUrl) {
+                return `<img src="${photoUrl}" alt="${escapeHTML(stu.name)}" class="${sizeClasses} object-cover border border-[#E2E8F0] dark:border-[#262B36] shrink-0">`;
+            }
+            return `<span class="${sizeClasses} bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] border border-blue-200/80 dark:border-blue-800/50 font-bold flex items-center justify-center shrink-0">${escapeHTML(getStudentInitials(stu?.name))}</span>`;
+        }
+
+        function normalizePlumierBirthDate(raw) {
+            const val = String(raw || '').trim();
+            if (!val) return '';
+            if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
+            const m = val.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+            if (m) {
+                return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+            }
+            return '';
+        }
+
+        function formatBirthDateDisplay(isoDate) {
+            if (!isoDate || isoDate.length < 10) return isoDate || '';
+            return `${isoDate.slice(8, 10)}/${isoDate.slice(5, 7)}/${isoDate.slice(0, 4)}`;
+        }
+
+        function calculateAgeFromIso(isoDate) {
+            if (!isoDate || isoDate.length < 10) return null;
+            const [y, m, d] = isoDate.split('-').map(Number);
+            if (!y || !m || !d) return null;
+            const today = new Date();
+            let age = today.getFullYear() - y;
+            const monthDiff = (today.getMonth() + 1) - m;
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < d)) age--;
+            return age >= 0 && age < 110 ? age : null;
+        }
+
+        function handlePlumierStudentsCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const rawText = e.target.result || '';
+                    const lines = rawText.split(/\r?\n/).filter(l => l.trim().length > 0);
+                    if (lines.length < 2) throw new Error('Archivo CSV vacío');
+
+                    const sep = lines[0].includes(';') ? ';' : ',';
+                    const headers = lines[0].split(sep).map(h =>
+                        h.replace(/^"|"$/g, '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                    );
+
+                    const idxNre = headers.findIndex(h => h === 'NRE');
+                    const idxExp = headers.findIndex(h => h.includes('EXPEDIENTE'));
+                    const idxAp1 = headers.findIndex(h => h === 'APELLIDO 1' || h === 'APELLIDO1');
+                    const idxAp2 = headers.findIndex(h => h === 'APELLIDO 2' || h === 'APELLIDO2');
+                    const idxNom = headers.findIndex(h => h === 'NOMBRE');
+                    const idxGrp = headers.findIndex(h => h === 'GRUPO');
+                    const idxNac = headers.findIndex(h => h.includes('NACIMIENTO'));
+
+                    if (idxNom === -1 || idxAp1 === -1) {
+                        throw new Error('Encabezados de Plumier no reconocidos');
+                    }
+
+                    let addedCount = 0;
+                    let updatedCount = 0;
+                    let lastGroupKey = null;
+
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = lines[i].split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+                        const nombre = cols[idxNom] || '';
+                        const ap1 = cols[idxAp1] || '';
+                        const ap2 = idxAp2 !== -1 ? (cols[idxAp2] || '') : '';
+                        if (!nombre && !ap1) continue;
+
+                        const surnames = [ap1, ap2].filter(Boolean).join(' ');
+                        const fullName = surnames ? `${surnames}, ${nombre}` : nombre;
+                        const nre = idxNre !== -1 ? (cols[idxNre] || '') : '';
+                        const expediente = idxExp !== -1 ? (cols[idxExp] || '') : '';
+                        const birthDate = idxNac !== -1 ? normalizePlumierBirthDate(cols[idxNac]) : '';
+                        const groupLabelRaw = (idxGrp !== -1 && cols[idxGrp]) ? cols[idxGrp] : '';
+
+                        const targetGroupLabel = groupLabelRaw || (state.selectedGroupViewKey && state.rosters[state.selectedGroupViewKey]?.label) || 'Grupo Plumier';
+                        const groupKey = targetGroupLabel.toLowerCase();
+                        const roster = ensureRosterBucket(groupKey, targetGroupLabel);
+                        lastGroupKey = groupKey;
+
+                        const existing = roster.students.find(s =>
+                            (nre && s.nre && String(s.nre).trim() === nre) ||
+                            s.name.toLowerCase() === fullName.toLowerCase()
+                        );
+
+                        if (existing) {
+                            existing.name = fullName;
+                            if (nre) existing.nre = nre;
+                            if (expediente) existing.expediente = expediente;
+                            if (birthDate) existing.birthDate = birthDate;
+                            updatedCount++;
+                        } else {
+                            roster.students.push({
+                                id: `stu-${Date.now()}-${i}`,
+                                name: fullName,
+                                nre,
+                                expediente,
+                                birthDate,
+                                positives: 0,
+                                absences: 0,
+                                delays: 0,
+                                homeworkFails: 0,
+                                note: '',
+                                daily: {}
+                            });
+                            addedCount++;
+                        }
+                    }
+
+                    if (lastGroupKey && (!state.selectedGroupViewKey || !state.rosters[state.selectedGroupViewKey]?.students?.length)) {
+                        state.selectedGroupViewKey = lastGroupKey;
+                    }
+                    saveToStorage();
+                    updateUI(true);
+                    showToast(`CSV Plumier: ${addedCount} nuevos, ${updatedCount} actualizados`);
+                } catch (err) {
+                    console.error(err);
+                    showToast('Error al importar CSV de Plumier (revisa codificación o formato)');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file, 'UTF-8');
         }
     </script>
 </body>
