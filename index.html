@@ -115,38 +115,31 @@
     <div class="w-full max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl min-h-screen bg-[#F8FAFC] dark:bg-[#090A0C] sm:border-x md:border-x-0 border-[#E2E8F0] dark:border-[#1E222A] flex flex-col px-4 md:px-6 lg:px-8 pt-5 pb-24 md:pb-10 relative transition-all duration-200">
 
         <!-- CABECERA SUPERIOR -->
-        <header class="flex items-center justify-between mb-6 md:pb-4 md:border-b md:border-[#E2E8F0] dark:md:border-[#1E222A]">
-            <div class="flex items-center gap-3">
+        <header class="flex items-center justify-between gap-2 mb-5 md:pb-4 md:border-b md:border-[#E2E8F0] dark:md:border-[#1E222A]">
+            <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl overflow-hidden shadow-lg shadow-blue-900/20 shrink-0 bg-[#1E3A8A] flex items-center justify-center">
                     <img src="icon.svg" alt="Icono EduPaje" class="w-full h-full object-cover">
                 </div>
-                <div>
+                <div class="min-w-0">
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg md:text-xl font-bold tracking-tight text-[#0F172A] dark:text-white leading-none">EduPaje</h1>
                         <span class="hidden md:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#3B82F6] border border-blue-200 dark:border-blue-800/50">
                             IES Juan de la Cierva
                         </span>
                     </div>
-                    <p class="text-xs text-[#475569] dark:text-gray-400 mt-1 font-medium">Tu asistente docente</p>
+                    <p class="text-xs text-[#475569] dark:text-gray-400 mt-1 font-medium truncate">Tu asistente docente</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5 md:gap-2">
+            <div class="flex items-center gap-1.5 md:gap-2 shrink-0">
                 <button onclick="triggerPWAInstall()" id="btn-install-header" class="hidden px-2.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold items-center gap-1.5 shadow-sm transition-colors">
                     <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
                     <span class="hidden sm:inline">Instalar</span>
                 </button>
 
-                <div class="hidden md:flex items-center bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg p-0.5 mr-1">
-                    <button onclick="setLayoutView('day')" id="btn-view-day" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all flex items-center gap-1.5">
-                        <i data-lucide="list" class="w-3.5 h-3.5"></i>
-                        <span>Jornada</span>
-                    </button>
-                    <button onclick="setLayoutView('week')" id="btn-view-week" class="px-2.5 py-1 rounded-md text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center gap-1.5">
-                        <i data-lucide="columns-3" class="w-3.5 h-3.5"></i>
-                        <span>Semana</span>
-                    </button>
-                </div>
+                <button type="button" onclick="openAppointmentModal()" title="Agendar cita con familias" class="p-2 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
+                    <i data-lucide="user-plus" class="w-4 h-4 text-amber-600 dark:text-amber-400"></i>
+                </button>
 
                 <button onclick="toggleTheme()" id="btn-theme" title="Cambiar entre tema claro y oscuro" class="p-2 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
                     <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
@@ -161,11 +154,6 @@
                 <button onclick="openModal('modal-schedule')" title="Gestionar Horario y CSV" class="p-2 md:px-3 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors flex items-center gap-1.5">
                     <i data-lucide="calendar-plus" class="w-4 h-4"></i>
                     <span class="hidden lg:inline text-xs font-medium">Horario / CSV</span>
-                </button>
-
-                <button onclick="openModal('modal-calendar')" title="Calendario escolar, festivos y evaluaciones" class="p-2 md:px-3 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors flex items-center gap-1.5 relative">
-                    <i data-lucide="calendar-days" class="w-4 h-4"></i>
-                    <span class="hidden lg:inline text-xs font-medium">Calendario</span>
                 </button>
 
                 <button onclick="openModal('modal-settings')" title="Configuración, Backup y PWA" class="p-2 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
@@ -239,16 +227,36 @@
 
             <!-- COLUMNA DERECHA -->
             <div id="right-main-column" class="w-full md:col-span-7 lg:col-span-8 flex flex-col">
+                <!-- PESTAÑAS DE VISTA PRINCIPAL -->
+                <div class="flex items-center gap-1.5 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-1 mb-4 shadow-2xs">
+                    <button type="button" onclick="setLayoutView('day')" id="btn-view-day" class="flex-1 md:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all flex items-center justify-center gap-1.5">
+                        <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                        <span>Jornada</span>
+                    </button>
+                    <button type="button" onclick="setLayoutView('week')" id="btn-view-week" class="hidden md:flex px-3 py-1.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all items-center justify-center gap-1.5">
+                        <i data-lucide="columns-3" class="w-3.5 h-3.5"></i>
+                        <span>Semana</span>
+                    </button>
+                    <button type="button" onclick="setLayoutView('calendar')" id="btn-view-calendar" class="flex-1 md:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5">
+                        <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+                        <span>Agenda</span>
+                    </button>
+                    <button type="button" onclick="setLayoutView('groups')" id="btn-view-groups" class="flex-1 md:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5">
+                        <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                        <span>Grupos</span>
+                    </button>
+                </div>
+
                 <div id="day-controls-bar" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-                    <nav id="day-selector-nav" class="grid grid-cols-5 gap-1.5 sm:w-auto sm:min-w-[300px]" aria-label="Días de la semana">
-                        <button onclick="selectDay('Lun')" data-day="Lun" class="day-tab py-2 px-3 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Lun</button>
-                        <button onclick="selectDay('Mar')" data-day="Mar" class="day-tab py-2 px-3 rounded-full text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white shadow-sm transition-all">Mar</button>
-                        <button onclick="selectDay('Mié')" data-day="Mié" class="day-tab py-2 px-3 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Mié</button>
-                        <button onclick="selectDay('Jue')" data-day="Jue" class="day-tab py-2 px-3 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Jue</button>
-                        <button onclick="selectDay('Vie')" data-day="Vie" class="day-tab py-2 px-3 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Vie</button>
+                    <nav id="day-selector-nav" class="grid grid-cols-5 gap-1 sm:min-w-[290px]" aria-label="Días de la semana">
+                        <button onclick="selectDay('Lun')" data-day="Lun" class="day-tab py-2 px-2.5 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Lun</button>
+                        <button onclick="selectDay('Mar')" data-day="Mar" class="day-tab py-2 px-2.5 rounded-full text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white shadow-sm transition-all">Mar</button>
+                        <button onclick="selectDay('Mié')" data-day="Mié" class="day-tab py-2 px-2.5 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Mié</button>
+                        <button onclick="selectDay('Jue')" data-day="Jue" class="day-tab py-2 px-2.5 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Jue</button>
+                        <button onclick="selectDay('Vie')" data-day="Vie" class="day-tab py-2 px-2.5 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Vie</button>
                     </nav>
 
-                    <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-[#475569] dark:text-gray-400 px-0.5">
+                    <div class="flex flex-wrap items-center gap-x-3 sm:gap-x-3.5 gap-y-1.5 text-xs text-[#475569] dark:text-gray-400 px-0.5">
                         <div class="flex items-center gap-1.5">
                             <span class="w-2.5 h-2.5 rounded-full bg-[#2563EB] dark:bg-[#3B82F6]"></span>
                             <span>Clase</span>
@@ -259,17 +267,139 @@
                         </div>
                         <div class="flex items-center gap-1.5">
                             <span class="w-2.5 h-2.5 rounded-full bg-[#7C3AED] dark:bg-[#8B5CF6]"></span>
-                            <span>Reunión / Tutoría</span>
+                            <span>Reunión</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#D97706] dark:bg-[#F59E0B]"></span>
+                            <span>Cita</span>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <span class="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-[#6B7280]"></span>
-                            <span>Libre / recreo</span>
+                            <span>Libre</span>
                         </div>
                     </div>
                 </div>
 
                 <main id="schedule-container" class="flex flex-col gap-2.5 flex-1"></main>
                 <section id="week-grid-container" class="hidden grid-cols-1 md:grid-cols-5 gap-3 flex-1"></section>
+
+                <!-- VISTA UNIFICADA: CALENDARIO ESCOLAR + LISTADO DE CITAS -->
+                <section id="calendar-appointments-container" class="hidden flex-col gap-4 flex-1">
+                    <!-- BLOQUE SUPERIOR: CALENDARIO DEL CURSO -->
+                    <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h2 class="text-base font-bold text-[#0F172A] dark:text-white">Calendario del Curso</h2>
+                                <p class="text-xs text-[#475569] dark:text-gray-400">Días no lectivos, evaluaciones y citas agendadas</p>
+                            </div>
+                            <button type="button" onclick="loadDefaultSchoolCalendar()" class="text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline">
+                                Cargar festivos curso
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3 py-2 mb-3">
+                            <button type="button" onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-[#1A1D24] text-[#475569] dark:text-gray-300">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                            <span id="calendar-month-label" class="text-sm font-bold text-[#0F172A] dark:text-white">Diciembre de 2026</span>
+                            <button type="button" onclick="changeCalendarMonth(1)" class="p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-[#1A1D24] text-[#475569] dark:text-gray-300">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3 text-[11px] text-[#475569] dark:text-gray-400 mb-3 px-1">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>No lectivo / Festivo</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Evaluación / Notas</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#2563EB]"></span>Evento / Claustro</span>
+                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#D97706] ring-2 ring-amber-300/60"></span>Cita familia</span>
+                        </div>
+
+                        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">
+                            <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span class="text-rose-500/80">S</span><span class="text-rose-500/80">D</span>
+                        </div>
+
+                        <div id="calendar-days-grid" class="grid grid-cols-7 gap-1 mb-4"></div>
+
+                        <form onsubmit="saveCalendarEvent(event)" class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2 mb-3">
+                            <span class="text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6] block">Marcar fecha en el calendario</span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Fecha</label>
+                                    <input type="date" id="cal-event-date" required class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Categoría</label>
+                                    <select id="cal-event-type" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                                        <option value="holiday">Día no lectivo / Festivo</option>
+                                        <option value="eval">Evaluación / Entrega notas</option>
+                                        <option value="event">Claustro / Actividad</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="text" id="cal-event-title" required placeholder="Ej. Puente Inmaculada / 1.ª Evaluación" class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                                <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shrink-0">Guardar</button>
+                            </div>
+                        </form>
+
+                        <div id="calendar-month-events" class="space-y-1.5"></div>
+                    </div>
+
+                    <!-- BLOQUE INFERIOR: LISTADO DE CITAS CON FAMILIAS -->
+                    <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h2 class="text-base font-bold text-[#0F172A] dark:text-white flex items-center gap-2">
+                                    <span>Listado de Citas con Familias</span>
+                                    <span id="appointments-list-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">0</span>
+                                </h2>
+                                <p class="text-xs text-[#475569] dark:text-gray-400">Pulsa una cita para editarla o registrar acuerdos</p>
+                            </div>
+                            <button type="button" onclick="openAppointmentModal({ date: document.getElementById('cal-event-date')?.value || getTodayDateKey() })" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors">
+                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                                <span>+ Nueva cita</span>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 mb-3">
+                            <button type="button" onclick="setAppointmentListFilter('upcoming')" id="btn-appt-filter-upcoming" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all">Próximas / Pendientes</button>
+                            <button type="button" onclick="setAppointmentListFilter('month')" id="btn-appt-filter-month" class="px-3 py-1 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Este mes</button>
+                            <button type="button" onclick="setAppointmentListFilter('all')" id="btn-appt-filter-all" class="px-3 py-1 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Todas</button>
+                        </div>
+
+                        <div id="appointments-unified-list" class="space-y-2"></div>
+                    </div>
+                </section>
+
+                <!-- VISTA DEDICADA: GRUPOS Y ALUMNADO -->
+                <section id="groups-roster-container" class="hidden flex-col gap-4 flex-1">
+                    <!-- SELECTOR DE GRUPOS Y CABECERA -->
+                    <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h2 class="text-base font-bold text-[#0F172A] dark:text-white">Grupos y Alumnado</h2>
+                                <p class="text-xs text-[#475569] dark:text-gray-400">Listados, asistencia diaria, positivos, observaciones y bitácora por grupo</p>
+                            </div>
+                            <button type="button" onclick="toggleNewGroupPanel()" class="px-2.5 py-1.5 rounded-xl bg-[#F8FAFC] dark:bg-[#181B22] hover:bg-slate-100 dark:hover:bg-[#20242E] border border-[#E2E8F0] dark:border-[#262B36] text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] flex items-center gap-1 transition-colors">
+                                <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+                                <span>+ Nuevo grupo</span>
+                            </button>
+                        </div>
+
+                        <!-- FORMULARIO INLINE PARA CREAR GRUPO ADICIONAL -->
+                        <form id="new-group-inline-form" onsubmit="createCustomGroupFromView(event)" class="hidden bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 mb-3 flex items-center gap-2">
+                            <input type="text" id="new-group-name-input" required placeholder="Ej. Tutoría 2.º ESO B / Refuerzo 1.º ESO" class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                            <button type="button" onclick="toggleNewGroupPanel(false)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#475569] dark:text-gray-400">Cancelar</button>
+                            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shrink-0">Crear</button>
+                        </form>
+
+                        <!-- PÍLDORAS DE SELECCIÓN DE GRUPO -->
+                        <div id="groups-selector-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+                    </div>
+
+                    <!-- CONTENIDO DEL GRUPO SELECCIONADO -->
+                    <div id="groups-active-panel" class="space-y-4"></div>
+                </section>
             </div>
         </div>
 
@@ -313,6 +443,19 @@
                     <button type="button" onclick="openRosterFromActiveSession()" class="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shrink-0">
                         Abrir lista
                     </button>
+                </div>
+
+                <div id="slot-appointments-section" class="hidden bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                            <i data-lucide="users" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>Citas con familias en este tramo</span>
+                        </label>
+                        <button type="button" onclick="openAppointmentFromActiveSlot()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-[11px] font-semibold text-white shrink-0">
+                            + Citar familia
+                        </button>
+                    </div>
+                    <div id="slot-appointments-list" class="space-y-1.5"></div>
                 </div>
 
                 <div id="session-log-section" class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3.5 space-y-2.5">
@@ -633,73 +776,9 @@
                     <button onclick="resetToDefaultData()" class="text-[11px] text-red-600 dark:text-red-400 hover:underline">
                         Restaurar horario de ejemplo
                     </button>
-                    <span class="text-[11px] text-[#475569] dark:text-gray-500">EduPaje v2.0 PWA</span>
+                    <span class="text-[11px] text-[#475569] dark:text-gray-500">EduPaje v2.1 PWA</span>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- MODAL 4: CALENDARIO ESCOLAR DEL CURSO -->
-    <div id="modal-calendar" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
-        <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] w-full max-w-lg rounded-2xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
-            <div class="flex items-center justify-between mb-4">
-                <div>
-                    <h3 class="text-base font-bold text-[#0F172A] dark:text-white">Calendario del Curso</h3>
-                    <p class="text-xs text-[#475569] dark:text-gray-400">Días no lectivos, evaluaciones y hitos del centro</p>
-                </div>
-                <button onclick="closeModal('modal-calendar')" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white bg-slate-100 dark:bg-[#1A1D24]">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <div class="flex items-center justify-between bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3 py-2 mb-3">
-                <button onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-[#1A1D24] text-[#475569] dark:text-gray-300">
-                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                </button>
-                <span id="calendar-month-label" class="text-sm font-bold text-[#0F172A] dark:text-white">Diciembre de 2026</span>
-                <button onclick="changeCalendarMonth(1)" class="p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-[#1A1D24] text-[#475569] dark:text-gray-300">
-                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                </button>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-3 text-[11px] text-[#475569] dark:text-gray-400 mb-3 px-1">
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>No lectivo / Festivo</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Evaluación / Notas</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#2563EB]"></span>Evento / Claustro</span>
-            </div>
-
-            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">
-                <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span class="text-rose-500/80">S</span><span class="text-rose-500/80">D</span>
-            </div>
-
-            <div id="calendar-days-grid" class="grid grid-cols-7 gap-1 mb-4"></div>
-
-            <form onsubmit="saveCalendarEvent(event)" class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3.5 space-y-2.5 mb-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6]">Marcar fecha en el calendario</span>
-                    <button type="button" onclick="loadDefaultSchoolCalendar()" class="text-[11px] text-[#475569] dark:text-gray-400 hover:underline">Cargar festivos curso</button>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Fecha</label>
-                        <input type="date" id="cal-event-date" required class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white">
-                    </div>
-                    <div>
-                        <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Categoría</label>
-                        <select id="cal-event-type" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs text-[#0F172A] dark:text-white">
-                            <option value="holiday">Día no lectivo / Festivo</option>
-                            <option value="eval">Evaluación / Entrega notas</option>
-                            <option value="event">Claustro / Actividad</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="flex gap-2">
-                    <input type="text" id="cal-event-title" required placeholder="Ej. Puente Inmaculada / 1.ª Evaluación" class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white">
-                    <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shrink-0">Guardar</button>
-                </div>
-            </form>
-
-            <div id="calendar-month-events" class="space-y-1.5"></div>
         </div>
     </div>
 
@@ -852,6 +931,95 @@
         </div>
     </div>
 
+    <!-- MODAL 8: GESTIÓN DE CITAS CON FAMILIAS -->
+    <div id="modal-appointment" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] w-full max-w-md rounded-2xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 id="appt-modal-title" class="text-base font-bold text-[#0F172A] dark:text-white">Cita con familia</h3>
+                    <p class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">Horas libres, recreos, atención a padres o fuera de jornada</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-appointment')" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white bg-slate-100 dark:bg-[#1A1D24]">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveAppointment(event)" class="space-y-3">
+                <input type="hidden" id="appt-edit-id" value="">
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">Fecha</label>
+                        <input type="date" id="appt-date" required onchange="checkAppointmentOverlap()" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">Inicio</label>
+                        <input type="time" id="appt-start" required onchange="checkAppointmentOverlap()" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">Fin</label>
+                        <input type="time" id="appt-end" required onchange="checkAppointmentOverlap()" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div id="appt-overlap-warning" class="hidden rounded-xl px-3 py-2 text-[11px] font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60"></div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">Alumno/a</label>
+                        <input type="text" id="appt-student" list="appt-students-datalist" oninput="onAppointmentStudentInput(this.value)" required placeholder="Nombre del alumno/a" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-amber-500">
+                        <datalist id="appt-students-datalist"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">Grupo</label>
+                        <input type="text" id="appt-group" placeholder="Ej. 2.º ESO B" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">Asistente familiar</label>
+                        <input type="text" id="appt-attendee" placeholder="Madre / Padre / Tutor" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">Lugar / Vía</label>
+                        <input type="text" id="appt-room" value="Sala de visitas" placeholder="Sala de visitas / Teléfono" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">Motivo de la entrevista</label>
+                    <input type="text" id="appt-topic" placeholder="Ej. Seguimiento 1.ª evaluación / Faltas" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-amber-500">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">Acuerdos / Acta de la reunión</label>
+                    <textarea id="appt-notes" rows="2" placeholder="Anota aquí los acuerdos tras la entrevista..." class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg p-2.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-amber-500"></textarea>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <label class="inline-flex items-center gap-2 text-xs font-medium text-[#0F172A] dark:text-gray-200 cursor-pointer">
+                        <input type="checkbox" id="appt-done" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+                        <span>Realizada</span>
+                    </label>
+                    <button type="button" onclick="syncAppointmentNotesToStudent()" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline">
+                        Volcar acta a ficha del alumno
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-3 border-t border-[#E2E8F0] dark:border-[#1E222A]">
+                    <button type="button" id="btn-delete-appt" onclick="deleteCurrentAppointment()" class="hidden px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-100">
+                        Eliminar
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeModal('modal-appointment')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-[#475569] dark:text-gray-400">Cancelar</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-xs font-bold text-white shadow-xs">Guardar cita</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- TOAST DE NOTIFICACIÓN RÁPIDA -->
     <div id="toast-container" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-max max-w-[92vw]"></div>
 
@@ -969,6 +1137,7 @@
             tasks: {},
             sessionLogs: {},
             rosters: {},
+            appointments: [],
             calendarEvents: [],
             calendarViewDate: new Date(),
             selectedDay: 'Mar',
@@ -976,12 +1145,18 @@
             lastSyncedRealDay: null,
             lastRenderedMinuteKey: '',
             layoutView: 'day',
+            appointmentListFilter: 'upcoming',
             isDemoMode: false,
             demoMinutes: 637,
             activeOverrideId: null,
             activeRosterGroupKey: null,
             activeRosterDateIso: '',
             editingNoteStudentId: null,
+            selectedGroupViewKey: null,
+            groupsAttendanceDate: '',
+            groupsSearchQuery: '',
+            groupsFilterMode: 'all',
+            editingViewNoteStudentId: null,
             notifiedSessions: {},
             deferredInstallPrompt: null,
             waitingServiceWorker: null,
@@ -1152,6 +1327,7 @@
                 const savedTasks = localStorage.getItem('edupaje_tasks');
                 const savedLogs = localStorage.getItem('edupaje_session_logs');
                 const savedRosters = localStorage.getItem('edupaje_rosters');
+                const savedAppointments = localStorage.getItem('edupaje_appointments');
                 const savedCalendar = localStorage.getItem('edupaje_calendar');
                 const savedTheme = localStorage.getItem('aulahub_theme');
                 const savedNotified = localStorage.getItem('edupaje_notified_sessions');
@@ -1161,6 +1337,7 @@
                 state.tasks = savedTasks ? JSON.parse(savedTasks) : {};
                 state.sessionLogs = savedLogs ? JSON.parse(savedLogs) : {};
                 state.rosters = savedRosters ? JSON.parse(savedRosters) : {};
+                state.appointments = savedAppointments ? JSON.parse(savedAppointments) : [];
                 state.calendarEvents = savedCalendar ? JSON.parse(savedCalendar) : [...DEFAULT_SCHOOL_CALENDAR];
 
                 const todayKey = getTodayDateKey();
@@ -1188,6 +1365,7 @@
                 state.tasks = {};
                 state.sessionLogs = {};
                 state.rosters = {};
+                state.appointments = [];
                 state.calendarEvents = [...DEFAULT_SCHOOL_CALENDAR];
                 state.overridesDate = getTodayDateKey();
             }
@@ -1202,6 +1380,7 @@
                 localStorage.setItem('edupaje_tasks', JSON.stringify(state.tasks));
                 localStorage.setItem('edupaje_session_logs', JSON.stringify(state.sessionLogs));
                 localStorage.setItem('edupaje_rosters', JSON.stringify(state.rosters));
+                localStorage.setItem('edupaje_appointments', JSON.stringify(state.appointments || []));
                 localStorage.setItem('edupaje_calendar', JSON.stringify(state.calendarEvents));
                 localStorage.setItem('aulahub_theme', state.settings.theme);
                 localStorage.setItem('edupaje_notified_sessions', JSON.stringify({
@@ -1325,13 +1504,14 @@
             return div;
         }
 
-        function createSessionCard(session, isCurrent) {
+        function createSessionCard(session, isCurrent, embeddedAppointments = []) {
             const card = document.createElement('div');
             const overrideText = state.overrides[session.id];
             const sessionTasks = getTasksForSession(session).filter(t => !t.done);
             const latestLog = getLatestLogForSession(session);
             const showLogSection = session.type === 'class' || session.type === 'meeting';
             const rosterCount = session.type === 'class' ? getGroupStudentCount(session) : 0;
+            const canHostFamilyAppt = session.type === 'free' || session.type === 'meeting';
 
             let barColor = 'bg-slate-400 dark:bg-[#6B7280]';
             let rightIcon = '';
@@ -1389,6 +1569,28 @@
                 </button>
             ` : '';
 
+            const quickApptBtnHtml = canHostFamilyAppt ? `
+                <button type="button" onclick="event.stopPropagation(); openAppointmentForSlotId('${escapeHTML(session.id)}')" title="Agendar cita con familia en este tramo" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-50/90 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors flex items-center gap-1">
+                    <i data-lucide="user-plus" class="w-3 h-3"></i>
+                    <span>+ Cita</span>
+                </button>
+            ` : '';
+
+            const embeddedApptsHtml = embeddedAppointments.length > 0 ? `
+                <div class="mt-2 space-y-1.5">
+                    ${embeddedAppointments.map(appt => `
+                        <div onclick="event.stopPropagation(); openAppointmentModal({ id: '${escapeHTML(appt.id)}' })" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-50/95 dark:bg-amber-950/55 border border-amber-200/90 dark:border-amber-800/60 hover:border-amber-400 transition-colors cursor-pointer">
+                            <div class="min-w-0 flex items-center gap-1.5 text-[11px]">
+                                <span class="font-bold text-amber-800 dark:text-amber-300 tabular-nums shrink-0">${escapeHTML(appt.start)}–${escapeHTML(appt.end)}</span>
+                                <span class="font-semibold text-[#0F172A] dark:text-white truncate ${appt.done ? 'line-through opacity-60' : ''}">${escapeHTML(appt.studentName)}</span>
+                                ${appt.group ? `<span class="text-[10px] text-amber-700 dark:text-amber-400 shrink-0">(${escapeHTML(appt.group)})</span>` : ''}
+                            </div>
+                            <span class="text-[10px] font-semibold text-amber-700 dark:text-amber-300 shrink-0">${appt.done ? '✓' : 'Cita'}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            ` : '';
+
             card.innerHTML = `
                 <div class="flex items-center gap-3.5 min-w-0 flex-1">
                     <div class="flex flex-col text-left shrink-0 w-11 tabular-nums">
@@ -1408,11 +1610,13 @@
                                 <span class="truncate">${escapeHTML(overrideText)}</span>
                             </div>
                         ` : ''}
+                        ${embeddedApptsHtml}
                         ${tasksHtml}
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                     ${rosterButtonHtml}
+                    ${quickApptBtnHtml}
                     <button type="button" onclick="event.stopPropagation(); openRoomOverride('${escapeHTML(session.id)}')" title="Diario de aula, tareas o cambio puntual" class="p-1.5 rounded-lg text-slate-400 dark:text-gray-500 hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E222A] transition-colors relative">
                         <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                         ${(sessionTasks.length > 0 || latestLog) ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${sessionTasks.length > 0 ? 'bg-[#2563EB]' : 'bg-[#16A34A]'}"></span>` : ''}
@@ -1566,6 +1770,7 @@
             document.getElementById('new-task-date').value = getDateForSelectedWeekday(session.day);
             toggleTaskDateInput();
 
+            renderSlotAppointmentsSection(session);
             renderSessionLogsList();
             renderSessionTasksList();
             openModal('modal-room-override');
@@ -1914,6 +2119,7 @@
                 tasks: state.tasks,
                 sessionLogs: state.sessionLogs,
                 rosters: state.rosters,
+                appointments: state.appointments,
                 calendarEvents: state.calendarEvents,
                 settings: state.settings
             };
@@ -1933,6 +2139,7 @@
                     if (data.tasks) state.tasks = data.tasks;
                     if (data.sessionLogs) state.sessionLogs = data.sessionLogs;
                     if (data.rosters) state.rosters = data.rosters;
+                    if (Array.isArray(data.appointments)) state.appointments = data.appointments;
                     if (Array.isArray(data.calendarEvents)) state.calendarEvents = data.calendarEvents;
                     if (data.settings) {
                         state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
@@ -2033,23 +2240,58 @@
             state.layoutView = view;
             const btnDay = document.getElementById('btn-view-day');
             const btnWeek = document.getElementById('btn-view-week');
+            const btnCalendar = document.getElementById('btn-view-calendar');
+            const btnGroups = document.getElementById('btn-view-groups');
+            const dayControlsBar = document.getElementById('day-controls-bar');
             const dayNav = document.getElementById('day-selector-nav');
             const scheduleContainer = document.getElementById('schedule-container');
             const weekGridContainer = document.getElementById('week-grid-container');
+            const calApptsContainer = document.getElementById('calendar-appointments-container');
+            const groupsContainer = document.getElementById('groups-roster-container');
+
+            const activeMobileClass = 'flex-1 md:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all flex items-center justify-center gap-1.5';
+            const inactiveMobileClass = 'flex-1 md:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5';
+            const activeWeekClass = 'hidden md:flex px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all items-center justify-center gap-1.5';
+            const inactiveWeekClass = 'hidden md:flex px-3 py-1.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all items-center justify-center gap-1.5';
+
+            if (btnDay) btnDay.className = view === 'day' ? activeMobileClass : inactiveMobileClass;
+            if (btnWeek) btnWeek.className = view === 'week' ? activeWeekClass : inactiveWeekClass;
+            if (btnCalendar) btnCalendar.className = view === 'calendar' ? activeMobileClass : inactiveMobileClass;
+            if (btnGroups) btnGroups.className = view === 'groups' ? activeMobileClass : inactiveMobileClass;
+
+            scheduleContainer.classList.add('hidden');
+            weekGridContainer.classList.add('hidden');
+            weekGridContainer.classList.remove('grid');
+            calApptsContainer.classList.add('hidden');
+            calApptsContainer.classList.remove('flex');
+            if (groupsContainer) {
+                groupsContainer.classList.add('hidden');
+                groupsContainer.classList.remove('flex');
+            }
 
             if (view === 'week') {
-                if (btnWeek) btnWeek.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all flex items-center gap-1.5';
-                if (btnDay) btnDay.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center gap-1.5';
+                if (dayControlsBar) dayControlsBar.classList.remove('hidden');
                 if (dayNav) dayNav.classList.add('md:invisible');
-                scheduleContainer.classList.add('hidden');
                 weekGridContainer.classList.remove('hidden');
                 weekGridContainer.classList.add('grid');
+            } else if (view === 'calendar') {
+                if (dayControlsBar) dayControlsBar.classList.add('hidden');
+                const dateInput = document.getElementById('cal-event-date');
+                if (dateInput && !dateInput.value) dateInput.value = getTodayDateKey();
+                calApptsContainer.classList.remove('hidden');
+                calApptsContainer.classList.add('flex');
+                renderCalendarModal();
+            } else if (view === 'groups') {
+                if (dayControlsBar) dayControlsBar.classList.add('hidden');
+                if (!state.groupsAttendanceDate) state.groupsAttendanceDate = getTodayDateKey();
+                if (groupsContainer) {
+                    groupsContainer.classList.remove('hidden');
+                    groupsContainer.classList.add('flex');
+                }
+                renderGroupsView();
             } else {
-                if (btnDay) btnDay.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all flex items-center gap-1.5';
-                if (btnWeek) btnWeek.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center gap-1.5';
+                if (dayControlsBar) dayControlsBar.classList.remove('hidden');
                 if (dayNav) dayNav.classList.remove('md:invisible');
-                weekGridContainer.classList.add('hidden');
-                weekGridContainer.classList.remove('grid');
                 scheduleContainer.classList.remove('hidden');
             }
             if (shouldUpdate) updateUI(true);
@@ -2072,6 +2314,8 @@
                     : 'day-tab py-2 px-3 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all';
             });
 
+
+
             const notifDot = document.getElementById('notif-dot');
             const notifBadge = document.getElementById('notif-status-badge');
             if (state.settings.notificationsEnabled) {
@@ -2090,7 +2334,42 @@
 
             renderDaySchedule(minutes, timeStr);
             if (state.layoutView === 'week') renderWeekGrid(minutes, timeStr);
+            if (state.layoutView === 'calendar') renderCalendarModal();
+            if (state.layoutView === 'groups') renderGroupsView();
             if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function getRealTodayStatus(currentMinutes) {
+            const dayMap = { 1: 'Lun', 2: 'Mar', 3: 'Mié', 4: 'Jue', 5: 'Vie' };
+            const realTodayName = dayMap[new Date().getDay()];
+            if (!realTodayName) return { activeSession: null, nextSession: null };
+
+            const todayIso = getTodayDateKey();
+            const todayItems = [
+                ...state.schedule.filter(s => s.day === realTodayName).map(s => ({ kind: 'session', start: s.start, end: s.end, data: s })),
+                ...getAppointmentsForDate(todayIso).map(a => ({ kind: 'appointment', start: a.start, end: a.end, data: a }))
+            ].sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+            let activeSession = null;
+            let nextSession = null;
+            todayItems.forEach(item => {
+                const startMins = timeToMinutes(item.start);
+                const endMins = timeToMinutes(item.end);
+                const summaryObj = item.kind === 'session'
+                    ? item.data
+                    : {
+                        id: item.data.id,
+                        type: 'appointment',
+                        start: item.data.start,
+                        end: item.data.end,
+                        title: `Cita · ${item.data.studentName}`,
+                        group: item.data.group,
+                        room: item.data.room
+                    };
+                if (currentMinutes >= startMins && currentMinutes < endMins) activeSession = summaryObj;
+                else if (startMins > currentMinutes && !nextSession) nextSession = summaryObj;
+            });
+            return { activeSession, nextSession };
         }
 
         function renderDaySchedule(currentMinutes, timeStr) {
@@ -2104,6 +2383,9 @@
             const realTodayName = dayMap[new Date().getDay()];
             const todayCalEvent = state.calendarEvents.find(ev => ev.date === todayIso);
             const isViewingRealToday = !realTodayName || state.selectedDay === realTodayName;
+            const isSelectedDayToday = state.isDemoMode
+                ? true
+                : Boolean(realTodayName && state.selectedDay === realTodayName);
 
             if (isViewingRealToday && (new Date().getDay() === 0 || new Date().getDay() === 6 || (todayCalEvent && todayCalEvent.type === 'holiday'))) {
                 const reason = todayCalEvent ? todayCalEvent.title : 'Fin de semana';
@@ -2116,10 +2398,10 @@
                         </div>
                         <div>
                             <div class="text-xs font-bold text-rose-800 dark:text-rose-300">Día no lectivo · ${escapeHTML(reason)}</div>
-                            <div class="text-[11px] text-rose-600 dark:text-rose-400/80">Puedes consultar tu horario habitual abajo o abrir el Calendario.</div>
+                            <div class="text-[11px] text-rose-600 dark:text-rose-400/80">Puedes consultar tu horario habitual abajo o abrir la Agenda.</div>
                         </div>
                     </div>
-                    <button onclick="openModal('modal-calendar')" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121418] border border-rose-200 dark:border-rose-800/50 text-[11px] font-semibold text-rose-700 dark:text-rose-300 shrink-0">Calendario</button>
+                    <button onclick="setLayoutView('calendar')" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121418] border border-rose-200 dark:border-rose-800/50 text-[11px] font-semibold text-rose-700 dark:text-rose-300 shrink-0">Agenda</button>
                 `;
                 container.appendChild(banner);
             } else if (isViewingRealToday && todayCalEvent) {
@@ -2134,19 +2416,51 @@
                 container.appendChild(infoBanner);
             }
 
+            const selectedDateIso = getDateForSelectedWeekday(state.selectedDay);
+            const dayAppointments = getAppointmentsForDate(selectedDateIso);
             const daySessions = state.schedule
                 .filter(s => s.day === state.selectedDay)
                 .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
 
-            if (daySessions.length === 0) {
+            const embeddedMap = {};
+            const embeddedApptIds = new Set();
+            daySessions.forEach(s => {
+                if (s.type === 'free' || s.type === 'meeting') {
+                    const sStart = timeToMinutes(s.start);
+                    const sEnd = timeToMinutes(s.end);
+                    const inside = dayAppointments.filter(a => {
+                        if (embeddedApptIds.has(a.id)) return false;
+                        const aStart = timeToMinutes(a.start);
+                        const aEnd = timeToMinutes(a.end);
+                        return aStart >= sStart && aEnd <= sEnd;
+                    });
+                    if (inside.length > 0) {
+                        embeddedMap[s.id] = inside;
+                        inside.forEach(a => embeddedApptIds.add(a.id));
+                    }
+                }
+            });
+
+            const standaloneAppointments = dayAppointments.filter(a => !embeddedApptIds.has(a.id));
+            const timelineItems = [
+                ...daySessions.map(s => ({ kind: 'session', start: s.start, end: s.end, data: s })),
+                ...standaloneAppointments.map(a => ({ kind: 'appointment', start: a.start, end: a.end, data: a }))
+            ].sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+            const realStatus = state.isDemoMode ? null : getRealTodayStatus(currentMinutes);
+
+            if (timelineItems.length === 0) {
                 container.innerHTML = `
                     <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-8 text-center">
-                        <p class="text-sm font-medium text-[#475569] dark:text-gray-400">No hay clases registradas para el ${escapeHTML(DAY_NAMES_FULL[state.selectedDay])}.</p>
-                        <button onclick="openModal('modal-schedule')" class="mt-3 px-4 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-semibold">Añadir franja</button>
+                        <p class="text-sm font-medium text-[#475569] dark:text-gray-400">No hay clases ni citas registradas para el ${escapeHTML(DAY_NAMES_FULL[state.selectedDay])}.</p>
+                        <div class="mt-3 flex items-center justify-center gap-2">
+                            <button onclick="openModal('modal-schedule')" class="px-4 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-semibold">Añadir franja</button>
+                            <button onclick="openAppointmentModal()" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold">+ Cita familia</button>
+                        </div>
                     </div>
                 `;
                 if (countdownEl) countdownEl.textContent = 'Sin sesiones';
-                updateSidebarActiveSummary(null, null);
+                updateSidebarActiveSummary(realStatus ? realStatus.activeSession : null, realStatus ? realStatus.nextSession : null);
                 return;
             }
 
@@ -2154,34 +2468,57 @@
             let nextSession = null;
             let separatorInserted = false;
 
-            daySessions.forEach((session) => {
-                const startMins = timeToMinutes(session.start);
-                const endMins = timeToMinutes(session.end);
-                const isCurrent = currentMinutes >= startMins && currentMinutes < endMins;
-                if (isCurrent) activeSession = session;
-                else if (startMins > currentMinutes && !nextSession) nextSession = session;
+            timelineItems.forEach((item) => {
+                const startMins = timeToMinutes(item.start);
+                const endMins = timeToMinutes(item.end);
+                const isCurrent = isSelectedDayToday && currentMinutes >= startMins && currentMinutes < endMins;
+                const summaryObj = item.kind === 'session'
+                    ? item.data
+                    : {
+                        id: item.data.id,
+                        type: 'appointment',
+                        start: item.data.start,
+                        end: item.data.end,
+                        title: `Cita · ${item.data.studentName}`,
+                        group: item.data.group,
+                        room: item.data.room
+                    };
 
-                if (!separatorInserted && !activeSession && currentMinutes < startMins) {
-                    container.appendChild(createNowSeparator(timeStr));
-                    separatorInserted = true;
+                if (isSelectedDayToday) {
+                    if (isCurrent) activeSession = summaryObj;
+                    else if (startMins > currentMinutes && !nextSession) nextSession = summaryObj;
+
+                    if (!separatorInserted && !activeSession && currentMinutes < startMins) {
+                        container.appendChild(createNowSeparator(timeStr));
+                        separatorInserted = true;
+                    }
                 }
-                container.appendChild(createSessionCard(session, isCurrent));
-                if (isCurrent && !separatorInserted) {
+
+                if (item.kind === 'session') {
+                    container.appendChild(createSessionCard(item.data, isCurrent, embeddedMap[item.data.id] || []));
+                } else {
+                    container.appendChild(createAppointmentCard(item.data, isCurrent));
+                }
+
+                if (isSelectedDayToday && isCurrent && !separatorInserted) {
                     container.appendChild(createNowSeparator(timeStr));
                     separatorInserted = true;
                 }
             });
 
-            if (!separatorInserted && daySessions.length > 0 && currentMinutes >= timeToMinutes(daySessions[daySessions.length - 1].end)) {
+            if (isSelectedDayToday && !separatorInserted && timelineItems.length > 0 && currentMinutes >= timeToMinutes(timelineItems[timelineItems.length - 1].end)) {
                 container.appendChild(createNowSeparator(timeStr));
             }
 
+            const effectiveActive = isSelectedDayToday ? activeSession : (realStatus ? realStatus.activeSession : null);
+            const effectiveNext = isSelectedDayToday ? nextSession : (realStatus ? realStatus.nextSession : null);
+
             if (countdownEl) {
-                if (activeSession) countdownEl.textContent = `Quedan ${timeToMinutes(activeSession.end) - currentMinutes} min`;
-                else if (nextSession) countdownEl.textContent = `Siguiente en ${timeToMinutes(nextSession.start) - currentMinutes} min`;
+                if (effectiveActive) countdownEl.textContent = `Quedan ${timeToMinutes(effectiveActive.end) - currentMinutes} min`;
+                else if (effectiveNext) countdownEl.textContent = `Siguiente en ${timeToMinutes(effectiveNext.start) - currentMinutes} min`;
                 else countdownEl.textContent = 'Jornada finalizada';
             }
-            updateSidebarActiveSummary(activeSession, nextSession);
+            updateSidebarActiveSummary(effectiveActive, effectiveNext);
         }
 
         function updateSidebarActiveSummary(activeSession, nextSession) {
@@ -2195,8 +2532,8 @@
             const isNow = Boolean(activeSession);
             const overrideText = state.overrides[target.id];
             const latestLog = (target.type === 'class' || target.type === 'meeting') ? getLatestLogForSession(target) : null;
-            const actionLabel = target.type === 'class' ? 'Pasar falta en Plumier' : (target.type === 'guard' ? 'Abrir guardia en Redar' : (target.type === 'meeting' ? 'Anotar orden del día / cita' : 'Añadir nota'));
-            const btnStyle = target.type === 'class' ? 'bg-[#2563EB] hover:bg-blue-700 text-white' : (target.type === 'guard' ? 'bg-[#16A34A] hover:bg-emerald-700 text-white' : (target.type === 'meeting' ? 'bg-[#7C3AED] hover:bg-purple-700 text-white' : 'bg-slate-200 dark:bg-[#1E222A] text-[#0F172A] dark:text-white'));
+            const actionLabel = target.type === 'class' ? 'Pasar falta en Plumier' : (target.type === 'guard' ? 'Abrir guardia en Redar' : (target.type === 'appointment' ? 'Abrir ficha de cita' : (target.type === 'meeting' ? 'Anotar orden del día / cita' : 'Añadir nota')));
+            const btnStyle = target.type === 'class' ? 'bg-[#2563EB] hover:bg-blue-700 text-white' : (target.type === 'guard' ? 'bg-[#16A34A] hover:bg-emerald-700 text-white' : (target.type === 'appointment' ? 'bg-amber-600 hover:bg-amber-700 text-white' : (target.type === 'meeting' ? 'bg-[#7C3AED] hover:bg-purple-700 text-white' : 'bg-slate-200 dark:bg-[#1E222A] text-[#0F172A] dark:text-white')));
 
             summaryEl.innerHTML = `
                 <div class="flex items-center justify-between mb-1.5">
@@ -2222,54 +2559,88 @@
                 </div>
             `;
             const quickBtn = document.getElementById('sidebar-quick-action-btn');
-            if (quickBtn) quickBtn.onclick = () => handleSessionClick(target);
+            if (quickBtn) quickBtn.onclick = () => {
+                if (target.type === 'appointment') openAppointmentModal({ id: target.id });
+                else handleSessionClick(target);
+            };
         }
 
         function renderWeekGrid(currentMinutes, timeStr) {
             const gridEl = document.getElementById('week-grid-container');
             if (!gridEl) return;
             gridEl.innerHTML = '';
+            const dayMap = { 1: 'Lun', 2: 'Mar', 3: 'Mié', 4: 'Jue', 5: 'Vie' };
+            const realTodayName = dayMap[new Date().getDay()];
+
             ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'].forEach(day => {
                 const isSelectedDay = day === state.selectedDay;
+                const isTodayCol = state.isDemoMode
+                    ? isSelectedDay
+                    : Boolean(realTodayName && day === realTodayName);
+
                 const col = document.createElement('div');
                 col.className = `flex flex-col gap-2 rounded-2xl p-2.5 border transition-all ${
-                    isSelectedDay ? 'bg-blue-50/40 dark:bg-[#121620] border-[#2563EB]/40 dark:border-[#3B82F6]/40' : 'bg-white/60 dark:bg-[#111317]/60 border-[#E2E8F0] dark:border-[#1E222A]'
+                    isTodayCol ? 'bg-blue-50/40 dark:bg-[#121620] border-[#2563EB]/40 dark:border-[#3B82F6]/40' : 'bg-white/60 dark:bg-[#111317]/60 border-[#E2E8F0] dark:border-[#1E222A]'
                 }`;
                 col.innerHTML = `
                     <div class="flex items-center justify-between px-1 pb-1 border-b border-[#E2E8F0] dark:border-[#1E222A]">
-                        <span class="text-xs font-bold ${isSelectedDay ? 'text-[#2563EB] dark:text-[#3B82F6]' : 'text-[#0F172A] dark:text-white'}">${escapeHTML(DAY_NAMES_FULL[day])}</span>
-                        ${isSelectedDay ? `<span class="text-[10px] font-bold text-[#16A34A] dark:text-[#22C55E] tabular-nums">${escapeHTML(timeStr)}</span>` : ''}
+                        <span class="text-xs font-bold ${isTodayCol ? 'text-[#2563EB] dark:text-[#3B82F6]' : 'text-[#0F172A] dark:text-white'}">${escapeHTML(DAY_NAMES_FULL[day])}</span>
+                        ${isTodayCol ? `<span class="text-[10px] font-bold text-[#16A34A] dark:text-[#22C55E] tabular-nums">${escapeHTML(timeStr)}</span>` : ''}
                     </div>
                 `;
-                state.schedule
-                    .filter(s => s.day === day)
-                    .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start))
-                    .forEach(s => {
-                        const isCurrent = isSelectedDay && currentMinutes >= timeToMinutes(s.start) && currentMinutes < timeToMinutes(s.end);
-                        const overrideText = state.overrides[s.id];
-                        let dotColor = 'bg-slate-400';
-                        if (s.type === 'class') dotColor = 'bg-[#2563EB] dark:bg-[#3B82F6]';
-                        if (s.type === 'guard') dotColor = 'bg-[#16A34A] dark:bg-[#22C55E]';
-                        if (s.type === 'meeting') dotColor = 'bg-[#7C3AED] dark:bg-[#8B5CF6]';
+                const dayDateIso = getDateForSelectedWeekday(day);
+                const dayAppts = getAppointmentsForDate(dayDateIso);
+                const weekItems = [
+                    ...state.schedule.filter(s => s.day === day).map(s => ({ kind: 'session', start: s.start, end: s.end, data: s })),
+                    ...dayAppts.map(a => ({ kind: 'appointment', start: a.start, end: a.end, data: a }))
+                ].sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+
+                weekItems.forEach(wItem => {
+                    if (wItem.kind === 'appointment') {
+                        const a = wItem.data;
+                        const isCurrent = isTodayCol && currentMinutes >= timeToMinutes(a.start) && currentMinutes < timeToMinutes(a.end);
                         const cell = document.createElement('div');
-                        cell.className = `p-2.5 rounded-xl border cursor-pointer transition-all min-h-[82px] flex flex-col justify-between ${
-                            isCurrent ? 'bg-blue-50 dark:bg-[#162033] border-[#2563EB] dark:border-[#3B82F6] shadow-xs' : 'bg-white dark:bg-[#111317] border-[#E2E8F0] dark:border-[#1E222A] hover:border-slate-300 dark:hover:border-gray-700'
+                        cell.className = `p-2 rounded-xl border cursor-pointer transition-all flex flex-col justify-between ${
+                            isCurrent ? 'bg-amber-100/80 dark:bg-amber-950/60 border-amber-500 shadow-xs' : 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/50 hover:border-amber-400'
                         }`;
-                        cell.onclick = () => handleSessionClick(s);
-                        const subText = [s.group, s.room].filter(Boolean).join(' · ');
+                        cell.onclick = () => openAppointmentModal({ id: a.id });
                         cell.innerHTML = `
-                            <div>
-                                <div class="flex items-center justify-between text-[10px] text-[#475569] dark:text-gray-400 tabular-nums mb-1">
-                                    <span>${escapeHTML(s.start)} - ${escapeHTML(s.end)}</span>
-                                    <span class="w-2 h-2 rounded-full ${dotColor}"></span>
-                                </div>
-                                <div class="text-xs font-bold text-[#0F172A] dark:text-white leading-snug truncate">${escapeHTML(s.title)}</div>
-                                <div class="text-[11px] text-[#475569] dark:text-gray-400 truncate mt-0.5 min-h-[16px]">${escapeHTML(subText) || '&nbsp;'}</div>
+                            <div class="flex items-center justify-between text-[10px] text-amber-800 dark:text-amber-300 tabular-nums mb-0.5">
+                                <span>${escapeHTML(a.start)} - ${escapeHTML(a.end)}</span>
+                                <span class="w-2 h-2 rounded-full bg-[#D97706] dark:bg-[#F59E0B]"></span>
                             </div>
-                            ${overrideText ? `<div class="mt-1 text-[10px] font-medium text-amber-600 dark:text-amber-400 truncate">⚠ ${escapeHTML(overrideText)}</div>` : ''}
+                            <div class="text-xs font-bold text-[#0F172A] dark:text-white truncate">Cita · ${escapeHTML(a.studentName)}</div>
+                            <div class="text-[10px] text-amber-700 dark:text-amber-400 truncate">${escapeHTML([a.group, a.room].filter(Boolean).join(' · '))}</div>
                         `;
                         col.appendChild(cell);
-                    });
+                        return;
+                    }
+                    const s = wItem.data;
+                    const isCurrent = isTodayCol && currentMinutes >= timeToMinutes(s.start) && currentMinutes < timeToMinutes(s.end);
+                    const overrideText = state.overrides[s.id];
+                    let dotColor = 'bg-slate-400';
+                    if (s.type === 'class') dotColor = 'bg-[#2563EB] dark:bg-[#3B82F6]';
+                    if (s.type === 'guard') dotColor = 'bg-[#16A34A] dark:bg-[#22C55E]';
+                    if (s.type === 'meeting') dotColor = 'bg-[#7C3AED] dark:bg-[#8B5CF6]';
+                    const cell = document.createElement('div');
+                    cell.className = `p-2.5 rounded-xl border cursor-pointer transition-all min-h-[82px] flex flex-col justify-between ${
+                        isCurrent ? 'bg-blue-50 dark:bg-[#162033] border-[#2563EB] dark:border-[#3B82F6] shadow-xs' : 'bg-white dark:bg-[#111317] border-[#E2E8F0] dark:border-[#1E222A] hover:border-slate-300 dark:hover:border-gray-700'
+                    }`;
+                    cell.onclick = () => handleSessionClick(s);
+                    const subText = [s.group, s.room].filter(Boolean).join(' · ');
+                    cell.innerHTML = `
+                        <div>
+                            <div class="flex items-center justify-between text-[10px] text-[#475569] dark:text-gray-400 tabular-nums mb-1">
+                                <span>${escapeHTML(s.start)} - ${escapeHTML(s.end)}</span>
+                                <span class="w-2 h-2 rounded-full ${dotColor}"></span>
+                            </div>
+                            <div class="text-xs font-bold text-[#0F172A] dark:text-white leading-snug truncate">${escapeHTML(s.title)}</div>
+                            <div class="text-[11px] text-[#475569] dark:text-gray-400 truncate mt-0.5 min-h-[16px]">${escapeHTML(subText) || '&nbsp;'}</div>
+                        </div>
+                        ${overrideText ? `<div class="mt-1 text-[10px] font-medium text-amber-600 dark:text-amber-400 truncate">⚠ ${escapeHTML(overrideText)}</div>` : ''}
+                    `;
+                    col.appendChild(cell);
+                });
                 gridEl.appendChild(col);
             });
         }
@@ -2293,12 +2664,99 @@
                     });
                 }
             });
+            getAppointmentsForDate(getTodayDateKey()).forEach(a => {
+                const diff = timeToMinutes(a.start) - minutes;
+                const key = `appt-${a.id}`;
+                if (diff === 5 && !state.notifiedSessions[key]) {
+                    state.notifiedSessions[key] = true;
+                    saveToStorage();
+                    new Notification(`EduPaje · Cita familia en 5 min`, {
+                        body: `${a.studentName}${a.group ? ' (' + a.group + ')' : ''}${a.room ? ' · ' + a.room : ''}`,
+                        icon: './icon-192.png'
+                    });
+                }
+            });
         }
 
         function changeCalendarMonth(delta) {
             const d = state.calendarViewDate;
             state.calendarViewDate = new Date(d.getFullYear(), d.getMonth() + delta, 1);
             renderCalendarModal();
+        }
+
+        function formatAppointmentFullDate(isoDate) {
+            if (!isoDate || isoDate.length < 10) return '';
+            const [y, m, d] = isoDate.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            const str = dt.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        function setAppointmentListFilter(filter) {
+            state.appointmentListFilter = filter;
+            renderUnifiedAppointmentsList();
+        }
+
+        function renderUnifiedAppointmentsList() {
+            const listEl = document.getElementById('appointments-unified-list');
+            const countEl = document.getElementById('appointments-list-count');
+            if (!listEl) return;
+
+            const filter = state.appointmentListFilter || 'upcoming';
+            ['upcoming', 'month', 'all'].forEach(f => {
+                const btn = document.getElementById(`btn-appt-filter-${f}`);
+                if (!btn) return;
+                btn.className = f === filter
+                    ? 'px-3 py-1 rounded-full text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all'
+                    : 'px-3 py-1 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all';
+            });
+
+            const todayIso = getTodayDateKey();
+            const d = state.calendarViewDate;
+            const monthPrefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+
+            let items = [...(state.appointments || [])];
+            if (filter === 'upcoming') {
+                items = items.filter(a => !a.done || a.date >= todayIso);
+            } else if (filter === 'month') {
+                items = items.filter(a => a.date && a.date.startsWith(monthPrefix));
+            }
+
+            items.sort((a, b) => {
+                if (a.date !== b.date) return a.date.localeCompare(b.date);
+                return timeToMinutes(a.start) - timeToMinutes(b.start);
+            });
+
+            if (countEl) countEl.textContent = items.length;
+
+            if (items.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-center text-[#475569] dark:text-gray-500 py-5 bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl">No hay citas con familias en esta vista.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = items.map(appt => {
+                const isPast = appt.date < todayIso;
+                const details = [appt.group, appt.attendee, appt.room].filter(Boolean).join(' · ');
+                return `
+                    <div onclick="openAppointmentModal({ id: '${escapeHTML(appt.id)}' })" class="flex items-start justify-between gap-3 p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#090A0C] border ${appt.done ? 'border-[#E2E8F0] dark:border-[#1E222A] opacity-70' : 'border-amber-200/90 dark:border-amber-800/60 hover:border-amber-400'} cursor-pointer transition-all">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isPast && !appt.done ? 'bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300' : 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300'} tabular-nums">
+                                    ${escapeHTML(formatAppointmentFullDate(appt.date))} · ${escapeHTML(appt.start)}–${escapeHTML(appt.end)}
+                                </span>
+                                ${appt.done ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-[#16A34A] dark:text-[#22C55E]">Realizada</span>` : ''}
+                            </div>
+                            <div class="text-xs font-bold text-[#0F172A] dark:text-white ${appt.done ? 'line-through' : ''}">${escapeHTML(appt.studentName)}</div>
+                            <div class="text-[11px] text-[#475569] dark:text-gray-400 mt-0.5">${escapeHTML(details) || 'Entrevista familiar'}</div>
+                            ${appt.topic ? `<div class="mt-1 text-[11px] font-medium text-amber-800 dark:text-amber-300">💬 ${escapeHTML(appt.topic)}</div>` : ''}
+                            ${appt.notes ? `<div class="mt-0.5 text-[11px] text-emerald-700 dark:text-emerald-300">✓ ${escapeHTML(appt.notes)}</div>` : ''}
+                        </div>
+                        <button type="button" onclick="event.stopPropagation(); toggleAppointmentDone('${escapeHTML(appt.id)}')" title="Marcar cita como realizada" class="p-1.5 rounded-lg text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/60 shrink-0 transition-colors">
+                            <i data-lucide="${appt.done ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
         }
 
         function renderCalendarModal() {
@@ -2324,6 +2782,8 @@
                 const weekDay = new Date(year, month, day).getDay();
                 const isWeekend = weekDay === 0 || weekDay === 6;
                 const ev = state.calendarEvents.find(e => e.date === iso);
+                const dayAppts = getAppointmentsForDate(iso);
+
                 let cellStyle = isWeekend
                     ? 'bg-slate-100/60 dark:bg-[#0D0F13] text-slate-400 dark:text-gray-600 border-transparent'
                     : 'bg-[#F8FAFC] dark:bg-[#090A0C] text-[#0F172A] dark:text-gray-200 border-[#E2E8F0] dark:border-[#1E222A]';
@@ -2333,16 +2793,21 @@
                     else cellStyle = 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] border-blue-300 dark:border-blue-800 font-bold';
                 }
                 if (iso === todayIso) cellStyle += ' ring-2 ring-[#2563EB]';
+
+                const tooltipParts = [ev ? ev.title : '', dayAppts.length > 0 ? `${dayAppts.length} cita(s) familia` : ''].filter(Boolean);
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `h-9 rounded-lg border text-xs flex flex-col items-center justify-center transition-all hover:opacity-80 ${cellStyle}`;
-                btn.title = ev ? ev.title : iso;
+                btn.className = `h-9 rounded-lg border text-xs flex flex-col items-center justify-center relative transition-all hover:opacity-80 ${cellStyle}`;
+                btn.title = tooltipParts.join(' · ') || iso;
                 btn.onclick = () => {
                     document.getElementById('cal-event-date').value = iso;
                     document.getElementById('cal-event-title').value = ev ? ev.title : '';
                     if (ev) document.getElementById('cal-event-type').value = ev.type;
                 };
-                btn.innerHTML = `<span>${day}</span>`;
+                btn.innerHTML = `
+                    <span>${day}</span>
+                    ${dayAppts.length > 0 ? `<span class="w-1.5 h-1.5 rounded-full bg-[#D97706] dark:bg-[#F59E0B] mt-0.5"></span>` : ''}
+                `;
                 gridEl.appendChild(btn);
             }
 
@@ -2350,7 +2815,7 @@
             const monthEvents = state.calendarEvents.filter(e => e.date.startsWith(monthPrefix)).sort((a, b) => a.date.localeCompare(b.date));
             if (eventsListEl) {
                 eventsListEl.innerHTML = monthEvents.length === 0
-                    ? `<p class="text-xs text-center text-[#475569] dark:text-gray-500 py-2">Sin fechas señaladas en este mes.</p>`
+                    ? `<p class="text-xs text-center text-[#475569] dark:text-gray-500 py-2">Sin festivos ni eventos señalados en este mes.</p>`
                     : monthEvents.map(ev => {
                         const badgeColor = ev.type === 'holiday' ? 'bg-rose-500' : (ev.type === 'eval' ? 'bg-amber-500' : 'bg-[#2563EB]');
                         return `
@@ -2367,6 +2832,8 @@
                         `;
                     }).join('');
             }
+
+            renderUnifiedAppointmentsList();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
@@ -2402,14 +2869,15 @@
         }
 
         function openModal(modalId) {
+            if (modalId === 'modal-calendar') {
+                setLayoutView('calendar');
+                return;
+            }
             const modal = document.getElementById(modalId);
             if (!modal) return;
             if (modalId === 'modal-schedule') {
                 resetSessionForm();
                 renderModalSessionsList();
-            } else if (modalId === 'modal-calendar') {
-                document.getElementById('cal-event-date').value = getTodayDateKey();
-                renderCalendarModal();
             } else if (modalId === 'modal-settings') {
                 document.getElementById('setting-plumier-url').value = state.settings.plumierUrl;
                 document.getElementById('setting-redar-url').value = state.settings.redarUrl;
@@ -2483,6 +2951,7 @@
             const base = { v: 2, m: mode };
             if (state.tasks && Object.keys(state.tasks).length > 0) base.t = state.tasks;
             if (state.sessionLogs && Object.keys(state.sessionLogs).length > 0) base.l = state.sessionLogs;
+            if (Array.isArray(state.appointments) && state.appointments.length > 0) base.a = state.appointments;
             if (Array.isArray(state.calendarEvents) && state.calendarEvents.length > 0) base.c = state.calendarEvents;
             if (mode === 'full') {
                 base.s = (state.schedule || []).map(item => [item.day, item.start, item.end, item.type, item.title, item.group || '', item.room || '']);
@@ -2603,6 +3072,7 @@
             const p = state.pendingIncomingPayload;
             if (p.t) state.tasks = p.t;
             if (p.l) state.sessionLogs = p.l;
+            if (Array.isArray(p.a)) state.appointments = p.a;
             if (Array.isArray(p.c)) state.calendarEvents = p.c;
             if (p.r && typeof p.r === 'object') state.rosters = p.r;
             if (p.m === 'full' && Array.isArray(p.s) && p.s.length > 0) {
@@ -2922,7 +3392,7 @@
                 const payload = {
                     app: 'EduPaje', version: '2.0', syncedAt: new Date().toISOString(),
                     schedule: state.schedule, tasks: state.tasks, sessionLogs: state.sessionLogs,
-                    rosters: state.rosters, calendarEvents: state.calendarEvents,
+                    rosters: state.rosters, appointments: state.appointments, calendarEvents: state.calendarEvents,
                     settings: { plumierUrl: state.settings.plumierUrl, redarUrl: state.settings.redarUrl, theme: state.settings.theme }
                 };
                 const metadata = existingFileId ? { name: GDRIVE_SYNC_FILENAME } : { name: GDRIVE_SYNC_FILENAME, parents: ['appDataFolder'] };
@@ -2961,6 +3431,7 @@
                 if (data.tasks) state.tasks = data.tasks;
                 if (data.sessionLogs) state.sessionLogs = data.sessionLogs;
                 if (data.rosters) state.rosters = data.rosters;
+                if (Array.isArray(data.appointments)) state.appointments = data.appointments;
                 if (Array.isArray(data.calendarEvents)) state.calendarEvents = data.calendarEvents;
                 if (data.settings) {
                     state.settings = {
@@ -2980,6 +3451,904 @@
                 showToast(`No se pudo descargar de Drive: ${err.message}`);
             }
         }
+
+        // ==========================================
+        // MÓDULO DE CITAS CON FAMILIAS (v2.1)
+        // ==========================================
+        function getAppointmentsForDate(dateIso) {
+            return (state.appointments || [])
+                .filter(a => a.date === dateIso)
+                .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+        }
+
+        function createAppointmentCard(appt, isCurrent) {
+            const card = document.createElement('div');
+            const borderAndBg = isCurrent
+                ? 'bg-amber-50/90 dark:bg-amber-950/50 border-2 border-[#D97706] dark:border-[#F59E0B] shadow-md shadow-amber-500/10'
+                : 'bg-white dark:bg-[#111317] border border-amber-200/90 dark:border-amber-800/50 hover:bg-amber-50/40 dark:hover:bg-[#16191F] shadow-2xs dark:shadow-none';
+
+            card.className = `rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition-all ${borderAndBg}`;
+            card.onclick = () => openAppointmentModal({ id: appt.id });
+
+            const details = [appt.group, appt.attendee, appt.room].filter(Boolean).join(' · ');
+            card.innerHTML = `
+                <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                    <div class="flex flex-col text-left shrink-0 w-11 tabular-nums">
+                        <span class="text-xs font-bold text-[#0F172A] dark:text-white leading-tight">${escapeHTML(appt.start)}</span>
+                        <span class="text-[11px] text-[#475569] dark:text-gray-500 leading-tight mt-0.5">${escapeHTML(appt.end)}</span>
+                    </div>
+                    <div class="w-1 h-9 rounded-full bg-[#D97706] dark:bg-[#F59E0B] shrink-0"></div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 shrink-0">Cita familia</span>
+                            <h2 class="text-sm font-bold text-[#0F172A] dark:text-white truncate ${appt.done ? 'line-through opacity-60' : ''}">${escapeHTML(appt.studentName)}</h2>
+                        </div>
+                        <p class="text-xs text-[#475569] dark:text-gray-400 truncate mt-0.5">${escapeHTML(details) || 'Entrevista familiar'}</p>
+                        ${appt.topic ? `<div class="mt-1 text-[11px] font-medium text-amber-800 dark:text-amber-300 truncate">💬 ${escapeHTML(appt.topic)}</div>` : ''}
+                        ${appt.notes ? `<div class="mt-1 text-[11px] text-emerald-700 dark:text-emerald-300 truncate">✓ ${escapeHTML(appt.notes)}</div>` : ''}
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="event.stopPropagation(); toggleAppointmentDone('${escapeHTML(appt.id)}')" title="Marcar cita como realizada" class="p-1.5 rounded-lg text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/60 transition-colors">
+                        <i data-lucide="${appt.done ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `;
+            return card;
+        }
+
+        function toggleAppointmentDone(apptId) {
+            const appt = (state.appointments || []).find(a => a.id === apptId);
+            if (!appt) return;
+            appt.done = !appt.done;
+            saveToStorage();
+            updateUI(true);
+            showToast(appt.done ? 'Cita marcada como realizada' : 'Cita marcada como pendiente');
+        }
+
+        function renderSlotAppointmentsSection(session) {
+            const section = document.getElementById('slot-appointments-section');
+            const listEl = document.getElementById('slot-appointments-list');
+            if (!section || !listEl) return;
+
+            if (session.type !== 'free' && session.type !== 'meeting') {
+                section.classList.add('hidden');
+                return;
+            }
+
+            section.classList.remove('hidden');
+            const dateIso = getDateForSelectedWeekday(session.day);
+            const sStart = timeToMinutes(session.start);
+            const sEnd = timeToMinutes(session.end);
+            const appts = getAppointmentsForDate(dateIso).filter(a => {
+                const aS = timeToMinutes(a.start);
+                const aE = timeToMinutes(a.end);
+                return aS < sEnd && aE > sStart;
+            });
+
+            if (appts.length === 0) {
+                listEl.innerHTML = `<p class="text-[11px] text-amber-800/80 dark:text-amber-300/80">No hay familias citadas en este tramo (${escapeHTML(session.start)}–${escapeHTML(session.end)}).</p>`;
+                return;
+            }
+
+            listEl.innerHTML = appts.map(a => `
+                <div onclick="closeModal('modal-room-override'); openAppointmentModal({ id: '${escapeHTML(a.id)}' })" class="flex items-center justify-between gap-2 bg-white dark:bg-[#121418] border border-amber-200 dark:border-amber-800/60 rounded-lg px-2.5 py-2 cursor-pointer hover:border-amber-400">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-[#0F172A] dark:text-white truncate">${escapeHTML(a.start)}–${escapeHTML(a.end)} · ${escapeHTML(a.studentName)}</div>
+                        <div class="text-[11px] text-[#475569] dark:text-gray-400 truncate">${escapeHTML([a.group, a.attendee, a.topic].filter(Boolean).join(' · '))}</div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                </div>
+            `).join('');
+        }
+
+        function openAppointmentForSlotId(sessionId) {
+            state.activeOverrideId = sessionId;
+            openAppointmentFromActiveSlot();
+        }
+
+        function openAppointmentFromActiveSlot() {
+            const session = state.schedule.find(s => s.id === state.activeOverrideId);
+            if (!session) return;
+            const dateIso = getDateForSelectedWeekday(session.day);
+            const slotStart = timeToMinutes(session.start);
+            const slotEnd = timeToMinutes(session.end);
+            const existingInSlot = getAppointmentsForDate(dateIso).filter(a => {
+                const aS = timeToMinutes(a.start);
+                const aE = timeToMinutes(a.end);
+                return aS < slotEnd && aE > slotStart;
+            });
+
+            let proposedStart = slotStart;
+            existingInSlot.forEach(a => {
+                const aE = timeToMinutes(a.end);
+                if (aE > proposedStart && aE < slotEnd) proposedStart = aE;
+            });
+            const proposedEnd = Math.min(proposedStart + 20, slotEnd);
+
+            closeModal('modal-room-override');
+            openAppointmentModal({
+                date: dateIso,
+                start: minutesToTime(proposedStart),
+                end: minutesToTime(proposedEnd > proposedStart ? proposedEnd : slotEnd),
+                room: session.room || 'Sala de visitas'
+            });
+        }
+
+        function populateAppointmentStudentsDatalist() {
+            const dl = document.getElementById('appt-students-datalist');
+            if (!dl) return;
+            const seen = new Set();
+            const options = [];
+            Object.values(state.rosters || {}).forEach(roster => {
+                (roster.students || []).forEach(stu => {
+                    const key = `${stu.name}|${roster.label || ''}`;
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        options.push(`<option value="${escapeHTML(stu.name)}">${escapeHTML(roster.label || '')}</option>`);
+                    }
+                });
+            });
+            dl.innerHTML = options.join('');
+        }
+
+        function onAppointmentStudentInput(nameVal) {
+            const clean = String(nameVal || '').trim().toLowerCase();
+            if (!clean) return;
+            const groupInput = document.getElementById('appt-group');
+            for (const roster of Object.values(state.rosters || {})) {
+                const match = (roster.students || []).find(s => s.name.toLowerCase() === clean);
+                if (match && roster.label && groupInput && !groupInput.value.trim()) {
+                    groupInput.value = roster.label;
+                    break;
+                }
+            }
+        }
+
+        function openAppointmentModal(options = {}) {
+            populateAppointmentStudentsDatalist();
+            const existing = options.id ? (state.appointments || []).find(a => a.id === options.id) : null;
+            document.getElementById('appt-edit-id').value = existing ? existing.id : '';
+            document.getElementById('appt-modal-title').textContent = existing ? 'Editar cita con familia' : 'Nueva cita con familia';
+            document.getElementById('appt-date').value = existing ? existing.date : (options.date || getDateForSelectedWeekday(state.selectedDay));
+            document.getElementById('appt-start').value = existing ? existing.start : (options.start || '11:00');
+            document.getElementById('appt-end').value = existing ? existing.end : (options.end || '11:20');
+            document.getElementById('appt-student').value = existing ? existing.studentName : (options.studentName || '');
+            document.getElementById('appt-group').value = existing ? existing.group : (options.group || '');
+            document.getElementById('appt-attendee').value = existing ? existing.attendee : 'Madre / Padre';
+            document.getElementById('appt-room').value = existing ? existing.room : (options.room || 'Sala de visitas');
+            document.getElementById('appt-topic').value = existing ? existing.topic : '';
+            document.getElementById('appt-notes').value = existing ? existing.notes : '';
+            document.getElementById('appt-done').checked = existing ? Boolean(existing.done) : false;
+
+            const delBtn = document.getElementById('btn-delete-appt');
+            if (delBtn) delBtn.classList.toggle('hidden', !existing);
+
+            checkAppointmentOverlap();
+            openModal('modal-appointment');
+        }
+
+        function checkAppointmentOverlap() {
+            const warnEl = document.getElementById('appt-overlap-warning');
+            if (!warnEl) return;
+            const dateVal = document.getElementById('appt-date').value;
+            const startVal = document.getElementById('appt-start').value;
+            const endVal = document.getElementById('appt-end').value;
+            const editId = document.getElementById('appt-edit-id').value;
+            if (!dateVal || !startVal || !endVal) { warnEl.classList.add('hidden'); return; }
+
+            const sMin = timeToMinutes(startVal);
+            const eMin = timeToMinutes(endVal);
+            const dObj = new Date(`${dateVal}T12:00:00`);
+            const dayMap = { 1: 'Lun', 2: 'Mar', 3: 'Mié', 4: 'Jue', 5: 'Vie' };
+            const weekday = dayMap[dObj.getDay()];
+
+            const warnings = [];
+            if (weekday) {
+                state.schedule
+                    .filter(s => s.day === weekday && (s.type === 'class' || s.type === 'guard'))
+                    .forEach(s => {
+                        if (sMin < timeToMinutes(s.end) && eMin > timeToMinutes(s.start)) {
+                            warnings.push(`Coincide con ${s.type === 'guard' ? 'guardia' : 'clase'}: ${s.title} (${s.start}–${s.end})`);
+                        }
+                    });
+            }
+            getAppointmentsForDate(dateVal)
+                .filter(a => a.id !== editId)
+                .forEach(a => {
+                    if (sMin < timeToMinutes(a.end) && eMin > timeToMinutes(a.start)) {
+                        warnings.push(`Solapa con otra cita: ${a.studentName} (${a.start}–${a.end})`);
+                    }
+                });
+
+            if (warnings.length > 0) {
+                warnEl.textContent = `⚠ ${warnings.join(' · ')}`;
+                warnEl.classList.remove('hidden');
+            } else {
+                warnEl.classList.add('hidden');
+            }
+        }
+
+        function saveAppointment(event) {
+            event.preventDefault();
+            const editId = document.getElementById('appt-edit-id').value;
+            const date = document.getElementById('appt-date').value;
+            const start = document.getElementById('appt-start').value;
+            const end = document.getElementById('appt-end').value;
+            if (timeToMinutes(end) <= timeToMinutes(start)) {
+                showToast('La hora de fin debe ser posterior a la de inicio');
+                return;
+            }
+            const apptData = {
+                id: editId || `appt-${date}-${start.replace(':', '')}-${Date.now().toString(36).slice(-3)}`,
+                date,
+                start,
+                end,
+                studentName: document.getElementById('appt-student').value.trim(),
+                group: document.getElementById('appt-group').value.trim(),
+                attendee: document.getElementById('appt-attendee').value.trim(),
+                room: document.getElementById('appt-room').value.trim(),
+                topic: document.getElementById('appt-topic').value.trim(),
+                notes: document.getElementById('appt-notes').value.trim(),
+                done: document.getElementById('appt-done').checked
+            };
+
+            if (!Array.isArray(state.appointments)) state.appointments = [];
+            if (editId) {
+                const idx = state.appointments.findIndex(a => a.id === editId);
+                if (idx !== -1) state.appointments[idx] = apptData;
+            } else {
+                state.appointments.push(apptData);
+            }
+            saveToStorage();
+            closeModal('modal-appointment');
+            updateUI(true);
+            showToast(editId ? 'Cita actualizada' : 'Cita con familia agendada');
+        }
+
+        function deleteCurrentAppointment() {
+            const editId = document.getElementById('appt-edit-id').value;
+            if (!editId) return;
+            state.appointments = (state.appointments || []).filter(a => a.id !== editId);
+            saveToStorage();
+            closeModal('modal-appointment');
+            updateUI(true);
+            showToast('Cita eliminada');
+        }
+
+        function syncAppointmentNotesToStudent() {
+            const studentName = document.getElementById('appt-student').value.trim();
+            const groupName = document.getElementById('appt-group').value.trim();
+            const dateVal = document.getElementById('appt-date').value;
+            const topic = document.getElementById('appt-topic').value.trim();
+            const notes = document.getElementById('appt-notes').value.trim();
+            const summary = [topic, notes].filter(Boolean).join(': ');
+            if (!studentName || !summary) {
+                showToast('Escribe el motivo o acuerdos antes de volcar el acta');
+                return;
+            }
+            const stamp = `[Cita ${formatShortLogDate(dateVal)}] ${summary}`;
+            let synced = false;
+            Object.values(state.rosters || {}).forEach(roster => {
+                if (groupName && roster.label && roster.label.toLowerCase() !== groupName.toLowerCase()) return;
+                const stu = (roster.students || []).find(s => s.name.toLowerCase() === studentName.toLowerCase());
+                if (stu) {
+                    stu.note = stu.note ? `${stu.note} | ${stamp}` : stamp;
+                    synced = true;
+                }
+            });
+            if (synced) {
+                saveToStorage();
+                showToast(`Acta guardada en la ficha de ${studentName}`);
+            } else {
+                showToast('Alumno no encontrado en listas de clase (guarda el grupo primero)');
+            }
+        }
+
+        // ==========================================
+        // MÓDULO DE VISTA DEDICADA: GRUPOS Y ALUMNADO
+        // ==========================================
+        function getAllTeachingGroups() {
+            const groupsMap = new Map();
+            const dayOrder = { 'Lun': 1, 'Mar': 2, 'Mié': 3, 'Jue': 4, 'Vie': 5 };
+
+            (state.schedule || []).forEach(s => {
+                if (s.type !== 'class') return;
+                const key = getGroupRosterKey(s);
+                const label = (s.group && s.group.trim()) ? s.group.trim() : (s.title || 'Grupo');
+                if (!groupsMap.has(key)) {
+                    groupsMap.set(key, {
+                        key,
+                        label,
+                        subjects: new Set(),
+                        rooms: new Set(),
+                        days: new Set(),
+                        fromSchedule: true
+                    });
+                }
+                const entry = groupsMap.get(key);
+                if (s.title) entry.subjects.add(s.title.trim());
+                if (s.room) entry.rooms.add(s.room.trim());
+                if (s.day) entry.days.add(s.day);
+            });
+
+            Object.entries(state.rosters || {}).forEach(([key, roster]) => {
+                if (!groupsMap.has(key)) {
+                    groupsMap.set(key, {
+                        key,
+                        label: (roster && roster.label) ? roster.label : key,
+                        subjects: new Set(),
+                        rooms: new Set(),
+                        days: new Set(),
+                        fromSchedule: false
+                    });
+                }
+            });
+
+            return Array.from(groupsMap.values()).map(g => {
+                const roster = state.rosters[g.key];
+                const students = (roster && Array.isArray(roster.students)) ? roster.students : [];
+                const sortedDays = Array.from(g.days).sort((a, b) => (dayOrder[a] || 9) - (dayOrder[b] || 9));
+                return {
+                    key: g.key,
+                    label: (roster && roster.label) ? roster.label : g.label,
+                    subjects: Array.from(g.subjects),
+                    rooms: Array.from(g.rooms),
+                    days: sortedDays,
+                    fromSchedule: g.fromSchedule,
+                    students
+                };
+            });
+        }
+
+        function ensureRosterBucket(groupKey, labelFallback) {
+            if (!state.rosters[groupKey]) {
+                state.rosters[groupKey] = { label: labelFallback || groupKey, students: [] };
+            }
+            return state.rosters[groupKey];
+        }
+
+        function selectGroupInView(groupKey) {
+            state.selectedGroupViewKey = groupKey;
+            state.editingViewNoteStudentId = null;
+            renderGroupsView();
+        }
+
+        function toggleNewGroupPanel(forceState) {
+            const form = document.getElementById('new-group-inline-form');
+            const input = document.getElementById('new-group-name-input');
+            if (!form) return;
+            const willShow = typeof forceState === 'boolean' ? forceState : form.classList.contains('hidden');
+            form.classList.toggle('hidden', !willShow);
+            if (willShow && input) {
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function createCustomGroupFromView(event) {
+            event.preventDefault();
+            const input = document.getElementById('new-group-name-input');
+            if (!input) return;
+            const label = input.value.trim();
+            if (!label) return;
+            const key = label.toLowerCase();
+            if (!state.rosters[key]) {
+                state.rosters[key] = { label, students: [] };
+            }
+            state.selectedGroupViewKey = key;
+            toggleNewGroupPanel(false);
+            saveToStorage();
+            renderGroupsView();
+            showToast(`Grupo "${label}" creado`);
+        }
+
+        function deleteEmptyCustomGroup(groupKey) {
+            const groups = getAllTeachingGroups();
+            const target = groups.find(g => g.key === groupKey);
+            if (!target || target.fromSchedule || target.students.length > 0) return;
+            delete state.rosters[groupKey];
+            if (state.selectedGroupViewKey === groupKey) state.selectedGroupViewKey = null;
+            saveToStorage();
+            renderGroupsView();
+            showToast('Grupo vacío eliminado');
+        }
+
+        function setGroupsAttendanceDate(isoDate) {
+            if (!isoDate) return;
+            state.groupsAttendanceDate = isoDate;
+            renderGroupsView();
+        }
+
+        function setGroupsSearchQuery(val) {
+            state.groupsSearchQuery = val;
+            renderGroupsView();
+        }
+
+        function setGroupsFilterMode(mode) {
+            state.groupsFilterMode = mode;
+            renderGroupsView();
+        }
+
+        function toggleViewRosterImportPanel(forceState) {
+            const panel = document.getElementById('view-roster-import-panel');
+            if (!panel) return;
+            if (typeof forceState === 'boolean') panel.classList.toggle('hidden', !forceState);
+            else panel.classList.toggle('hidden');
+        }
+
+        function importStudentsInGroupView() {
+            const groupKey = state.selectedGroupViewKey;
+            if (!groupKey) return;
+            const textarea = document.getElementById('view-roster-bulk-textarea');
+            if (!textarea) return;
+            const lines = textarea.value.split(/\r?\n/).map(line => line.replace(/^\s*\d+[\.\-\)\s]+/, '').trim()).filter(Boolean);
+            if (lines.length === 0) {
+                showToast('Pega al menos un nombre de alumno');
+                return;
+            }
+            const groups = getAllTeachingGroups();
+            const gInfo = groups.find(g => g.key === groupKey);
+            const roster = ensureRosterBucket(groupKey, gInfo ? gInfo.label : groupKey);
+            lines.forEach((name, idx) => {
+                roster.students.push({
+                    id: `stu-${Date.now()}-${idx}`,
+                    name,
+                    positives: 0,
+                    absences: 0,
+                    delays: 0,
+                    homeworkFails: 0,
+                    note: '',
+                    daily: {}
+                });
+            });
+            textarea.value = '';
+            toggleViewRosterImportPanel(false);
+            saveToStorage();
+            updateUI(true);
+            showToast(`Añadidos ${lines.length} alumnos a ${roster.label}`);
+        }
+
+        function setViewStudentDailyStatus(studentId, newStatus) {
+            const groupKey = state.selectedGroupViewKey;
+            if (!groupKey) return;
+            const stu = state.rosters[groupKey]?.students.find(s => s.id === studentId);
+            if (!stu) return;
+            if (!stu.daily) stu.daily = {};
+            const dateIso = state.groupsAttendanceDate || getTodayDateKey();
+            const prev = stu.daily[dateIso] || 'P';
+            if (prev === 'F') stu.absences = Math.max(0, (stu.absences || 0) - 1);
+            if (prev === 'R') stu.delays = Math.max(0, (stu.delays || 0) - 1);
+            if (prev === 'D') stu.homeworkFails = Math.max(0, (stu.homeworkFails || 0) - 1);
+            stu.daily[dateIso] = newStatus;
+            if (newStatus === 'F') stu.absences = (stu.absences || 0) + 1;
+            if (newStatus === 'R') stu.delays = (stu.delays || 0) + 1;
+            if (newStatus === 'D') stu.homeworkFails = (stu.homeworkFails || 0) + 1;
+            saveToStorage();
+            renderGroupsView();
+        }
+
+        function adjustViewStudentPositive(studentId, delta) {
+            const groupKey = state.selectedGroupViewKey;
+            if (!groupKey) return;
+            const stu = state.rosters[groupKey]?.students.find(s => s.id === studentId);
+            if (!stu) return;
+            stu.positives = (stu.positives || 0) + delta;
+            saveToStorage();
+            renderGroupsView();
+        }
+
+        function editViewStudentNote(studentId) {
+            state.editingViewNoteStudentId = studentId;
+            renderGroupsView();
+            const input = document.getElementById('view-student-note-input');
+            if (input) input.focus();
+        }
+
+        function saveViewStudentNote() {
+            const groupKey = state.selectedGroupViewKey;
+            const studentId = state.editingViewNoteStudentId;
+            if (!groupKey || !studentId) return;
+            const stu = state.rosters[groupKey]?.students.find(s => s.id === studentId);
+            const input = document.getElementById('view-student-note-input');
+            if (stu && input) {
+                stu.note = input.value.trim();
+                saveToStorage();
+                showToast('Observación guardada');
+            }
+            state.editingViewNoteStudentId = null;
+            renderGroupsView();
+        }
+
+        function cancelViewStudentNote() {
+            state.editingViewNoteStudentId = null;
+            renderGroupsView();
+        }
+
+        function removeViewStudentFromRoster(studentId) {
+            const groupKey = state.selectedGroupViewKey;
+            if (!groupKey || !state.rosters[groupKey]) return;
+            state.rosters[groupKey].students = state.rosters[groupKey].students.filter(s => s.id !== studentId);
+            if (state.editingViewNoteStudentId === studentId) state.editingViewNoteStudentId = null;
+            saveToStorage();
+            updateUI(true);
+            showToast('Alumno eliminado del grupo');
+        }
+
+        function copyViewAbsences() {
+            const groupKey = state.selectedGroupViewKey;
+            if (!groupKey) return;
+            const roster = state.rosters[groupKey];
+            if (!roster) return;
+            const dateIso = state.groupsAttendanceDate || getTodayDateKey();
+            const absents = roster.students.filter(s => (s.daily && s.daily[dateIso]) === 'F').map(s => s.name);
+            const delays = roster.students.filter(s => (s.daily && s.daily[dateIso]) === 'R').map(s => s.name);
+            if (absents.length === 0 && delays.length === 0) {
+                showToast('No hay faltas ni retrasos marcados en esta fecha');
+                return;
+            }
+            const parts = [];
+            if (absents.length > 0) parts.push(`Faltas (${roster.label} · ${formatShortLogDate(dateIso)}): ${absents.join('; ')}`);
+            if (delays.length > 0) parts.push(`Retrasos: ${delays.join('; ')}`);
+            copyToClipboard(parts.join(' | '));
+            showToast('Lista de ausentes copiada al portapapeles');
+        }
+
+        function exportViewGroupCSV() {
+            const groupKey = state.selectedGroupViewKey;
+            if (!groupKey) return;
+            const roster = state.rosters[groupKey];
+            if (!roster || roster.students.length === 0) {
+                showToast('No hay alumnos para exportar');
+                return;
+            }
+            const header = 'Numero,Alumno,Positivos,Faltas,Retrasos,SinDeberes,Observaciones';
+            const rows = roster.students.map((s, idx) =>
+                [idx + 1, s.name, s.positives || 0, s.absences || 0, s.delays || 0, s.homeworkFails || 0, s.note || '']
+                    .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')
+            );
+            triggerDownload([header, ...rows].join('\n'), `alumnos_${roster.label.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`, 'text/csv;charset=utf-8;');
+            showToast('Listado del grupo exportado a CSV');
+        }
+
+        function addQuickGroupLogFromView() {
+            const groupKey = state.selectedGroupViewKey;
+            if (!groupKey) return;
+            const input = document.getElementById('view-group-log-input');
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+            const bucketKey = `log_group::${groupKey}`;
+            if (!state.sessionLogs[bucketKey]) state.sessionLogs[bucketKey] = [];
+            const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+            const now = new Date();
+            state.sessionLogs[bucketKey].unshift({
+                id: `log-${Date.now()}`,
+                date: getTodayDateKey(),
+                day: dayNames[now.getDay()] || 'Hoy',
+                start: minutesToTime(now.getHours() * 60 + now.getMinutes()),
+                text
+            });
+            input.value = '';
+            saveToStorage();
+            updateUI(true);
+            showToast('Entrada añadida al diario del grupo');
+        }
+
+        function addQuickGroupTaskFromView() {
+            const groupKey = state.selectedGroupViewKey;
+            if (!groupKey) return;
+            const input = document.getElementById('view-group-task-input');
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+            const bucketKey = `group::${groupKey}`;
+            if (!state.tasks[bucketKey]) state.tasks[bucketKey] = [];
+            state.tasks[bucketKey].push({
+                id: `task-${Date.now()}`,
+                text,
+                done: false,
+                scope: 'group',
+                targetDate: null
+            });
+            input.value = '';
+            saveToStorage();
+            updateUI(true);
+            showToast('Recordatorio añadido al grupo');
+        }
+
+        function renderGroupsView() {
+            const pillsEl = document.getElementById('groups-selector-pills');
+            const panelEl = document.getElementById('groups-active-panel');
+            if (!pillsEl || !panelEl) return;
+
+            const groups = getAllTeachingGroups();
+            if (groups.length === 0) {
+                pillsEl.innerHTML = `<span class="text-xs text-[#475569] dark:text-gray-400">No hay grupos configurados todavía.</span>`;
+                panelEl.innerHTML = `
+                    <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-8 text-center">
+                        <p class="text-sm font-medium text-[#475569] dark:text-gray-400">Añade sesiones de clase en tu horario o crea un grupo nuevo arriba para gestionar tu alumnado.</p>
+                        <div class="mt-3 flex items-center justify-center gap-2">
+                            <button type="button" onclick="openModal('modal-schedule')" class="px-4 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-semibold">Configurar horario</button>
+                            <button type="button" onclick="toggleNewGroupPanel(true)" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#1A1D24] text-[#0F172A] dark:text-white text-xs font-semibold">+ Nuevo grupo</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            if (!state.selectedGroupViewKey || !groups.some(g => g.key === state.selectedGroupViewKey)) {
+                const { minutes } = getCurrentMinutesAndTime();
+                const realStatus = getRealTodayStatus(minutes);
+                const activeClass = realStatus.activeSession && realStatus.activeSession.type === 'class'
+                    ? getGroupRosterKey(realStatus.activeSession)
+                    : null;
+                state.selectedGroupViewKey = (activeClass && groups.some(g => g.key === activeClass))
+                    ? activeClass
+                    : groups[0].key;
+            }
+
+            pillsEl.innerHTML = groups.map(g => {
+                const isSelected = g.key === state.selectedGroupViewKey;
+                const countBadge = g.students.length > 0
+                    ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${isSelected ? 'bg-white/20 text-white' : 'bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA]'}">${g.students.length}</span>`
+                    : '';
+                return `
+                    <button type="button" onclick="selectGroupInView('${escapeHTML(g.key)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 flex items-center gap-1.5 border transition-all ${
+                        isSelected
+                            ? 'bg-[#0F172A] dark:bg-[#23272F] text-white border-[#0F172A] dark:border-[#3B82F6]/60 shadow-xs'
+                            : 'bg-[#F8FAFC] dark:bg-[#090A0C] text-[#475569] dark:text-gray-300 border-[#E2E8F0] dark:border-[#1E222A] hover:text-[#0F172A] dark:hover:text-white'
+                    }">
+                        <span>${escapeHTML(g.label)}</span>
+                        ${countBadge}
+                    </button>
+                `;
+            }).join('');
+
+            const currentGroup = groups.find(g => g.key === state.selectedGroupViewKey) || groups[0];
+            const dateIso = state.groupsAttendanceDate || getTodayDateKey();
+            const todayIso = getTodayDateKey();
+
+            const metaParts = [
+                currentGroup.subjects.join(' / '),
+                currentGroup.rooms.join(', '),
+                currentGroup.days.length > 0 ? currentGroup.days.join(' · ') : ''
+            ].filter(Boolean).join(' · ');
+
+            const logBucketKey = `log_group::${currentGroup.key}`;
+            const groupLogs = state.sessionLogs[logBucketKey] || [];
+            const latestLog = groupLogs.length > 0 ? groupLogs[0] : null;
+
+            const taskBucketKey = `group::${currentGroup.key}`;
+            const groupTasks = (state.tasks[taskBucketKey] || []).filter(t => !t.done);
+
+            const students = currentGroup.students;
+            let countP = 0, countF = 0, countR = 0, countD = 0;
+            students.forEach(s => {
+                const st = (s.daily && s.daily[dateIso]) || 'P';
+                if (st === 'F') countF++;
+                else if (st === 'R') countR++;
+                else if (st === 'D') countD++;
+                else countP++;
+            });
+
+            const query = (state.groupsSearchQuery || '').trim().toLowerCase();
+            const filterMode = state.groupsFilterMode || 'all';
+            const filteredStudents = students.filter(s => {
+                if (query && !s.name.toLowerCase().includes(query) && !(s.note && s.note.toLowerCase().includes(query))) {
+                    return false;
+                }
+                const st = (s.daily && s.daily[dateIso]) || 'P';
+                if (filterMode === 'incidents') return st !== 'P' || (s.absences || 0) > 0 || (s.delays || 0) > 0 || (s.homeworkFails || 0) > 0;
+                if (filterMode === 'notes') return Boolean(s.note && s.note.trim());
+                if (filterMode === 'positives') return (s.positives || 0) > 0;
+                return true;
+            });
+
+            const editingStudent = state.editingViewNoteStudentId
+                ? students.find(s => s.id === state.editingViewNoteStudentId)
+                : null;
+
+            const studentsRowsHtml = students.length === 0
+                ? `
+                    <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-dashed border-[#CBD5E1] dark:border-[#262B36] rounded-xl p-6 text-center space-y-2">
+                        <p class="text-xs font-semibold text-[#0F172A] dark:text-white">Aún no hay alumnos cargados en ${escapeHTML(currentGroup.label)}</p>
+                        <p class="text-[11px] text-[#475569] dark:text-gray-400">Pulsa <strong>"Pegar / Añadir alumnos"</strong> para copiar el listado desde Plumier XXI y empezar a pasar lista.</p>
+                    </div>
+                `
+                : (filteredStudents.length === 0
+                    ? `<p class="text-xs text-center text-[#475569] dark:text-gray-400 py-6">Ningún alumno coincide con el filtro actual.</p>`
+                    : filteredStudents.map(stu => {
+                        const globalIdx = students.indexOf(stu);
+                        const status = (stu.daily && stu.daily[dateIso]) || 'P';
+                        const btnStatus = (code, label, activeClasses) => `<button type="button" onclick="setViewStudentDailyStatus('${escapeHTML(stu.id)}', '${code}')" class="w-6 h-6 rounded-md text-[10px] font-bold border transition-all leading-none flex items-center justify-center ${status === code ? activeClasses : 'bg-white dark:bg-[#121418] text-[#475569] dark:text-gray-400 border-[#E2E8F0] dark:border-[#1E222A] hover:border-slate-400'}">${label}</button>`;
+                        const ptsLabel = stu.positives > 0 ? `+${stu.positives}` : `${stu.positives || 0}`;
+                        const statsTooltip = `Positivos: ${ptsLabel} | Faltas: ${stu.absences || 0} | Retrasos: ${stu.delays || 0} | Sin deberes: ${stu.homeworkFails || 0}`;
+
+                        return `
+                            <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-2.5 py-2 transition-colors">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                                        <span class="text-[11px] font-mono text-slate-400 dark:text-gray-500 w-5 shrink-0 text-right">${globalIdx + 1}.</span>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-xs font-semibold text-[#0F172A] dark:text-white truncate" title="${escapeHTML(stu.name)}">${escapeHTML(stu.name)}</div>
+                                            <div title="${escapeHTML(statsTooltip)}" class="text-[10px] font-mono text-[#475569] dark:text-gray-400 flex items-center gap-2 mt-0.5">
+                                                <span>Pos: <strong class="text-[#16A34A] dark:text-[#22C55E]">${escapeHTML(ptsLabel)}</strong></span>
+                                                <span>F: <strong>${stu.absences || 0}</strong></span>
+                                                <span>R: <strong>${stu.delays || 0}</strong></span>
+                                                <span>D: <strong>${stu.homeworkFails || 0}</strong></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <div class="flex items-center gap-0.5">
+                                            ${btnStatus('P', 'P', 'bg-[#16A34A] text-white border-[#16A34A]')}
+                                            ${btnStatus('F', 'F', 'bg-rose-600 text-white border-rose-600')}
+                                            ${btnStatus('R', 'R', 'bg-amber-500 text-white border-amber-500')}
+                                            ${btnStatus('D', 'D', 'bg-purple-600 text-white border-purple-600')}
+                                        </div>
+                                        <div class="hidden sm:flex items-center bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-md overflow-hidden ml-0.5">
+                                            <button type="button" onclick="adjustViewStudentPositive('${escapeHTML(stu.id)}', 1)" title="Sumar +1 positivo" class="px-1.5 py-1 text-[10px] font-bold text-[#16A34A] dark:text-[#22C55E] hover:bg-emerald-50 dark:hover:bg-emerald-950/60 leading-none">+1</button>
+                                            <span title="${escapeHTML(statsTooltip)}" class="px-1 text-[10px] font-bold text-[#0F172A] dark:text-gray-200 tabular-nums leading-none">${escapeHTML(ptsLabel)}</span>
+                                            <button type="button" onclick="adjustViewStudentPositive('${escapeHTML(stu.id)}', -1)" title="Restar -1" class="px-1.5 py-1 text-[10px] font-bold text-[#475569] dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-[#1A1D24] leading-none">-</button>
+                                        </div>
+                                        <button type="button" onclick="editViewStudentNote('${escapeHTML(stu.id)}')" title="${stu.note ? 'Editar observación' : 'Añadir observación'}" class="w-6 h-6 rounded-md flex items-center justify-center ${stu.note ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300' : 'text-slate-400 hover:text-[#0F172A] dark:hover:text-white'}">
+                                            <i data-lucide="message-square-plus" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                        <button type="button" onclick="openAppointmentModal({ studentName: '${escapeHTML(stu.name)}', group: '${escapeHTML(currentGroup.label)}' })" title="Agendar cita con la familia de ${escapeHTML(stu.name)}" class="w-6 h-6 rounded-md flex items-center justify-center text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50">
+                                            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                        <button type="button" onclick="removeViewStudentFromRoster('${escapeHTML(stu.id)}')" title="Eliminar alumno" class="w-6 h-6 rounded-md flex items-center justify-center text-slate-400 hover:text-red-500">
+                                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                ${stu.note ? `<div class="pl-7 pt-1 text-[11px] text-amber-700 dark:text-amber-300 break-words">📝 ${escapeHTML(stu.note)}</div>` : ''}
+                            </div>
+                        `;
+                    }).join(''));
+
+            panelEl.innerHTML = `
+                <!-- FICHA RESUMEN DEL GRUPO + BITÁCORA Y RECORDATORIOS -->
+                <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-base font-bold text-[#0F172A] dark:text-white">${escapeHTML(currentGroup.label)}</h3>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA]">${students.length} alum.</span>
+                                ${(!currentGroup.fromSchedule && students.length === 0) ? `
+                                    <button type="button" onclick="deleteEmptyCustomGroup('${escapeHTML(currentGroup.key)}')" class="text-[11px] text-rose-600 dark:text-rose-400 hover:underline">Eliminar grupo</button>
+                                ` : ''}
+                            </div>
+                            <p class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">${escapeHTML(metaParts) || 'Grupo personalizado'}</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="toggleViewRosterImportPanel()" class="px-2.5 py-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white flex items-center gap-1.5 shadow-2xs">
+                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                                <span>Pegar / Añadir alumnos</span>
+                            </button>
+                            <button type="button" onclick="openAppointmentModal({ group: '${escapeHTML(currentGroup.label)}' })" class="px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/50 text-xs font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-1">
+                                <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                                <span>+ Cita</span>
+                            </button>
+                            <button type="button" onclick="copyViewAbsences()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/50 text-xs font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Ausentes</span>
+                            </button>
+                            <button type="button" onclick="exportViewGroupCSV()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/50 text-xs font-semibold text-[#16A34A] dark:text-[#22C55E] flex items-center gap-1">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>CSV</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PANEL DE IMPORTACIÓN MASIVA DESDE PLUMIER XXI -->
+                    <div id="view-roster-import-panel" class="${students.length === 0 ? '' : 'hidden'} bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
+                        <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block">Pega los nombres del grupo (uno por línea, desde Plumier XXI)</span>
+                        <textarea id="view-roster-bulk-textarea" rows="4" placeholder="1. García López, María&#10;2. Martínez Ruiz, Alejandro&#10;3. Pérez Sánchez, Lucía" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg p-2.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]"></textarea>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="toggleViewRosterImportPanel(false)" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#475569] dark:text-gray-400">Cerrar</button>
+                            <button type="button" onclick="importStudentsInGroupView()" class="px-3.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white">Añadir al grupo</button>
+                        </div>
+                    </div>
+
+                    <!-- BITÁCORA Y RECORDATORIOS RÁPIDOS DEL GRUPO -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1">
+                        <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
+                                    <i data-lucide="book-marked" class="w-3.5 h-3.5 text-[#16A34A] dark:text-[#22C55E]"></i>
+                                    Diario del grupo
+                                </span>
+                                ${latestLog ? `<span class="text-[10px] font-semibold text-[#16A34A] dark:text-[#22C55E]">Última: ${escapeHTML(formatShortLogDate(latestLog.date))}</span>` : ''}
+                            </div>
+                            ${latestLog
+                                ? `<p class="text-xs text-[#0F172A] dark:text-gray-200 bg-white dark:bg-[#121418] border border-emerald-200/80 dark:border-emerald-800/50 rounded-lg px-2.5 py-1.5">${escapeHTML(latestLog.text)}</p>`
+                                : `<p class="text-[11px] text-[#475569] dark:text-gray-500 italic">Sin anotaciones recientes en el diario.</p>`
+                            }
+                            <div class="flex gap-1.5">
+                                <input type="text" id="view-group-log-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addQuickGroupLogFromView();}" placeholder="Anotar avance de hoy..." class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-emerald-600">
+                                <button type="button" onclick="addQuickGroupLogFromView()" class="px-2.5 py-1.5 rounded-lg bg-[#16A34A] hover:bg-emerald-700 text-xs font-semibold text-white shrink-0">Anotar</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
+                            <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
+                                <i data-lucide="check-square" class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#3B82F6]"></i>
+                                Recordatorios del grupo (${groupTasks.length})
+                            </span>
+                            ${groupTasks.length > 0 ? `
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${groupTasks.map(t => `
+                                        <button type="button" onclick="toggleSessionTask('${escapeHTML(taskBucketKey)}', '${escapeHTML(t.id)}')" title="Pulsa para completar" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] border border-blue-200 dark:border-blue-800/60 hover:line-through">
+                                            <i data-lucide="square" class="w-3 h-3 shrink-0"></i>
+                                            <span class="truncate max-w-[200px]">${escapeHTML(t.text)}</span>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            ` : `<p class="text-[11px] text-[#475569] dark:text-gray-500 italic">No hay recordatorios pendientes para este grupo.</p>`}
+                            <div class="flex gap-1.5">
+                                <input type="text" id="view-group-task-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addQuickGroupTaskFromView();}" placeholder="Nuevo recordatorio para el grupo..." class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                                <button type="button" onclick="addQuickGroupTaskFromView()" class="px-2.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shrink-0">Añadir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LISTADO DE ALUMNADO Y CONTROL DIARIO -->
+                <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <label for="groups-attendance-date" class="text-xs font-bold text-[#0F172A] dark:text-white">Control diario:</label>
+                            <input type="date" id="groups-attendance-date" value="${escapeHTML(dateIso)}" onchange="setGroupsAttendanceDate(this.value)" class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1 text-xs font-medium text-[#0F172A] dark:text-white">
+                            ${dateIso !== todayIso ? `<button type="button" onclick="setGroupsAttendanceDate('${escapeHTML(todayIso)}')" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline">Hoy</button>` : ''}
+                        </div>
+
+                        <div class="flex items-center gap-2 text-[11px] font-semibold">
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-[#16A34A] dark:text-[#22C55E]">P: ${countP}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">F: ${countF}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">R: ${countR}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">D: ${countD}</span>
+                        </div>
+                    </div>
+
+                    ${students.length > 0 ? `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="relative flex-1">
+                                <input type="text" value="${escapeHTML(state.groupsSearchQuery || '')}" oninput="setGroupsSearchQuery(this.value)" placeholder="Buscar alumno/a o nota..." class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                            </div>
+                            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                                <button type="button" onclick="setGroupsFilterMode('all')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${filterMode === 'all' ? 'bg-[#0F172A] dark:bg-[#23272F] text-white' : 'text-[#475569] dark:text-gray-400'}">Todos (${students.length})</button>
+                                <button type="button" onclick="setGroupsFilterMode('incidents')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${filterMode === 'incidents' ? 'bg-[#0F172A] dark:bg-[#23272F] text-white' : 'text-[#475569] dark:text-gray-400'}">Incidencias</button>
+                                <button type="button" onclick="setGroupsFilterMode('notes')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${filterMode === 'notes' ? 'bg-[#0F172A] dark:bg-[#23272F] text-white' : 'text-[#475569] dark:text-gray-400'}">Con nota</button>
+                                <button type="button" onclick="setGroupsFilterMode('positives')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${filterMode === 'positives' ? 'bg-[#0F172A] dark:bg-[#23272F] text-white' : 'text-[#475569] dark:text-gray-400'}">Positivos</button>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${editingStudent ? `
+                        <div class="bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-amber-800 dark:text-amber-300 truncate">Observación · ${escapeHTML(editingStudent.name)}</span>
+                                <button type="button" onclick="cancelViewStudentNote()" class="text-amber-700 dark:text-amber-400 hover:opacity-75">
+                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <input type="text" id="view-student-note-input" value="${escapeHTML(editingStudent.note || '')}" onkeydown="if(event.key==='Enter'){event.preventDefault();saveViewStudentNote();}" placeholder="Ej. Sale 10 min antes / Adaptación / Trabaja muy bien" class="flex-1 bg-white dark:bg-[#121418] border border-amber-300 dark:border-amber-800 rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-amber-500">
+                                <button type="button" onclick="saveViewStudentNote()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-xs font-semibold text-white shrink-0">Guardar</button>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <div class="space-y-1.5">
+                        ${studentsRowsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
     </script>
 </body>
 </html>
