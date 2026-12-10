@@ -1,3 +1,69 @@
-# EduPaje
+# EduPaje (v2.1 PWA)
 
-Asistente docente diario con acceso rápido a Plumier XXI, Redar y calendario escolar.
+**EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
+
+---
+
+## Funcionalidades principales
+
+### Horario y Sesión Actual
+
+* **Control en tiempo real:** Muestra la clase en curso, el aula, la cuenta atrás hasta el timbre y la siguiente sesión.
+* **Vista semanal interactiva:** Horario completo de lunes a viernes con acceso rápido a cada grupo o tramo.
+* **Notas rápidas de clase:** Bloc integrado en la tarjeta de sesión para apuntar incidencias o tareas del momento.
+
+### Agenda Unificada (Calendario + Citas con Familias)
+
+* **Calendario escolar del curso:** Vista mensual con festivos, evaluaciones y periodos no lectivos configurables.
+* **Gestión de citas con familias:**
+  * Creación directa desde el botón de cabecera o haciendo clic en tramos libres y horas de tutoría del horario.
+  * Detección automática de solapamientos horarios.
+  * Autocompletado inteligente a partir del alumnado registrado en los grupos.
+  * **Volcado directo de acuerdos:** Envía el resumen y los acuerdos de la reunión directamente a la bitácora del alumno con un solo clic.
+
+### Grupos y Seguimiento de Alumnado
+
+* **Vista dedicada por grupo:** Selector rápido entre tus distintos grupos docentes.
+* **Control de asistencia diaria:** Registro ágil con estados (`P` Presente, `F` Falta, `R` Retraso, `D` Justificada) con historial por fecha.
+* **Ficha individual:** Bitácora cronológica de seguimiento, incidencias, acuerdos con familias y recordatorios rápidos.
+* **Buscador y filtros:** Localiza rápidamente alumnos con faltas, notas pendientes o anotaciones recientes.
+
+###  Privacidad y Sincronización
+
+* **100% Privado (Local-First):** Todos los datos se almacenan localmente en el navegador del dispositivo (`localStorage`).
+* **Copias de seguridad en JSON:** Exportación e importación completa de horario, grupos, alumnado, asistencia y citas.
+* **Sincronización con Google Drive:** Respaldo opcional en tu propia cuenta de Google Drive.
+* **Transferencia instantánea entre dispositivos:** Generación de código QR o enlace comprimido para clonar tu configuración en el móvil o tablet sin usar la nube.
+
+---
+
+## Instalación y Uso
+
+1. **Acceso web:** Abre la URL de despliegue (GitHub Pages o tu servidor estático) desde Chrome, Safari o Edge.
+2. **Instalación como App (PWA):**
+   * **Android / Escritorio:** Pulsa en *"Instalar EduPaje"* en la barra de direcciones o en el menú del navegador.
+   * **iOS (iPhone / iPad):** Pulsa en el botón **Compartir** y selecciona *"Añadir a la pantalla de inicio"*.
+3. **Funcionamiento sin conexión:** Una vez abierta por primera vez, la aplicación funciona íntegramente sin cobertura o en modo avión.
+
+---
+
+## Estructura del Proyecto
+
+El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS3 y JavaScript*) sin dependencias pesadas de compilación:
+
+* `index.html`: Interfaz completa, estilos y lógica de la aplicación.
+* `manifest.json`: Metadatos e iconos para la instalación como PWA.
+* `sw.js`: *Service Worker* encargado de la caché *offline* y la detección de nuevas versiones.
+
+---
+
+## Historial de versiones
+
+* **v2.1:** Añadido módulo de citas con familias (con detección de solapamientos y volcado a ficha de alumno), vista unificada de Agenda y pestaña dedicada de Grupos con control de asistencia.
+* **v2.0:** Rediseño integral como PWA, sincronización mediante QR/enlace, respaldo en Google Drive y panel de sesión en tiempo real.
+
+---
+
+## Licencia
+
+Proyecto desarrollado para uso docente. Puedes adaptarlo y modificarlo libremente según las necesidades de tu centro educativo.
