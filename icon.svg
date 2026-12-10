@@ -1,18 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="edupajeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1E3A8A"/>
-      <stop offset="100%" stop-color="#0F172A"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#edupajeGrad)"/>
-  <circle cx="256" cy="256" r="196" fill="none" stroke="#475569" stroke-width="14" opacity="0.6"/>
-  <!-- Birrete -->
-  <polygon points="256,126 352,168 256,210 160,168" fill="#FFFFFF"/>
+  <rect width="512" height="512" rx="112" fill="#2563EB"/>
+  <!-- Birrete superior -->
+  <polygon points="256,98 414,168 256,238 98,168" fill="#FFFFFF"/>
   <!-- Borla verde -->
-  <rect x="328" y="168" width="14" height="52" rx="7" fill="#22C55E"/>
-  <!-- Plumilla -->
-  <polygon points="256,226 306,304 256,386 206,304" fill="#FFFFFF"/>
-  <circle cx="256" cy="296" r="18" fill="#1D4ED8"/>
-  <rect x="251" y="308" width="10" height="78" rx="5" fill="#1D4ED8"/>
+  <rect x="386" y="168" width="22" height="78" rx="11" fill="#22C55E"/>
+  <!-- Cuerpo de plumilla integrado -->
+  <polygon points="176,224 256,258 336,224 368,310 256,424 144,310" fill="#FFFFFF"/>
+  <!-- Ojo y ranura de la plumilla -->
+  <circle cx="256" cy="316" r="24" fill="#2563EB"/>
+  <rect x="246" y="322" width="20" height="104" rx="8" fill="#2563EB"/>
 </svg>
