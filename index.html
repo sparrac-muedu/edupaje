@@ -283,21 +283,39 @@
                 <main id="schedule-container" class="flex flex-col gap-2.5 flex-1"></main>
                 <section id="week-grid-container" class="hidden grid-cols-1 md:grid-cols-5 gap-3 flex-1"></section>
 
-                <!-- VISTA UNIFICADA: CALENDARIO ESCOLAR + LISTADO DE CITAS -->
-                <section id="calendar-appointments-container" class="hidden flex-col gap-4 flex-1">
-                    <!-- BLOQUE SUPERIOR: CALENDARIO DEL CURSO -->
-                    <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs">
-                        <div class="flex items-center justify-between mb-3">
+                <!-- VISTA UNIFICADA: CALENDARIO ESCOLAR + EVENTOS + CITAS CON SUB-PESTAÑAS -->
+                <section id="calendar-appointments-container" class="hidden flex-col gap-3 flex-1">
+                    <!-- SUB-BARRA HORIZONTAL DE AGENDA -->
+                    <div class="flex items-center gap-1 bg-white/80 dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-1 shadow-2xs">
+                        <button type="button" onclick="setAgendaSubView('calendar')" id="btn-agenda-sub-calendar" class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-[#2563EB] text-white transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                            <span>Calendario</span>
+                        </button>
+                        <button type="button" onclick="setAgendaSubView('events')" id="btn-agenda-sub-events" class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                            <span>Eventos</span>
+                            <span id="agenda-events-tab-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-blue-100 dark:bg-blue-950 text-[#2563EB] dark:text-[#60A5FA]">0</span>
+                        </button>
+                        <button type="button" onclick="setAgendaSubView('appointments')" id="btn-agenda-sub-appointments" class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                            <span>Citas</span>
+                            <span id="agenda-appts-tab-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">0</span>
+                        </button>
+                    </div>
+
+                    <!-- SUB-VISTA 1: CALENDARIO DEL CURSO -->
+                    <div id="agenda-panel-calendar" class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
+                        <div class="flex items-center justify-between">
                             <div>
                                 <h2 class="text-base font-bold text-[#0F172A] dark:text-white">Calendario del Curso</h2>
-                                <p class="text-xs text-[#475569] dark:text-gray-400">Días no lectivos, evaluaciones y citas agendadas</p>
+                                <p class="text-xs text-[#475569] dark:text-gray-400">Pulsa un día para ver su detalle o añadir un evento/cita</p>
                             </div>
                             <button type="button" onclick="loadDefaultSchoolCalendar()" class="text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline">
                                 Cargar festivos curso
                             </button>
                         </div>
 
-                        <div class="flex items-center justify-between bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3 py-2 mb-3">
+                        <div class="flex items-center justify-between bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3 py-2">
                             <button type="button" onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-[#1A1D24] text-[#475569] dark:text-gray-300">
                                 <i data-lucide="chevron-left" class="w-4 h-4"></i>
                             </button>
@@ -307,20 +325,36 @@
                             </button>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-3 text-[11px] text-[#475569] dark:text-gray-400 mb-3 px-1">
+                        <div class="flex flex-wrap items-center gap-3 text-[11px] text-[#475569] dark:text-gray-400 px-1">
                             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>No lectivo / Festivo</span>
                             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Evaluación / Notas</span>
                             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#2563EB]"></span>Evento / Claustro</span>
                             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#D97706] ring-2 ring-amber-300/60"></span>Cita familia</span>
                         </div>
 
-                        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">
+                        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#475569] dark:text-gray-400">
                             <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span class="text-rose-500/80">S</span><span class="text-rose-500/80">D</span>
                         </div>
 
-                        <div id="calendar-days-grid" class="grid grid-cols-7 gap-1 mb-4"></div>
+                        <div id="calendar-days-grid" class="grid grid-cols-7 gap-1"></div>
 
-                        <form onsubmit="saveCalendarEvent(event)" class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2 mb-3">
+                        <!-- RESUMEN DEL DÍA SELECCIONADO EN EL CALENDARIO -->
+                        <div id="calendar-selected-day-summary" class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3"></div>
+                    </div>
+
+                    <!-- SUB-VISTA 2: EVENTOS Y FECHAS SEÑALADAS -->
+                    <div id="agenda-panel-events" class="hidden bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-base font-bold text-[#0F172A] dark:text-white">Eventos y Fechas del Curso</h2>
+                                <p class="text-xs text-[#475569] dark:text-gray-400">Festivos, sesiones de evaluación, claustros y actividades</p>
+                            </div>
+                            <button type="button" onclick="loadDefaultSchoolCalendar()" class="text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline">
+                                Cargar festivos curso
+                            </button>
+                        </div>
+
+                        <form onsubmit="saveCalendarEvent(event)" class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
                             <span class="text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6] block">Marcar fecha en el calendario</span>
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
@@ -342,11 +376,17 @@
                             </div>
                         </form>
 
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="setEventsListFilter('upcoming')" id="btn-events-filter-upcoming" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all">Próximos</button>
+                            <button type="button" onclick="setEventsListFilter('month')" id="btn-events-filter-month" class="px-3 py-1 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Mes actual</button>
+                            <button type="button" onclick="setEventsListFilter('all')" id="btn-events-filter-all" class="px-3 py-1 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Todo el curso</button>
+                        </div>
+
                         <div id="calendar-month-events" class="space-y-1.5"></div>
                     </div>
 
-                    <!-- BLOQUE INFERIOR: LISTADO DE CITAS CON FAMILIAS -->
-                    <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs">
+                    <!-- SUB-VISTA 3: LISTADO DE CITAS CON FAMILIAS -->
+                    <div id="agenda-panel-appointments" class="hidden bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                             <div>
                                 <h2 class="text-base font-bold text-[#0F172A] dark:text-white flex items-center gap-2">
@@ -355,7 +395,7 @@
                                 </h2>
                                 <p class="text-xs text-[#475569] dark:text-gray-400">Pulsa una cita para editarla o registrar acuerdos</p>
                             </div>
-                            <button type="button" onclick="openAppointmentModal({ date: document.getElementById('cal-event-date')?.value || getTodayDateKey() })" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors">
+                            <button type="button" onclick="openAppointmentModal({ date: state.calendarSelectedDate || document.getElementById('cal-event-date')?.value || getTodayDateKey() })" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors">
                                 <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                                 <span>+ Nueva cita</span>
                             </button>
@@ -776,7 +816,7 @@
                     <button onclick="resetToDefaultData()" class="text-[11px] text-red-600 dark:text-red-400 hover:underline">
                         Restaurar horario de ejemplo
                     </button>
-                    <span class="text-[11px] text-[#475569] dark:text-gray-500">EduPaje v2.2 PWA</span>
+                    <span class="text-[11px] text-[#475569] dark:text-gray-500">EduPaje v2.3 PWA</span>
                 </div>
             </div>
         </div>
@@ -997,14 +1037,19 @@
                     <textarea id="appt-notes" rows="2" placeholder="Anota aquí los acuerdos tras la entrevista..." class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg p-2.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-amber-500"></textarea>
                 </div>
 
-                <div class="flex items-center justify-between gap-2 pt-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <label class="inline-flex items-center gap-2 text-xs font-medium text-[#0F172A] dark:text-gray-200 cursor-pointer">
                         <input type="checkbox" id="appt-done" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500">
                         <span>Realizada</span>
                     </label>
-                    <button type="button" onclick="syncAppointmentNotesToStudent()" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline">
-                        Volcar acta a ficha del alumno
-                    </button>
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="openStudentProfileFromAppointmentModal()" class="text-[11px] font-semibold text-[#475569] dark:text-gray-300 hover:text-[#0F172A] dark:hover:text-white hover:underline">
+                            Ver ficha
+                        </button>
+                        <button type="button" onclick="syncAppointmentNotesToStudent()" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline">
+                            Volcar acta a ficha del alumno
+                        </button>
+                    </div>
                 </div>
 
                 <div class="flex items-center justify-between gap-2 pt-3 border-t border-[#E2E8F0] dark:border-[#1E222A]">
@@ -1017,6 +1062,42 @@
                     </div>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL 9: FICHA INDIVIDUAL DE ALUMNO -->
+    <div id="modal-student-profile" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] w-full max-w-lg rounded-2xl p-5 max-h-[92vh] flex flex-col shadow-2xl">
+            <div class="flex items-start justify-between gap-2 mb-3 shrink-0">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                        <h3 id="stu-profile-name" class="text-base font-bold text-[#0F172A] dark:text-white truncate">Nombre del Alumno/a</h3>
+                    </div>
+                    <p id="stu-profile-group" class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">Grupo</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openAppointmentFromStudentProfile()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs">
+                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                        <span>+ Citar familia</span>
+                    </button>
+                    <button type="button" onclick="closeModal('modal-student-profile')" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white bg-slate-100 dark:bg-[#1A1D24]">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- MÉTRICAS RÁPIDAS DEL ALUMNO -->
+            <div id="stu-profile-stats" class="grid grid-cols-4 gap-1.5 mb-3 shrink-0"></div>
+
+            <!-- SUB-PESTAÑAS DE LA FICHA -->
+            <div class="flex items-center gap-1 bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-1 mb-3 shrink-0">
+                <button type="button" onclick="setStudentProfileTab('logs')" id="btn-stu-tab-logs" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all">Bitácora y Datos</button>
+                <button type="button" onclick="setStudentProfileTab('attendance')" id="btn-stu-tab-attendance" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Asistencia</button>
+                <button type="button" onclick="setStudentProfileTab('families')" id="btn-stu-tab-families" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Citas Familias</button>
+            </div>
+
+            <!-- CONTENIDO SCROLLABLE DE LA FICHA -->
+            <div id="stu-profile-body" class="overflow-y-auto flex-1 pr-0.5 space-y-3"></div>
         </div>
     </div>
 
@@ -1145,7 +1226,12 @@
             lastSyncedRealDay: null,
             lastRenderedMinuteKey: '',
             layoutView: 'day',
+            agendaSubView: 'calendar',
+            eventsListFilter: 'upcoming',
+            calendarSelectedDate: '',
             appointmentListFilter: 'upcoming',
+            activeStudentProfile: null,
+            studentProfileTab: 'logs',
             isDemoMode: false,
             demoMinutes: 637,
             activeOverrideId: null,
@@ -2278,8 +2364,10 @@
                 if (dayControlsBar) dayControlsBar.classList.add('hidden');
                 const dateInput = document.getElementById('cal-event-date');
                 if (dateInput && !dateInput.value) dateInput.value = getTodayDateKey();
+                if (!state.calendarSelectedDate) state.calendarSelectedDate = getTodayDateKey();
                 calApptsContainer.classList.remove('hidden');
                 calApptsContainer.classList.add('flex');
+                setAgendaSubView(state.agendaSubView || 'calendar', false);
                 renderCalendarModal();
             } else if (view === 'groups') {
                 if (dayControlsBar) dayControlsBar.classList.add('hidden');
@@ -2692,6 +2780,94 @@
             return str.charAt(0).toUpperCase() + str.slice(1);
         }
 
+        function setAgendaSubView(subView, shouldRender = true) {
+            state.agendaSubView = subView;
+            const panels = {
+                calendar: document.getElementById('agenda-panel-calendar'),
+                events: document.getElementById('agenda-panel-events'),
+                appointments: document.getElementById('agenda-panel-appointments')
+            };
+            Object.entries(panels).forEach(([key, el]) => {
+                if (!el) return;
+                el.classList.toggle('hidden', key !== subView);
+            });
+            ['calendar', 'events', 'appointments'].forEach(key => {
+                const btn = document.getElementById(`btn-agenda-sub-${key}`);
+                if (!btn) return;
+                btn.className = key === subView
+                    ? 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-[#2563EB] text-white transition-all flex items-center justify-center gap-1.5 shadow-2xs'
+                    : 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5';
+            });
+            if (shouldRender) renderCalendarModal();
+        }
+
+        function setEventsListFilter(filter) {
+            state.eventsListFilter = filter;
+            renderAgendaEventsList();
+        }
+
+        function renderAgendaEventsList() {
+            const eventsListEl = document.getElementById('calendar-month-events');
+            const tabCountEl = document.getElementById('agenda-events-tab-count');
+            const filter = state.eventsListFilter || 'upcoming';
+
+            ['upcoming', 'month', 'all'].forEach(f => {
+                const btn = document.getElementById(`btn-events-filter-${f}`);
+                if (!btn) return;
+                btn.className = f === filter
+                    ? 'px-3 py-1 rounded-full text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all'
+                    : 'px-3 py-1 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all';
+            });
+
+            const todayIso = getTodayDateKey();
+            const d = state.calendarViewDate;
+            const monthPrefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+
+            const upcomingCount = (state.calendarEvents || []).filter(e => e.date >= todayIso).length;
+            if (tabCountEl) tabCountEl.textContent = upcomingCount;
+
+            if (!eventsListEl) return;
+            let items = [...(state.calendarEvents || [])];
+            if (filter === 'upcoming') {
+                items = items.filter(e => e.date >= todayIso);
+            } else if (filter === 'month') {
+                items = items.filter(e => e.date && e.date.startsWith(monthPrefix));
+            }
+            items.sort((a, b) => a.date.localeCompare(b.date));
+
+            if (items.length === 0) {
+                eventsListEl.innerHTML = `<p class="text-xs text-center text-[#475569] dark:text-gray-500 py-4 bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl">Sin festivos ni eventos señalados en esta vista.</p>`;
+                return;
+            }
+
+            const typeLabels = { holiday: 'No lectivo', eval: 'Evaluación', event: 'Evento' };
+            eventsListEl.innerHTML = items.map(ev => {
+                const badgeColor = ev.type === 'holiday' ? 'bg-rose-500' : (ev.type === 'eval' ? 'bg-amber-500' : 'bg-[#2563EB]');
+                const pillStyle = ev.type === 'holiday'
+                    ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
+                    : (ev.type === 'eval'
+                        ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+                        : 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA]');
+                return `
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A]">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <span class="w-2 h-2 rounded-full ${badgeColor} shrink-0"></span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold text-[#0F172A] dark:text-white tabular-nums">${escapeHTML(formatAppointmentFullDate(ev.date))}</span>
+                                    <span class="px-1.5 py-0.2 rounded text-[10px] font-semibold ${pillStyle}">${typeLabels[ev.type] || 'Evento'}</span>
+                                </div>
+                                <div class="text-xs text-[#475569] dark:text-gray-300 truncate mt-0.5">${escapeHTML(ev.title)}</div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="deleteCalendarEvent('${escapeHTML(ev.date)}')" title="Eliminar fecha" class="p-1.5 text-slate-400 hover:text-red-500 shrink-0">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
         function setAppointmentListFilter(filter) {
             state.appointmentListFilter = filter;
             renderUnifiedAppointmentsList();
@@ -2700,6 +2876,12 @@
         function renderUnifiedAppointmentsList() {
             const listEl = document.getElementById('appointments-unified-list');
             const countEl = document.getElementById('appointments-list-count');
+            const tabCountEl = document.getElementById('agenda-appts-tab-count');
+
+            const todayIso = getTodayDateKey();
+            const pendingCount = (state.appointments || []).filter(a => !a.done || a.date >= todayIso).length;
+            if (tabCountEl) tabCountEl.textContent = pendingCount;
+
             if (!listEl) return;
 
             const filter = state.appointmentListFilter || 'upcoming';
@@ -2711,7 +2893,6 @@
                     : 'px-3 py-1 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all';
             });
 
-            const todayIso = getTodayDateKey();
             const d = state.calendarViewDate;
             const monthPrefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 
@@ -2759,6 +2940,43 @@
             }).join('');
         }
 
+        function renderCalendarSelectedDaySummary() {
+            const summaryEl = document.getElementById('calendar-selected-day-summary');
+            if (!summaryEl) return;
+            const iso = state.calendarSelectedDate || getTodayDateKey();
+            const ev = (state.calendarEvents || []).find(e => e.date === iso);
+            const dayAppts = getAppointmentsForDate(iso);
+
+            const evHtml = ev
+                ? `<div class="flex items-center justify-between gap-2 text-xs bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5">
+                        <span class="font-semibold text-[#0F172A] dark:text-white truncate">📌 ${escapeHTML(ev.title)}</span>
+                        <button type="button" onclick="setAgendaSubView('events')" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] shrink-0 hover:underline">Editar</button>
+                   </div>`
+                : `<p class="text-[11px] text-[#475569] dark:text-gray-500 italic">Sin eventos escolares marcados este día.</p>`;
+
+            const apptsHtml = dayAppts.length > 0
+                ? `<div class="space-y-1">${dayAppts.map(a => `
+                    <div onclick="openAppointmentModal({ id: '${escapeHTML(a.id)}' })" class="flex items-center justify-between gap-2 text-xs bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-amber-400">
+                        <span class="font-semibold text-[#0F172A] dark:text-white truncate">👤 ${escapeHTML(a.start)} · ${escapeHTML(a.studentName)} ${a.group ? '(' + escapeHTML(a.group) + ')' : ''}</span>
+                        <span class="text-[10px] font-semibold text-amber-800 dark:text-amber-300 shrink-0">${a.done ? '✓' : 'Abrir'}</span>
+                    </div>`).join('')}</div>`
+                : '';
+
+            summaryEl.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-bold text-[#0F172A] dark:text-white">${escapeHTML(formatAppointmentFullDate(iso))}</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="document.getElementById('cal-event-date').value='${escapeHTML(iso)}'; setAgendaSubView('events');" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] text-[11px] font-semibold hover:opacity-90">+ Evento</button>
+                        <button type="button" onclick="openAppointmentModal({ date: '${escapeHTML(iso)}' })" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold">+ Cita</button>
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    ${evHtml}
+                    ${apptsHtml}
+                </div>
+            `;
+        }
+
         function renderCalendarModal() {
             const d = state.calendarViewDate;
             const year = d.getFullYear();
@@ -2769,12 +2987,12 @@
                 labelEl.textContent = (monthName.charAt(0).toUpperCase() + monthName.slice(1)).replace(' De ', ' de ');
             }
             const gridEl = document.getElementById('calendar-days-grid');
-            const eventsListEl = document.getElementById('calendar-month-events');
             if (!gridEl) return;
             gridEl.innerHTML = '';
             const startOffset = (new Date(year, month, 1).getDay() + 6) % 7;
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             const todayIso = getTodayDateKey();
+            const selectedIso = state.calendarSelectedDate || todayIso;
 
             for (let i = 0; i < startOffset; i++) gridEl.appendChild(document.createElement('div'));
             for (let day = 1; day <= daysInMonth; day++) {
@@ -2792,7 +3010,8 @@
                     else if (ev.type === 'eval') cellStyle = 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800 font-bold';
                     else cellStyle = 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] border-blue-300 dark:border-blue-800 font-bold';
                 }
-                if (iso === todayIso) cellStyle += ' ring-2 ring-[#2563EB]';
+                if (iso === selectedIso) cellStyle += ' ring-2 ring-[#2563EB]';
+                else if (iso === todayIso) cellStyle += ' ring-1 ring-emerald-500';
 
                 const tooltipParts = [ev ? ev.title : '', dayAppts.length > 0 ? `${dayAppts.length} cita(s) familia` : ''].filter(Boolean);
                 const btn = document.createElement('button');
@@ -2800,9 +3019,11 @@
                 btn.className = `h-9 rounded-lg border text-xs flex flex-col items-center justify-center relative transition-all hover:opacity-80 ${cellStyle}`;
                 btn.title = tooltipParts.join(' · ') || iso;
                 btn.onclick = () => {
+                    state.calendarSelectedDate = iso;
                     document.getElementById('cal-event-date').value = iso;
                     document.getElementById('cal-event-title').value = ev ? ev.title : '';
                     if (ev) document.getElementById('cal-event-type').value = ev.type;
+                    renderCalendarModal();
                 };
                 btn.innerHTML = `
                     <span>${day}</span>
@@ -2811,28 +3032,8 @@
                 gridEl.appendChild(btn);
             }
 
-            const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
-            const monthEvents = state.calendarEvents.filter(e => e.date.startsWith(monthPrefix)).sort((a, b) => a.date.localeCompare(b.date));
-            if (eventsListEl) {
-                eventsListEl.innerHTML = monthEvents.length === 0
-                    ? `<p class="text-xs text-center text-[#475569] dark:text-gray-500 py-2">Sin festivos ni eventos señalados en este mes.</p>`
-                    : monthEvents.map(ev => {
-                        const badgeColor = ev.type === 'holiday' ? 'bg-rose-500' : (ev.type === 'eval' ? 'bg-amber-500' : 'bg-[#2563EB]');
-                        return `
-                            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A]">
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <span class="w-2 h-2 rounded-full ${badgeColor} shrink-0"></span>
-                                    <span class="text-xs font-bold text-[#0F172A] dark:text-white tabular-nums">Día ${escapeHTML(ev.date.split('-')[2])}</span>
-                                    <span class="text-xs text-[#475569] dark:text-gray-300 truncate">${escapeHTML(ev.title)}</span>
-                                </div>
-                                <button type="button" onclick="deleteCalendarEvent('${escapeHTML(ev.date)}')" class="p-1 text-slate-400 hover:text-red-500">
-                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
-                        `;
-                    }).join('');
-            }
-
+            renderCalendarSelectedDaySummary();
+            renderAgendaEventsList();
             renderUnifiedAppointmentsList();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
@@ -3174,9 +3375,9 @@
                 return `
                     <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5">
                         <div class="flex items-center justify-between gap-1.5">
-                            <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                            <div onclick="openStudentProfileModal('${escapeHTML(state.activeRosterGroupKey)}', '${escapeHTML(stu.id)}')" title="Abrir ficha individual" class="flex items-center gap-1.5 min-w-0 flex-1 cursor-pointer hover:text-[#2563EB]">
                                 <span class="text-[10px] font-mono text-slate-400 dark:text-gray-500 w-4 shrink-0 text-right">${idx + 1}.</span>
-                                <span class="text-xs font-semibold text-[#0F172A] dark:text-white truncate" title="${escapeHTML(stu.name)}">${escapeHTML(stu.name)}</span>
+                                <span class="text-xs font-semibold text-[#0F172A] dark:text-white hover:text-[#2563EB] dark:hover:text-[#60A5FA] truncate">${escapeHTML(stu.name)}</span>
                                 <span title="${escapeHTML(statsTooltip)}" class="text-[9px] font-mono text-[#475569] dark:text-gray-400 shrink-0 hidden sm:inline">(${escapeHTML(ptsLabel)} · F:${stu.absences || 0})</span>
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
@@ -3719,7 +3920,7 @@
         function syncAppointmentNotesToStudent() {
             const studentName = document.getElementById('appt-student').value.trim();
             const groupName = document.getElementById('appt-group').value.trim();
-            const dateVal = document.getElementById('appt-date').value;
+            const dateVal = document.getElementById('appt-date').value || getTodayDateKey();
             const topic = document.getElementById('appt-topic').value.trim();
             const notes = document.getElementById('appt-notes').value.trim();
             const summary = [topic, notes].filter(Boolean).join(': ');
@@ -3733,12 +3934,20 @@
                 if (groupName && roster.label && roster.label.toLowerCase() !== groupName.toLowerCase()) return;
                 const stu = (roster.students || []).find(s => s.name.toLowerCase() === studentName.toLowerCase());
                 if (stu) {
+                    ensureStudentLogsMigrated(stu);
+                    stu.logs.unshift({
+                        id: `stulog-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+                        date: dateVal,
+                        type: 'family',
+                        text: summary
+                    });
                     stu.note = stu.note ? `${stu.note} | ${stamp}` : stamp;
                     synced = true;
                 }
             });
             if (synced) {
                 saveToStorage();
+                updateUI(true);
                 showToast(`Acta guardada en la ficha de ${studentName}`);
             } else {
                 showToast('Alumno no encontrado en listas de clase (guarda el grupo primero)');
@@ -4168,10 +4377,13 @@
                         return `
                             <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-2.5 py-2 transition-colors">
                                 <div class="flex items-center justify-between gap-2">
-                                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                                    <div onclick="openStudentProfileModal('${escapeHTML(currentGroup.key)}', '${escapeHTML(stu.id)}')" title="Pulsa para abrir ficha completa del alumno" class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer group">
                                         <span class="text-[11px] font-mono text-slate-400 dark:text-gray-500 w-5 shrink-0 text-right">${globalIdx + 1}.</span>
                                         <div class="min-w-0 flex-1">
-                                            <div class="text-xs font-semibold text-[#0F172A] dark:text-white truncate" title="${escapeHTML(stu.name)}">${escapeHTML(stu.name)}</div>
+                                            <div class="text-xs font-semibold text-[#0F172A] dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors flex items-center gap-1.5">
+                                                <span class="truncate">${escapeHTML(stu.name)}</span>
+                                                ${(stu.logs && stu.logs.length > 0) ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] shrink-0">${stu.logs.length}</span>` : ''}
+                                            </div>
                                             <div title="${escapeHTML(statsTooltip)}" class="text-[10px] font-mono text-[#475569] dark:text-gray-400 flex items-center gap-2 mt-0.5">
                                                 <span>Pos: <strong class="text-[#16A34A] dark:text-[#22C55E]">${escapeHTML(ptsLabel)}</strong></span>
                                                 <span>F: <strong>${stu.absences || 0}</strong></span>
@@ -4349,6 +4561,300 @@
             `;
         }
 
+
+        // ==========================================
+        // MÓDULO DE FICHA INDIVIDUAL DE ALUMNO (v2.3)
+        // ==========================================
+        function ensureStudentLogsMigrated(stu) {
+            if (!stu) return;
+            if (!Array.isArray(stu.logs)) {
+                stu.logs = [];
+                if (stu.note && stu.note.trim()) {
+                    stu.logs.push({
+                        id: `stulog-init-${Date.now()}`,
+                        date: getTodayDateKey(),
+                        type: 'general',
+                        text: stu.note.trim()
+                    });
+                }
+            }
+        }
+
+        function findStudentByNameAndGroup(studentName, groupName) {
+            const cleanName = String(studentName || '').trim().toLowerCase();
+            if (!cleanName) return null;
+            const cleanGroup = String(groupName || '').trim().toLowerCase();
+            for (const [key, roster] of Object.entries(state.rosters || {})) {
+                if (cleanGroup && roster.label && roster.label.toLowerCase() !== cleanGroup && key !== cleanGroup) continue;
+                const stu = (roster.students || []).find(s => s.name.toLowerCase() === cleanName);
+                if (stu) return { groupKey: key, studentId: stu.id };
+            }
+            for (const [key, roster] of Object.entries(state.rosters || {})) {
+                const stu = (roster.students || []).find(s => s.name.toLowerCase() === cleanName);
+                if (stu) return { groupKey: key, studentId: stu.id };
+            }
+            return null;
+        }
+
+        function openStudentProfileFromAppointmentModal() {
+            const studentName = document.getElementById('appt-student')?.value || '';
+            const groupName = document.getElementById('appt-group')?.value || '';
+            const found = findStudentByNameAndGroup(studentName, groupName);
+            if (!found) {
+                showToast('Alumno no registrado aún en los grupos');
+                return;
+            }
+            openStudentProfileModal(found.groupKey, found.studentId);
+        }
+
+        function openStudentProfileModal(groupKey, studentId) {
+            const roster = state.rosters[groupKey];
+            const stu = roster?.students.find(s => s.id === studentId);
+            if (!roster || !stu) return;
+            ensureStudentLogsMigrated(stu);
+            state.activeStudentProfile = { groupKey, studentId };
+            state.studentProfileTab = 'logs';
+            renderStudentProfileModal();
+            openModal('modal-student-profile');
+        }
+
+        function openAppointmentFromStudentProfile() {
+            if (!state.activeStudentProfile) return;
+            const { groupKey, studentId } = state.activeStudentProfile;
+            const roster = state.rosters[groupKey];
+            const stu = roster?.students.find(s => s.id === studentId);
+            if (!roster || !stu) return;
+            closeModal('modal-student-profile');
+            openAppointmentModal({ studentName: stu.name, group: roster.label });
+        }
+
+        function setStudentProfileTab(tab) {
+            state.studentProfileTab = tab;
+            renderStudentProfileModal();
+        }
+
+        function saveStudentProfileFixedData() {
+            if (!state.activeStudentProfile) return;
+            const { groupKey, studentId } = state.activeStudentProfile;
+            const stu = state.rosters[groupKey]?.students.find(s => s.id === studentId);
+            if (!stu) return;
+            const noteInput = document.getElementById('stu-profile-fixed-note');
+            const contactInput = document.getElementById('stu-profile-family-contact');
+            if (noteInput) stu.note = noteInput.value.trim();
+            if (contactInput) stu.familyContact = contactInput.value.trim();
+            saveToStorage();
+            updateUI(true);
+            showToast('Datos fijos del alumno guardados');
+        }
+
+        function addStudentProfileLogEntry() {
+            if (!state.activeStudentProfile) return;
+            const { groupKey, studentId } = state.activeStudentProfile;
+            const stu = state.rosters[groupKey]?.students.find(s => s.id === studentId);
+            if (!stu) return;
+            const textInput = document.getElementById('stu-profile-new-log');
+            const typeSelect = document.getElementById('stu-profile-log-type');
+            if (!textInput) return;
+            const text = textInput.value.trim();
+            if (!text) return;
+            ensureStudentLogsMigrated(stu);
+            stu.logs.unshift({
+                id: `stulog-${Date.now()}`,
+                date: getTodayDateKey(),
+                type: typeSelect ? typeSelect.value : 'general',
+                text
+            });
+            textInput.value = '';
+            saveToStorage();
+            renderStudentProfileModal();
+            updateUI(true);
+            showToast('Anotación añadida a la bitácora');
+        }
+
+        function deleteStudentProfileLogEntry(logId) {
+            if (!state.activeStudentProfile) return;
+            const { groupKey, studentId } = state.activeStudentProfile;
+            const stu = state.rosters[groupKey]?.students.find(s => s.id === studentId);
+            if (!stu || !Array.isArray(stu.logs)) return;
+            stu.logs = stu.logs.filter(l => l.id !== logId);
+            saveToStorage();
+            renderStudentProfileModal();
+            updateUI(true);
+        }
+
+        function renderStudentProfileModal() {
+            if (!state.activeStudentProfile) return;
+            const { groupKey, studentId } = state.activeStudentProfile;
+            const roster = state.rosters[groupKey];
+            const stu = roster?.students.find(s => s.id === studentId);
+            if (!roster || !stu) return;
+            ensureStudentLogsMigrated(stu);
+
+            const nameEl = document.getElementById('stu-profile-name');
+            const groupEl = document.getElementById('stu-profile-group');
+            const statsEl = document.getElementById('stu-profile-stats');
+            const bodyEl = document.getElementById('stu-profile-body');
+
+            if (nameEl) nameEl.textContent = stu.name;
+            if (groupEl) groupEl.textContent = roster.label || groupKey;
+
+            const ptsLabel = stu.positives > 0 ? `+${stu.positives}` : `${stu.positives || 0}`;
+            if (statsEl) {
+                statsEl.innerHTML = `
+                    <div class="bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/50 rounded-xl p-2 text-center">
+                        <div class="text-sm font-bold text-[#16A34A] dark:text-[#22C55E] tabular-nums">${escapeHTML(ptsLabel)}</div>
+                        <div class="text-[10px] font-medium text-[#475569] dark:text-gray-400">Positivos</div>
+                    </div>
+                    <div class="bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/50 rounded-xl p-2 text-center">
+                        <div class="text-sm font-bold text-rose-600 dark:text-rose-400 tabular-nums">${stu.absences || 0}</div>
+                        <div class="text-[10px] font-medium text-[#475569] dark:text-gray-400">Faltas</div>
+                    </div>
+                    <div class="bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 rounded-xl p-2 text-center">
+                        <div class="text-sm font-bold text-amber-600 dark:text-amber-400 tabular-nums">${stu.delays || 0}</div>
+                        <div class="text-[10px] font-medium text-[#475569] dark:text-gray-400">Retrasos</div>
+                    </div>
+                    <div class="bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-800/50 rounded-xl p-2 text-center">
+                        <div class="text-sm font-bold text-purple-600 dark:text-purple-400 tabular-nums">${stu.homeworkFails || 0}</div>
+                        <div class="text-[10px] font-medium text-[#475569] dark:text-gray-400">Sin deberes</div>
+                    </div>
+                `;
+            }
+
+            const tab = state.studentProfileTab || 'logs';
+            ['logs', 'attendance', 'families'].forEach(t => {
+                const btn = document.getElementById(`btn-stu-tab-${t}`);
+                if (!btn) return;
+                btn.className = t === tab
+                    ? 'flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all'
+                    : 'flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all';
+            });
+
+            if (!bodyEl) return;
+
+            if (tab === 'logs') {
+                const logTypeMeta = {
+                    general: { label: 'Seguimiento', cls: 'bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA]' },
+                    incident: { label: 'Incidencia', cls: 'bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300' },
+                    family: { label: 'Familia', cls: 'bg-amber-50 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300' },
+                    academic: { label: 'Académico', cls: 'bg-emerald-50 dark:bg-emerald-950/70 text-[#16A34A] dark:text-[#22C55E]' }
+                };
+
+                const logsHtml = stu.logs.length === 0
+                    ? `<p class="text-xs text-center text-[#475569] dark:text-gray-500 py-4">Aún no hay anotaciones cronológicas en la bitácora de este alumno.</p>`
+                    : stu.logs.map(item => {
+                        const meta = logTypeMeta[item.type] || logTypeMeta.general;
+                        return `
+                            <div class="flex items-start justify-between gap-2 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-2">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5 mb-0.5">
+                                        <span class="text-[10px] font-bold text-[#475569] dark:text-gray-400 tabular-nums">${escapeHTML(formatShortLogDate(item.date))}</span>
+                                        <span class="px-1.5 py-0.2 rounded text-[10px] font-semibold ${meta.cls}">${meta.label}</span>
+                                    </div>
+                                    <p class="text-xs text-[#0F172A] dark:text-white break-words">${escapeHTML(item.text)}</p>
+                                </div>
+                                <button type="button" onclick="deleteStudentProfileLogEntry('${escapeHTML(item.id)}')" title="Eliminar anotación" class="text-slate-400 hover:text-red-500 p-0.5 shrink-0">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+
+                bodyEl.innerHTML = `
+                    <!-- OBSERVACIÓN FIJA Y CONTACTO FAMILIAR -->
+                    <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
+                        <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block">Datos clave y observación destacada</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Observación visible en lista</label>
+                                <input type="text" id="stu-profile-fixed-note" value="${escapeHTML(stu.note || '')}" placeholder="Ej. Adaptación / Sale 10 min antes" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Contacto familia (Tel. / Email)</label>
+                                <input type="text" id="stu-profile-family-contact" value="${escapeHTML(stu.familyContact || '')}" placeholder="Ej. Madre: 600 123 456" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="saveStudentProfileFixedData()" class="px-3 py-1 rounded-lg bg-slate-200 dark:bg-[#1E222A] hover:bg-slate-300 dark:hover:bg-[#282D37] text-[11px] font-semibold text-[#0F172A] dark:text-white">Guardar datos clave</button>
+                        </div>
+                    </div>
+
+                    <!-- BITÁCORA CRONOLÓGICA DEL ALUMNO -->
+                    <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
+                        <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block">Bitácora cronológica (${stu.logs.length})</span>
+                        <div class="flex flex-col sm:flex-row gap-1.5">
+                            <select id="stu-profile-log-type" class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs text-[#0F172A] dark:text-white shrink-0">
+                                <option value="general">Seguimiento</option>
+                                <option value="academic">Académico</option>
+                                <option value="incident">Incidencia</option>
+                                <option value="family">Familia</option>
+                            </select>
+                            <input type="text" id="stu-profile-new-log" onkeydown="if(event.key==='Enter'){event.preventDefault();addStudentProfileLogEntry();}" placeholder="Nueva anotación en el historial del alumno..." class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                            <button type="button" onclick="addStudentProfileLogEntry()" class="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shrink-0">Añadir</button>
+                        </div>
+                        <div class="space-y-1.5 pt-1">
+                            ${logsHtml}
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'attendance') {
+                const dailyEntries = Object.entries(stu.daily || {})
+                    .filter(([, code]) => code && code !== 'P')
+                    .sort((a, b) => b[0].localeCompare(a[0]));
+
+                const codeBadge = {
+                    F: { label: 'Falta de asistencia', cls: 'bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300' },
+                    R: { label: 'Retraso', cls: 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300' },
+                    D: { label: 'Sin deberes / material', cls: 'bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300' }
+                };
+
+                bodyEl.innerHTML = `
+                    <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
+                        <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block">Historial de faltas, retrasos y deberes</span>
+                        ${dailyEntries.length === 0
+                            ? `<p class="text-xs text-center text-[#475569] dark:text-gray-500 py-5">Sin faltas, retrasos ni incidencias de deberes registradas por fecha.</p>`
+                            : `<div class="space-y-1.5">${dailyEntries.map(([iso, code]) => {
+                                const info = codeBadge[code] || { label: code, cls: 'bg-slate-200 text-slate-800' };
+                                return `
+                                    <div class="flex items-center justify-between bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2">
+                                        <span class="text-xs font-bold text-[#0F172A] dark:text-white tabular-nums">${escapeHTML(formatAppointmentFullDate(iso))}</span>
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${info.cls}">${info.label}</span>
+                                    </div>
+                                `;
+                            }).join('')}</div>`
+                        }
+                    </div>
+                `;
+            } else if (tab === 'families') {
+                const stuAppts = (state.appointments || [])
+                    .filter(a => a.studentName && a.studentName.trim().toLowerCase() === stu.name.trim().toLowerCase())
+                    .sort((a, b) => b.date.localeCompare(a.date));
+
+                bodyEl.innerHTML = `
+                    <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200">Entrevistas registradas (${stuAppts.length})</span>
+                            <button type="button" onclick="openAppointmentFromStudentProfile()" class="text-[11px] font-semibold text-amber-700 dark:text-amber-300 hover:underline">+ Agendar nueva</button>
+                        </div>
+                        ${stuAppts.length === 0
+                            ? `<p class="text-xs text-center text-[#475569] dark:text-gray-500 py-5">No hay citas registradas con la familia de este alumno.</p>`
+                            : `<div class="space-y-2">${stuAppts.map(a => `
+                                <div onclick="closeModal('modal-student-profile'); openAppointmentModal({ id: '${escapeHTML(a.id)}' })" class="bg-white dark:bg-[#121418] border border-amber-200/90 dark:border-amber-800/60 rounded-lg p-2.5 cursor-pointer hover:border-amber-400">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <span class="text-[11px] font-bold text-amber-800 dark:text-amber-300 tabular-nums">${escapeHTML(formatAppointmentFullDate(a.date))} · ${escapeHTML(a.start)}–${escapeHTML(a.end)}</span>
+                                        <span class="text-[10px] font-semibold ${a.done ? 'text-[#16A34A]' : 'text-amber-600'}">${a.done ? 'Realizada' : 'Pendiente'}</span>
+                                    </div>
+                                    ${a.attendee ? `<div class="text-[11px] text-[#475569] dark:text-gray-400">Asistente: ${escapeHTML(a.attendee)}</div>` : ''}
+                                    ${a.topic ? `<div class="text-xs font-semibold text-[#0F172A] dark:text-white mt-0.5">💬 ${escapeHTML(a.topic)}</div>` : ''}
+                                    ${a.notes ? `<div class="text-[11px] text-emerald-700 dark:text-emerald-300 mt-0.5">✓ ${escapeHTML(a.notes)}</div>` : ''}
+                                </div>
+                            `).join('')}</div>`
+                        }
+                    </div>
+                `;
+            }
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
     </script>
 </body>
 </html>
