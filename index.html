@@ -110,6 +110,25 @@
         .toast-enter {
             animation: slideUpFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
+        .roster-slash-btn .roster-slash-letter {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .roster-slash-btn .roster-slash-letter::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 145%;
+            height: 1.6px;
+            background: currentColor;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            border-radius: 2px;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center bg-[#F8FAFC] dark:bg-[#090A0C] text-[#0F172A] dark:text-[#F3F4F6] selection:bg-blue-500/30">
@@ -480,7 +499,7 @@
                             <i data-lucide="clipboard-list" class="w-3.5 h-3.5 shrink-0"></i>
                             <span>Listado de alumnos y control de aula</span>
                         </div>
-                        <p id="open-roster-sub" class="text-[11px] text-[#475569] dark:text-gray-400 truncate mt-0.5">Faltas, retrasos, deberes y positivos (+1)</p>
+                        <p id="open-roster-sub" class="text-[11px] text-[#475569] dark:text-gray-400 truncate mt-0.5">Faltas, retrasos, deberes, material y positivos (+1)</p>
                     </div>
                     <button type="button" onclick="openRosterFromActiveSession()" class="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shrink-0">
                         Abrir lista
@@ -842,7 +861,7 @@
                     <button onclick="resetToDefaultData()" class="text-[11px] text-red-600 dark:text-red-400 hover:underline">
                         Restaurar horario de ejemplo
                     </button>
-                    <span class="text-[11px] text-[#475569] dark:text-gray-500">EduPaje v2.4 PWA</span>
+                    <span class="text-[11px] text-[#475569] dark:text-gray-500">EduPaje v2.5 PWA</span>
                 </div>
             </div>
         </div>
@@ -935,7 +954,7 @@
                         <h3 id="roster-modal-title" class="text-base font-bold text-[#0F172A] dark:text-white">Listado de Alumnos</h3>
                         <span id="roster-count-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA]">0</span>
                     </div>
-                    <p id="roster-modal-subtitle" class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">Control de asistencia, deberes y positivos</p>
+                    <p id="roster-modal-subtitle" class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">Control de asistencia, deberes, material y positivos</p>
                 </div>
                 <button onclick="closeModal('modal-roster')" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white bg-slate-100 dark:bg-[#1A1D24]">
                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -984,11 +1003,12 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#475569] dark:text-gray-400 mb-2 px-1 shrink-0">
-                <div class="flex items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
                     <span><strong class="text-[#16A34A]">P</strong> Presente</span>
                     <span><strong class="text-rose-600">F</strong> Falta</span>
                     <span><strong class="text-amber-600">R</strong> Retraso</span>
                     <span><strong class="text-purple-600">D</strong> Sin deberes</span>
+                    <span><strong class="text-blue-600 dark:text-blue-400">M</strong> Sin material</span>
                 </div>
                 <span id="roster-date-indicator" class="font-semibold text-[#0F172A] dark:text-gray-300">Hoy</span>
             </div>
@@ -1132,6 +1152,70 @@
 
             <!-- CONTENIDO SCROLLABLE DE LA FICHA -->
             <div id="stu-profile-body" class="overflow-y-auto flex-1 pr-0.5 space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- MODAL 10: CAMBIAR DE GRUPO DE UN ALUMNO -->
+    <div id="modal-student-transfer" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] w-full max-w-md rounded-2xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800/60 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center shrink-0">
+                        <i data-lucide="arrow-right-left" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-base font-bold text-[#0F172A] dark:text-white">Cambiar de grupo</h3>
+                        <p id="transfer-student-name" class="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] truncate">Alumno/a</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-student-transfer')" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white bg-slate-100 dark:bg-[#1A1D24]">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="confirmStudentGroupTransfer(event)" class="space-y-3">
+                <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 flex items-center justify-between gap-2">
+                    <span class="text-xs text-[#475569] dark:text-gray-400">Grupo actual:</span>
+                    <span id="transfer-current-group" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200/80 dark:bg-[#1A1D24] text-[#0F172A] dark:text-white">-</span>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="transfer-target-group" class="text-[11px] font-semibold text-[#475569] dark:text-gray-400">Grupo de destino</label>
+                        <button type="button" onclick="toggleTransferNewGroupInput()" id="btn-transfer-toggle-new-group" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline flex items-center gap-1">
+                            <i data-lucide="folder-plus" class="w-3 h-3"></i>
+                            <span>+ Crear grupo nuevo</span>
+                        </button>
+                    </div>
+                    <select id="transfer-target-group" onchange="onTransferTargetGroupChange(this.value)" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                    </select>
+                </div>
+
+                <div id="transfer-new-group-box" class="hidden bg-[#F8FAFC] dark:bg-[#090A0C] border border-blue-200 dark:border-blue-800/60 rounded-xl p-3 space-y-2">
+                    <label for="transfer-new-group-name" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] block">Nombre del nuevo grupo</label>
+                    <div class="flex gap-1.5">
+                        <input type="text" id="transfer-new-group-name" onkeydown="if(event.key==='Enter'){event.preventDefault();createNewGroupDuringTransfer();}" placeholder="Ej. E1A / 1.º ESO B" class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                        <button type="button" onclick="createNewGroupDuringTransfer()" class="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shrink-0">Crear</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="transfer-effective-date" class="text-[11px] font-semibold text-[#475569] dark:text-gray-400 block mb-1">Fecha efectiva del traslado</label>
+                    <input type="date" id="transfer-effective-date" required class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                </div>
+
+                <div id="transfer-duplicate-warning" class="hidden rounded-xl p-3 text-xs bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 leading-relaxed"></div>
+
+                <div class="rounded-xl p-3 bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 text-[11px] text-[#0F172A] dark:text-blue-100 leading-relaxed flex items-start gap-2">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5"></i>
+                    <span>El alumno será trasladado al grupo de destino y <strong>conservará íntegramente todo su historial</strong> (datos personales, positivos, faltas, retrasos, deberes, material, bitácora y citas con familias).</span>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0] dark:border-[#1E222A]">
+                    <button type="button" onclick="closeModal('modal-student-transfer')" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#1A1D24] text-xs font-semibold text-[#475569] dark:text-gray-300 hover:text-[#0F172A] dark:hover:text-white">Cancelar</button>
+                    <button type="submit" id="btn-confirm-transfer" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-xs font-bold text-white shadow-xs">Confirmar cambio</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1458,6 +1542,7 @@
                 state.tasks = savedTasks ? JSON.parse(savedTasks) : {};
                 state.sessionLogs = savedLogs ? JSON.parse(savedLogs) : {};
                 state.rosters = savedRosters ? JSON.parse(savedRosters) : {};
+                migrateAllRostersData(state.rosters);
                 state.appointments = savedAppointments ? JSON.parse(savedAppointments) : [];
                 state.calendarEvents = savedCalendar ? JSON.parse(savedCalendar) : [...DEFAULT_SCHOOL_CALENDAR];
 
@@ -2259,7 +2344,7 @@
                     state.schedule = data.schedule;
                     if (data.tasks) state.tasks = data.tasks;
                     if (data.sessionLogs) state.sessionLogs = data.sessionLogs;
-                    if (data.rosters) state.rosters = data.rosters;
+                    if (data.rosters) { state.rosters = data.rosters; migrateAllRostersData(state.rosters); }
                     if (Array.isArray(data.appointments)) state.appointments = data.appointments;
                     if (Array.isArray(data.calendarEvents)) state.calendarEvents = data.calendarEvents;
                     if (data.settings) {
@@ -3311,7 +3396,7 @@
             if (p.l) state.sessionLogs = p.l;
             if (Array.isArray(p.a)) state.appointments = p.a;
             if (Array.isArray(p.c)) state.calendarEvents = p.c;
-            if (p.r && typeof p.r === 'object') state.rosters = p.r;
+            if (p.r && typeof p.r === 'object') { state.rosters = p.r; migrateAllRostersData(state.rosters); }
             if (p.m === 'full' && Array.isArray(p.s) && p.s.length > 0) {
                 const usedIds = new Set();
                 state.schedule = p.s.map((item, idx) => {
@@ -3338,6 +3423,168 @@
             state.pendingIncomingPayload = null;
             if (window.location.protocol.startsWith('http')) history.replaceState(null, '', window.location.pathname + window.location.search);
             closeModal('modal-sync-import');
+        }
+
+                function migrateStudentRecord(stu) {
+            if (!stu || typeof stu !== 'object') return stu;
+            if (!stu.daily || typeof stu.daily !== 'object') stu.daily = {};
+            if (!stu.homeworkDaily || typeof stu.homeworkDaily !== 'object') stu.homeworkDaily = {};
+            if (!stu.materialsDaily || typeof stu.materialsDaily !== 'object') stu.materialsDaily = {};
+
+            Object.keys(stu.daily).forEach(dateIso => {
+                const val = stu.daily[dateIso];
+                if (val === 'D') {
+                    stu.daily[dateIso] = 'P';
+                    stu.homeworkDaily[dateIso] = true;
+                } else if (val !== 'P' && val !== 'F' && val !== 'R') {
+                    stu.daily[dateIso] = 'P';
+                }
+            });
+
+            // Normalizar entradas falsas o nulas en homeworkDaily / materialsDaily para evitar duplicados o inconsistencias
+            Object.keys(stu.homeworkDaily).forEach(dateIso => {
+                if (!stu.homeworkDaily[dateIso]) delete stu.homeworkDaily[dateIso];
+                else stu.homeworkDaily[dateIso] = true;
+            });
+            Object.keys(stu.materialsDaily).forEach(dateIso => {
+                if (!stu.materialsDaily[dateIso]) delete stu.materialsDaily[dateIso];
+                else stu.materialsDaily[dateIso] = true;
+            });
+
+            // Recalcular contadores desde los registros diarios si existen fechas registradas (idempotente y exacto)
+            const dailyDates = Object.keys(stu.daily);
+            const hwDates = Object.keys(stu.homeworkDaily);
+            const matDates = Object.keys(stu.materialsDaily);
+
+            if (dailyDates.length > 0) {
+                stu.absences = dailyDates.filter(d => stu.daily[d] === 'F').length;
+                stu.delays = dailyDates.filter(d => stu.daily[d] === 'R').length;
+            } else {
+                if (typeof stu.absences !== 'number') stu.absences = 0;
+                if (typeof stu.delays !== 'number') stu.delays = 0;
+            }
+
+            if (hwDates.length > 0 || dailyDates.length > 0) {
+                stu.homeworkFails = hwDates.length;
+            } else if (typeof stu.homeworkFails !== 'number') {
+                stu.homeworkFails = 0;
+            }
+
+            if (matDates.length > 0 || dailyDates.length > 0) {
+                stu.materialFails = matDates.length;
+            } else if (typeof stu.materialFails !== 'number') {
+                stu.materialFails = 0;
+            }
+
+            if (typeof stu.positives !== 'number') stu.positives = 0;
+            if (stu.groupHistory !== undefined && !Array.isArray(stu.groupHistory)) {
+                stu.groupHistory = [];
+            }
+            return stu;
+        }
+
+        function migrateAllRostersData(rostersObj) {
+            if (!rostersObj || typeof rostersObj !== 'object') return;
+            Object.values(rostersObj).forEach(roster => {
+                if (roster && Array.isArray(roster.students)) {
+                    roster.students.forEach(stu => migrateStudentRecord(stu));
+                }
+            });
+        }
+
+        function extractStudentSortKey(fullName) {
+            const clean = String(fullName || '').trim();
+            if (!clean) return { surnames: '', given: '' };
+            if (clean.includes(',')) {
+                const parts = clean.split(',');
+                return {
+                    surnames: parts[0].trim(),
+                    given: parts.slice(1).join(',').trim()
+                };
+            }
+            const tokens = clean.split(/\s+/);
+            if (tokens.length === 1) {
+                return { surnames: tokens[0], given: '' };
+            }
+            if (tokens.length === 2) {
+                return { surnames: tokens[1], given: tokens[0] };
+            }
+            // Formato habitual sin coma: "Nombre Apellido1 Apellido2" (o "NombreCompuesto Apellido1 Apellido2")
+            return {
+                surnames: tokens.slice(-2).join(' '),
+                given: tokens.slice(0, -2).join(' ')
+            };
+        }
+
+        function compareStudentsBySurname(a, b) {
+            const keyA = extractStudentSortKey(a && a.name);
+            const keyB = extractStudentSortKey(b && b.name);
+            const cmpSurname = keyA.surnames.localeCompare(keyB.surnames, 'es', { sensitivity: 'base' });
+            if (cmpSurname !== 0) return cmpSurname;
+            const cmpGiven = keyA.given.localeCompare(keyB.given, 'es', { sensitivity: 'base' });
+            if (cmpGiven !== 0) return cmpGiven;
+            return String(a && a.name || '').localeCompare(String(b && b.name || ''), 'es', { sensitivity: 'base' });
+        }
+
+        function getSortedStudentsCopy(students) {
+            if (!Array.isArray(students)) return [];
+            return [...students].sort(compareStudentsBySurname);
+        }
+
+        function getStudentAttendanceStatus(stu, dateIso) {
+            if (!stu || !stu.daily) return 'P';
+            const val = stu.daily[dateIso];
+            if (val === 'F' || val === 'R' || val === 'P') return val;
+            return 'P';
+        }
+
+        function getStudentHomeworkFlag(stu, dateIso) {
+            if (!stu) return false;
+            if (stu.homeworkDaily && Boolean(stu.homeworkDaily[dateIso])) return true;
+            if (stu.daily && stu.daily[dateIso] === 'D') return true;
+            return false;
+        }
+
+        function getStudentMaterialFlag(stu, dateIso) {
+            if (!stu) return false;
+            if (stu.materialsDaily && Boolean(stu.materialsDaily[dateIso])) return true;
+            return false;
+        }
+
+        function updateStudentAttendanceOnly(stu, dateIso, newStatus) {
+            if (!stu) return;
+            migrateStudentRecord(stu);
+            const target = (newStatus === 'F' || newStatus === 'R') ? newStatus : 'P';
+            stu.daily[dateIso] = target;
+            const dailyDates = Object.keys(stu.daily);
+            stu.absences = dailyDates.filter(d => stu.daily[d] === 'F').length;
+            stu.delays = dailyDates.filter(d => stu.daily[d] === 'R').length;
+        }
+
+        function toggleStudentHomeworkOnly(stu, dateIso) {
+            if (!stu) return false;
+            migrateStudentRecord(stu);
+            const wasActive = getStudentHomeworkFlag(stu, dateIso);
+            if (wasActive) {
+                delete stu.homeworkDaily[dateIso];
+            } else {
+                stu.homeworkDaily[dateIso] = true;
+            }
+            stu.homeworkFails = Object.keys(stu.homeworkDaily).filter(d => Boolean(stu.homeworkDaily[d])).length;
+            return !wasActive;
+        }
+
+        function toggleStudentMaterialOnly(stu, dateIso) {
+            if (!stu) return false;
+            migrateStudentRecord(stu);
+            const wasActive = getStudentMaterialFlag(stu, dateIso);
+            if (wasActive) {
+                delete stu.materialsDaily[dateIso];
+            } else {
+                stu.materialsDaily[dateIso] = true;
+            }
+            stu.materialFails = Object.keys(stu.materialsDaily).filter(d => Boolean(stu.materialsDaily[d])).length;
+            return !wasActive;
         }
 
         function getGroupRosterKey(session) {
@@ -3381,8 +3628,9 @@
             if (lines.length === 0) { showToast('Pega al menos un nombre de alumno'); return; }
             const roster = state.rosters[state.activeRosterGroupKey];
             lines.forEach((name, idx) => {
-                roster.students.push({ id: `stu-${Date.now()}-${idx}`, name, positives: 0, absences: 0, delays: 0, homeworkFails: 0, note: '', daily: {} });
+                roster.students.push({ id: `stu-${Date.now()}-${idx}`, name, positives: 0, absences: 0, delays: 0, homeworkFails: 0, materialFails: 0, note: '', daily: {}, homeworkDaily: {}, materialsDaily: {} });
             });
+            roster.students.sort(compareStudentsBySurname);
             textarea.value = '';
             toggleRosterImportPanel(false);
             saveToStorage();
@@ -3396,7 +3644,7 @@
             const countBadge = document.getElementById('roster-count-badge');
             if (!listEl || !state.activeRosterGroupKey) return;
             const roster = state.rosters[state.activeRosterGroupKey];
-            const students = roster ? roster.students : [];
+            const students = roster ? getSortedStudentsCopy(roster.students) : [];
             const dateIso = state.activeRosterDateIso || getTodayDateKey();
             if (countBadge) countBadge.textContent = `${students.length} alum.`;
             if (students.length === 0) {
@@ -3404,37 +3652,46 @@
                 return;
             }
             listEl.innerHTML = students.map((stu, idx) => {
-                const status = (stu.daily && stu.daily[dateIso]) || 'P';
-                const btnStatus = (code, label, activeClasses) => `<button type="button" onclick="setStudentDailyStatus('${escapeHTML(stu.id)}', '${code}')" class="w-5 h-5 rounded text-[9px] font-bold border transition-all leading-none flex items-center justify-center ${status === code ? activeClasses : 'bg-white dark:bg-[#121418] text-[#475569] dark:text-gray-400 border-[#E2E8F0] dark:border-[#1E222A] hover:border-slate-400'}">${label}</button>`;
+                const status = getStudentAttendanceStatus(stu, dateIso);
+                const hasHomeworkFail = getStudentHomeworkFlag(stu, dateIso);
+                const hasMaterialFail = getStudentMaterialFlag(stu, dateIso);
+                const btnStatus = (code, label, activeClasses, titleText) => `<button type="button" title="${titleText}" onclick="setStudentDailyStatus('${escapeHTML(stu.id)}', '${code}')" class="w-6 h-6 sm:w-5 sm:h-5 rounded text-[10px] sm:text-[9px] font-bold border transition-all leading-none flex items-center justify-center ${status === code ? activeClasses : 'bg-white dark:bg-[#121418] text-[#475569] dark:text-gray-400 border-[#E2E8F0] dark:border-[#1E222A] hover:border-slate-400'}">${label}</button>`;
+                const btnHomework = `<button type="button" title="Sin deberes (independiente de asistencia y material)" onclick="toggleStudentDailyHomework('${escapeHTML(stu.id)}')" class="roster-slash-btn w-6 h-6 sm:w-5 sm:h-5 rounded text-[10px] sm:text-[9px] font-bold border transition-all leading-none flex items-center justify-center ${hasHomeworkFail ? 'bg-purple-600 text-white border-purple-600 ring-1 ring-purple-400/50' : 'bg-white dark:bg-[#121418] text-[#475569] dark:text-gray-400 border-[#E2E8F0] dark:border-[#1E222A] hover:border-purple-400'}"><span class="roster-slash-letter">D</span></button>`;
+                const btnMaterial = `<button type="button" title="Sin material (independiente de asistencia y deberes)" onclick="toggleStudentDailyMaterial('${escapeHTML(stu.id)}')" class="roster-slash-btn w-6 h-6 sm:w-5 sm:h-5 rounded text-[10px] sm:text-[9px] font-bold border transition-all leading-none flex items-center justify-center ${hasMaterialFail ? 'bg-blue-600 text-white border-blue-600 ring-1 ring-blue-400/50' : 'bg-white dark:bg-[#121418] text-[#475569] dark:text-gray-400 border-[#E2E8F0] dark:border-[#1E222A] hover:border-blue-400'}"><span class="roster-slash-letter">M</span></button>`;
                 const ptsLabel = stu.positives > 0 ? `+${stu.positives}` : `${stu.positives || 0}`;
-                const statsTooltip = `Positivos: ${ptsLabel} | Faltas: ${stu.absences || 0} | Retrasos: ${stu.delays || 0} | Sin deberes: ${stu.homeworkFails || 0}`;
+                const statsTooltip = `Positivos: ${ptsLabel} | Faltas: ${stu.absences || 0} | Retrasos: ${stu.delays || 0} | Sin deberes: ${stu.homeworkFails || 0} | Sin material: ${stu.materialFails || 0}`;
                 return `
-                    <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5">
-                        <div class="flex items-center justify-between gap-1.5">
+                    <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-2 sm:px-2 sm:py-1.5 overflow-hidden">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
                             <div onclick="openStudentProfileModal('${escapeHTML(state.activeRosterGroupKey)}', '${escapeHTML(stu.id)}')" title="Abrir ficha individual" class="flex items-center gap-1.5 min-w-0 flex-1 cursor-pointer hover:text-[#2563EB]">
                                 <span class="text-[10px] font-mono text-slate-400 dark:text-gray-500 w-4 shrink-0 text-right">${idx + 1}.</span>
                                 ${renderStudentAvatarHTML(stu, 'w-6 h-6 text-[9px] rounded-full')}
-                                <span class="text-xs font-semibold text-[#0F172A] dark:text-white hover:text-[#2563EB] dark:hover:text-[#60A5FA] truncate">${escapeHTML(stu.name)}</span>
-                                <span title="${escapeHTML(statsTooltip)}" class="text-[9px] font-mono text-[#475569] dark:text-gray-400 shrink-0 hidden sm:inline">(${escapeHTML(ptsLabel)} · F:${stu.absences || 0})</span>
+                                <span class="text-xs font-semibold text-[#0F172A] dark:text-white hover:text-[#2563EB] dark:hover:text-[#60A5FA] truncate flex-1 min-w-0">${escapeHTML(stu.name)}</span>
+                                ${stu.nre ? `<span class="hidden md:inline px-1.5 py-0.2 rounded text-[9px] font-mono bg-slate-100 dark:bg-[#181B22] text-[#475569] dark:text-gray-400 shrink-0">${escapeHTML(stu.nre)}</span>` : ''}
+                                <span title="${escapeHTML(statsTooltip)}" class="text-[9px] font-mono text-[#475569] dark:text-gray-400 shrink-0 hidden sm:inline">(${escapeHTML(ptsLabel)} · F:${stu.absences || 0} · D:${stu.homeworkFails || 0} · M:${stu.materialFails || 0})</span>
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <div class="flex items-center gap-0.5">
-                                    ${btnStatus('P', 'P', 'bg-[#16A34A] text-white border-[#16A34A]')}
-                                    ${btnStatus('F', 'F', 'bg-rose-600 text-white border-rose-600')}
-                                    ${btnStatus('R', 'R', 'bg-amber-500 text-white border-amber-500')}
-                                    ${btnStatus('D', 'D', 'bg-purple-600 text-white border-purple-600')}
+                            <div class="flex items-center justify-between sm:justify-end gap-1 shrink-0 pl-5 sm:pl-0">
+                                <div class="flex items-center gap-1 sm:gap-0.5">
+                                    ${btnStatus('P', 'P', 'bg-[#16A34A] text-white border-[#16A34A]', 'Presente')}
+                                    ${btnStatus('F', 'F', 'bg-rose-600 text-white border-rose-600', 'Falta de asistencia')}
+                                    ${btnStatus('R', 'R', 'bg-amber-500 text-white border-amber-500', 'Retraso')}
+                                    <span class="w-px h-3.5 bg-[#E2E8F0] dark:bg-[#1E222A] mx-0.5"></span>
+                                    ${btnHomework}
+                                    ${btnMaterial}
                                 </div>
-                                <div class="flex items-center bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded overflow-hidden ml-0.5">
-                                    <button type="button" onclick="adjustStudentPositive('${escapeHTML(stu.id)}', 1)" title="Sumar +1 positivo" class="px-1.5 py-0.5 text-[10px] font-bold text-[#16A34A] dark:text-[#22C55E] hover:bg-emerald-50 dark:hover:bg-emerald-950/60 leading-none">+1</button>
-                                    <span title="${escapeHTML(statsTooltip)}" class="px-1 text-[10px] font-bold text-[#0F172A] dark:text-gray-200 tabular-nums leading-none">${escapeHTML(ptsLabel)}</span>
-                                    <button type="button" onclick="adjustStudentPositive('${escapeHTML(stu.id)}', -1)" title="Restar -1" class="px-1 py-0.5 text-[10px] font-bold text-[#475569] dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-[#1A1D24] leading-none">-</button>
+                                <div class="flex items-center gap-1">
+                                    <div class="flex items-center bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded overflow-hidden ml-0.5">
+                                        <button type="button" onclick="adjustStudentPositive('${escapeHTML(stu.id)}', 1)" title="Sumar +1 positivo" class="px-1.5 py-1 sm:py-0.5 text-[10px] font-bold text-[#16A34A] dark:text-[#22C55E] hover:bg-emerald-50 dark:hover:bg-emerald-950/60 leading-none">+1</button>
+                                        <span title="${escapeHTML(statsTooltip)}" class="px-1 text-[10px] font-bold text-[#0F172A] dark:text-gray-200 tabular-nums leading-none">${escapeHTML(ptsLabel)}</span>
+                                        <button type="button" onclick="adjustStudentPositive('${escapeHTML(stu.id)}', -1)" title="Restar -1" class="px-1.5 py-1 sm:py-0.5 text-[10px] font-bold text-[#475569] dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-[#1A1D24] leading-none">-</button>
+                                    </div>
+                                    <button type="button" onclick="editStudentNote('${escapeHTML(stu.id)}')" title="${stu.note ? 'Nota: ' + escapeHTML(stu.note) : 'Añadir observación'}" class="w-6 h-6 sm:w-5 sm:h-5 rounded flex items-center justify-center text-[10px] ${stu.note ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300' : 'text-slate-400 hover:text-[#0F172A] dark:hover:text-white'}">
+                                        <i data-lucide="message-square-plus" class="w-3.5 h-3.5 sm:w-3 sm:h-3"></i>
+                                    </button>
+                                    <button type="button" onclick="removeStudentFromRoster('${escapeHTML(stu.id)}')" title="Eliminar alumno" class="w-6 h-6 sm:w-5 sm:h-5 rounded flex items-center justify-center text-slate-400 hover:text-red-500">
+                                        <i data-lucide="x" class="w-3.5 h-3.5 sm:w-3 sm:h-3"></i>
+                                    </button>
                                 </div>
-                                <button type="button" onclick="editStudentNote('${escapeHTML(stu.id)}')" title="${stu.note ? 'Nota: ' + escapeHTML(stu.note) : 'Añadir observación'}" class="w-5 h-5 rounded flex items-center justify-center text-[10px] ${stu.note ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300' : 'text-slate-400 hover:text-[#0F172A] dark:hover:text-white'}">
-                                    <i data-lucide="message-square-plus" class="w-3 h-3"></i>
-                                </button>
-                                <button type="button" onclick="removeStudentFromRoster('${escapeHTML(stu.id)}')" title="Eliminar alumno" class="w-5 h-5 rounded flex items-center justify-center text-slate-400 hover:text-red-500">
-                                    <i data-lucide="x" class="w-3 h-3"></i>
-                                </button>
                             </div>
                         </div>
                         ${stu.note ? `<div class="pl-5 pt-0.5 text-[10px] text-amber-700 dark:text-amber-300 truncate">📝 ${escapeHTML(stu.note)}</div>` : ''}
@@ -3448,16 +3705,28 @@
             if (!state.activeRosterGroupKey) return;
             const stu = state.rosters[state.activeRosterGroupKey]?.students.find(s => s.id === studentId);
             if (!stu) return;
-            if (!stu.daily) stu.daily = {};
             const dateIso = state.activeRosterDateIso || getTodayDateKey();
-            const prev = stu.daily[dateIso] || 'P';
-            if (prev === 'F') stu.absences = Math.max(0, (stu.absences || 0) - 1);
-            if (prev === 'R') stu.delays = Math.max(0, (stu.delays || 0) - 1);
-            if (prev === 'D') stu.homeworkFails = Math.max(0, (stu.homeworkFails || 0) - 1);
-            stu.daily[dateIso] = newStatus;
-            if (newStatus === 'F') stu.absences = (stu.absences || 0) + 1;
-            if (newStatus === 'R') stu.delays = (stu.delays || 0) + 1;
-            if (newStatus === 'D') stu.homeworkFails = (stu.homeworkFails || 0) + 1;
+            updateStudentAttendanceOnly(stu, dateIso, newStatus);
+            saveToStorage();
+            renderRosterStudentsList();
+        }
+
+        function toggleStudentDailyHomework(studentId) {
+            if (!state.activeRosterGroupKey) return;
+            const stu = state.rosters[state.activeRosterGroupKey]?.students.find(s => s.id === studentId);
+            if (!stu) return;
+            const dateIso = state.activeRosterDateIso || getTodayDateKey();
+            toggleStudentHomeworkOnly(stu, dateIso);
+            saveToStorage();
+            renderRosterStudentsList();
+        }
+
+        function toggleStudentDailyMaterial(studentId) {
+            if (!state.activeRosterGroupKey) return;
+            const stu = state.rosters[state.activeRosterGroupKey]?.students.find(s => s.id === studentId);
+            if (!stu) return;
+            const dateIso = state.activeRosterDateIso || getTodayDateKey();
+            toggleStudentMaterialOnly(stu, dateIso);
             saveToStorage();
             renderRosterStudentsList();
         }
@@ -3522,8 +3791,9 @@
             const roster = state.rosters[state.activeRosterGroupKey];
             if (!roster) return;
             const dateIso = state.activeRosterDateIso || getTodayDateKey();
-            const absents = roster.students.filter(s => (s.daily && s.daily[dateIso]) === 'F').map(s => s.name);
-            const delays = roster.students.filter(s => (s.daily && s.daily[dateIso]) === 'R').map(s => s.name);
+            const sorted = getSortedStudentsCopy(roster.students);
+            const absents = sorted.filter(s => getStudentAttendanceStatus(s, dateIso) === 'F').map(s => s.name);
+            const delays = sorted.filter(s => getStudentAttendanceStatus(s, dateIso) === 'R').map(s => s.name);
             if (absents.length === 0 && delays.length === 0) { showToast('No hay faltas ni retrasos marcados en esta sesión'); return; }
             const parts = [];
             if (absents.length > 0) parts.push(`Faltas (${roster.label} · ${formatShortLogDate(dateIso)}): ${absents.join('; ')}`);
@@ -3536,11 +3806,16 @@
             if (!state.activeRosterGroupKey) return;
             const roster = state.rosters[state.activeRosterGroupKey];
             if (!roster || roster.students.length === 0) { showToast('No hay alumnos para exportar'); return; }
-            const header = 'Numero,Alumno,Positivos,Faltas,Retrasos,SinDeberes,Observaciones';
-            const rows = roster.students.map((s, idx) =>
-                [idx + 1, s.name, s.positives || 0, s.absences || 0, s.delays || 0, s.homeworkFails || 0, s.note || '']
-                    .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')
-            );
+            const dateIso = state.activeRosterDateIso || getTodayDateKey();
+            const sorted = getSortedStudentsCopy(roster.students);
+            const header = 'Numero,NRE,Alumno,Asistencia_Fecha,Deberes_Fecha,Material_Fecha,Positivos,Faltas,Retrasos,SinDeberes,SinMaterial,Observaciones';
+            const rows = sorted.map((s, idx) => {
+                const att = getStudentAttendanceStatus(s, dateIso);
+                const hw = getStudentHomeworkFlag(s, dateIso) ? 'D' : 'OK';
+                const mat = getStudentMaterialFlag(s, dateIso) ? 'M' : 'OK';
+                return [idx + 1, s.nre || '', s.name, att, hw, mat, s.positives || 0, s.absences || 0, s.delays || 0, s.homeworkFails || 0, s.materialFails || 0, s.note || '']
+                    .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+            });
             triggerDownload([header, ...rows].join('\n'), `alumnos_${roster.label.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`, 'text/csv;charset=utf-8;');
             showToast('Listado del grupo exportado a CSV');
         }
@@ -3668,7 +3943,7 @@
                 state.schedule = data.schedule;
                 if (data.tasks) state.tasks = data.tasks;
                 if (data.sessionLogs) state.sessionLogs = data.sessionLogs;
-                if (data.rosters) state.rosters = data.rosters;
+                if (data.rosters) { state.rosters = data.rosters; migrateAllRostersData(state.rosters); }
                 if (Array.isArray(data.appointments)) state.appointments = data.appointments;
                 if (Array.isArray(data.calendarEvents)) state.calendarEvents = data.calendarEvents;
                 if (data.settings) {
@@ -3917,13 +4192,22 @@
                 showToast('La hora de fin debe ser posterior a la de inicio');
                 return;
             }
+            const prevAppt = editId ? (state.appointments || []).find(a => a.id === editId) : null;
+            const stuNameVal = document.getElementById('appt-student').value.trim();
+            const grpVal = document.getElementById('appt-group').value.trim();
+            const matchedStuRef = findStudentByNameAndGroup(stuNameVal, grpVal);
+            const matchedStuObj = matchedStuRef ? state.rosters[matchedStuRef.groupKey]?.students.find(s => s.id === matchedStuRef.studentId) : null;
+
             const apptData = {
+                ...(prevAppt || {}),
                 id: editId || `appt-${date}-${start.replace(':', '')}-${Date.now().toString(36).slice(-3)}`,
                 date,
                 start,
                 end,
-                studentName: document.getElementById('appt-student').value.trim(),
-                group: document.getElementById('appt-group').value.trim(),
+                studentName: stuNameVal,
+                group: grpVal,
+                studentId: matchedStuObj ? matchedStuObj.id : (prevAppt?.studentId || ''),
+                studentNre: (matchedStuObj && matchedStuObj.nre) ? String(matchedStuObj.nre).trim() : (prevAppt?.studentNre || ''),
                 attendee: document.getElementById('appt-attendee').value.trim(),
                 room: document.getElementById('appt-room').value.trim(),
                 topic: document.getElementById('appt-topic').value.trim(),
@@ -4144,10 +4428,14 @@
                     absences: 0,
                     delays: 0,
                     homeworkFails: 0,
+                    materialFails: 0,
                     note: '',
-                    daily: {}
+                    daily: {},
+                    homeworkDaily: {},
+                    materialsDaily: {}
                 });
             });
+            roster.students.sort(compareStudentsBySurname);
             textarea.value = '';
             toggleViewRosterImportPanel(false);
             saveToStorage();
@@ -4160,16 +4448,30 @@
             if (!groupKey) return;
             const stu = state.rosters[groupKey]?.students.find(s => s.id === studentId);
             if (!stu) return;
-            if (!stu.daily) stu.daily = {};
             const dateIso = state.groupsAttendanceDate || getTodayDateKey();
-            const prev = stu.daily[dateIso] || 'P';
-            if (prev === 'F') stu.absences = Math.max(0, (stu.absences || 0) - 1);
-            if (prev === 'R') stu.delays = Math.max(0, (stu.delays || 0) - 1);
-            if (prev === 'D') stu.homeworkFails = Math.max(0, (stu.homeworkFails || 0) - 1);
-            stu.daily[dateIso] = newStatus;
-            if (newStatus === 'F') stu.absences = (stu.absences || 0) + 1;
-            if (newStatus === 'R') stu.delays = (stu.delays || 0) + 1;
-            if (newStatus === 'D') stu.homeworkFails = (stu.homeworkFails || 0) + 1;
+            updateStudentAttendanceOnly(stu, dateIso, newStatus);
+            saveToStorage();
+            renderGroupsView();
+        }
+
+        function toggleViewStudentDailyHomework(studentId) {
+            const groupKey = state.selectedGroupViewKey;
+            if (!groupKey) return;
+            const stu = state.rosters[groupKey]?.students.find(s => s.id === studentId);
+            if (!stu) return;
+            const dateIso = state.groupsAttendanceDate || getTodayDateKey();
+            toggleStudentHomeworkOnly(stu, dateIso);
+            saveToStorage();
+            renderGroupsView();
+        }
+
+        function toggleViewStudentDailyMaterial(studentId) {
+            const groupKey = state.selectedGroupViewKey;
+            if (!groupKey) return;
+            const stu = state.rosters[groupKey]?.students.find(s => s.id === studentId);
+            if (!stu) return;
+            const dateIso = state.groupsAttendanceDate || getTodayDateKey();
+            toggleStudentMaterialOnly(stu, dateIso);
             saveToStorage();
             renderGroupsView();
         }
@@ -4227,8 +4529,9 @@
             const roster = state.rosters[groupKey];
             if (!roster) return;
             const dateIso = state.groupsAttendanceDate || getTodayDateKey();
-            const absents = roster.students.filter(s => (s.daily && s.daily[dateIso]) === 'F').map(s => s.name);
-            const delays = roster.students.filter(s => (s.daily && s.daily[dateIso]) === 'R').map(s => s.name);
+            const sorted = getSortedStudentsCopy(roster.students);
+            const absents = sorted.filter(s => getStudentAttendanceStatus(s, dateIso) === 'F').map(s => s.name);
+            const delays = sorted.filter(s => getStudentAttendanceStatus(s, dateIso) === 'R').map(s => s.name);
             if (absents.length === 0 && delays.length === 0) {
                 showToast('No hay faltas ni retrasos marcados en esta fecha');
                 return;
@@ -4248,11 +4551,16 @@
                 showToast('No hay alumnos para exportar');
                 return;
             }
-            const header = 'Numero,Alumno,Positivos,Faltas,Retrasos,SinDeberes,Observaciones';
-            const rows = roster.students.map((s, idx) =>
-                [idx + 1, s.name, s.positives || 0, s.absences || 0, s.delays || 0, s.homeworkFails || 0, s.note || '']
-                    .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')
-            );
+            const dateIso = state.groupsAttendanceDate || getTodayDateKey();
+            const sorted = getSortedStudentsCopy(roster.students);
+            const header = 'Numero,NRE,Alumno,Asistencia_Fecha,Deberes_Fecha,Material_Fecha,Positivos,Faltas,Retrasos,SinDeberes,SinMaterial,Observaciones';
+            const rows = sorted.map((s, idx) => {
+                const att = getStudentAttendanceStatus(s, dateIso);
+                const hw = getStudentHomeworkFlag(s, dateIso) ? 'D' : 'OK';
+                const mat = getStudentMaterialFlag(s, dateIso) ? 'M' : 'OK';
+                return [idx + 1, s.nre || '', s.name, att, hw, mat, s.positives || 0, s.absences || 0, s.delays || 0, s.homeworkFails || 0, s.materialFails || 0, s.note || '']
+                    .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+            });
             triggerDownload([header, ...rows].join('\n'), `alumnos_${roster.label.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`, 'text/csv;charset=utf-8;');
             showToast('Listado del grupo exportado a CSV');
         }
@@ -4320,6 +4628,7 @@
                         </div>
                     </div>
                 `;
+                if (typeof lucide !== 'undefined') lucide.createIcons();
                 return;
             }
 
@@ -4368,24 +4677,27 @@
             const taskBucketKey = `group::${currentGroup.key}`;
             const groupTasks = (state.tasks[taskBucketKey] || []).filter(t => !t.done);
 
-            const students = currentGroup.students;
-            let countP = 0, countF = 0, countR = 0, countD = 0;
+            const students = getSortedStudentsCopy(currentGroup.students);
+            let countP = 0, countF = 0, countR = 0, countD = 0, countM = 0;
             students.forEach(s => {
-                const st = (s.daily && s.daily[dateIso]) || 'P';
+                const st = getStudentAttendanceStatus(s, dateIso);
                 if (st === 'F') countF++;
                 else if (st === 'R') countR++;
-                else if (st === 'D') countD++;
                 else countP++;
+                if (getStudentHomeworkFlag(s, dateIso)) countD++;
+                if (getStudentMaterialFlag(s, dateIso)) countM++;
             });
 
             const query = (state.groupsSearchQuery || '').trim().toLowerCase();
             const filterMode = state.groupsFilterMode || 'all';
             const filteredStudents = students.filter(s => {
-                if (query && !s.name.toLowerCase().includes(query) && !(s.note && s.note.toLowerCase().includes(query))) {
+                if (query && !s.name.toLowerCase().includes(query) && !(s.nre && String(s.nre).toLowerCase().includes(query)) && !(s.note && s.note.toLowerCase().includes(query))) {
                     return false;
                 }
-                const st = (s.daily && s.daily[dateIso]) || 'P';
-                if (filterMode === 'incidents') return st !== 'P' || (s.absences || 0) > 0 || (s.delays || 0) > 0 || (s.homeworkFails || 0) > 0;
+                const st = getStudentAttendanceStatus(s, dateIso);
+                const hw = getStudentHomeworkFlag(s, dateIso);
+                const mat = getStudentMaterialFlag(s, dateIso);
+                if (filterMode === 'incidents') return st !== 'P' || hw || mat || (s.absences || 0) > 0 || (s.delays || 0) > 0 || (s.homeworkFails || 0) > 0 || (s.materialFails || 0) > 0;
                 if (filterMode === 'notes') return Boolean(s.note && s.note.trim());
                 if (filterMode === 'positives') return (s.positives || 0) > 0;
                 return true;
@@ -4399,59 +4711,69 @@
                 ? `
                     <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-dashed border-[#CBD5E1] dark:border-[#262B36] rounded-xl p-6 text-center space-y-2">
                         <p class="text-xs font-semibold text-[#0F172A] dark:text-white">Aún no hay alumnos cargados en ${escapeHTML(currentGroup.label)}</p>
-                        <p class="text-[11px] text-[#475569] dark:text-gray-400">Pulsa <strong>"Pegar / Añadir alumnos"</strong> para copiar el listado desde Plumier XXI y empezar a pasar lista.</p>
+                        <p class="text-[11px] text-[#475569] dark:text-gray-400">Pulsa <strong>"CSV Plumier"</strong> o <strong>"Pegar lista"</strong> arriba para cargar el alumnado y empezar a pasar lista.</p>
                     </div>
                 `
                 : (filteredStudents.length === 0
                     ? `<p class="text-xs text-center text-[#475569] dark:text-gray-400 py-6">Ningún alumno coincide con el filtro actual.</p>`
                     : filteredStudents.map(stu => {
                         const globalIdx = students.indexOf(stu);
-                        const status = (stu.daily && stu.daily[dateIso]) || 'P';
-                        const btnStatus = (code, label, activeClasses) => `<button type="button" onclick="setViewStudentDailyStatus('${escapeHTML(stu.id)}', '${code}')" class="w-6 h-6 rounded-md text-[10px] font-bold border transition-all leading-none flex items-center justify-center ${status === code ? activeClasses : 'bg-white dark:bg-[#121418] text-[#475569] dark:text-gray-400 border-[#E2E8F0] dark:border-[#1E222A] hover:border-slate-400'}">${label}</button>`;
+                        const status = getStudentAttendanceStatus(stu, dateIso);
+                        const hasHomeworkFail = getStudentHomeworkFlag(stu, dateIso);
+                        const hasMaterialFail = getStudentMaterialFlag(stu, dateIso);
+                        const btnStatus = (code, label, activeClasses, titleText) => `<button type="button" title="${titleText}" onclick="setViewStudentDailyStatus('${escapeHTML(stu.id)}', '${code}')" class="w-7 h-7 sm:w-6 sm:h-6 rounded-md text-[10px] font-bold border transition-all leading-none flex items-center justify-center ${status === code ? activeClasses : 'bg-white dark:bg-[#121418] text-[#475569] dark:text-gray-400 border-[#E2E8F0] dark:border-[#1E222A] hover:border-slate-400'}">${label}</button>`;
+                        const btnHomework = `<button type="button" title="Sin deberes (independiente de asistencia y material)" onclick="toggleViewStudentDailyHomework('${escapeHTML(stu.id)}')" class="roster-slash-btn w-7 h-7 sm:w-6 sm:h-6 rounded-md text-[10px] font-bold border transition-all leading-none flex items-center justify-center ${hasHomeworkFail ? 'bg-purple-600 text-white border-purple-600 ring-1 ring-purple-400/50' : 'bg-white dark:bg-[#121418] text-[#475569] dark:text-gray-400 border-[#E2E8F0] dark:border-[#1E222A] hover:border-purple-400'}"><span class="roster-slash-letter">D</span></button>`;
+                        const btnMaterial = `<button type="button" title="Sin material (independiente de asistencia y deberes)" onclick="toggleViewStudentDailyMaterial('${escapeHTML(stu.id)}')" class="roster-slash-btn w-7 h-7 sm:w-6 sm:h-6 rounded-md text-[10px] font-bold border transition-all leading-none flex items-center justify-center ${hasMaterialFail ? 'bg-blue-600 text-white border-blue-600 ring-1 ring-blue-400/50' : 'bg-white dark:bg-[#121418] text-[#475569] dark:text-gray-400 border-[#E2E8F0] dark:border-[#1E222A] hover:border-blue-400'}"><span class="roster-slash-letter">M</span></button>`;
                         const ptsLabel = stu.positives > 0 ? `+${stu.positives}` : `${stu.positives || 0}`;
-                        const statsTooltip = `Positivos: ${ptsLabel} | Faltas: ${stu.absences || 0} | Retrasos: ${stu.delays || 0} | Sin deberes: ${stu.homeworkFails || 0}`;
+                        const statsTooltip = `Positivos: ${ptsLabel} | Faltas: ${stu.absences || 0} | Retrasos: ${stu.delays || 0} | Sin deberes: ${stu.homeworkFails || 0} | Sin material: ${stu.materialFails || 0}`;
 
                         return `
-                            <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-2.5 py-2 transition-colors">
-                                <div class="flex items-center justify-between gap-2">
+                            <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-2.5 py-2 transition-colors overflow-hidden">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                                     <div onclick="openStudentProfileModal('${escapeHTML(currentGroup.key)}', '${escapeHTML(stu.id)}')" title="Pulsa para abrir ficha completa del alumno" class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer group">
                                         <span class="text-[11px] font-mono text-slate-400 dark:text-gray-500 w-5 shrink-0 text-right">${globalIdx + 1}.</span>
                                         ${renderStudentAvatarHTML(stu, 'w-7 h-7 text-[10px] rounded-full')}
                                         <div class="min-w-0 flex-1">
-                                            <div class="text-xs font-semibold text-[#0F172A] dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors flex items-center gap-1.5">
-                                                <span class="truncate">${escapeHTML(stu.name)}</span>
+                                            <div class="text-xs font-semibold text-[#0F172A] dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors flex items-center gap-1.5 min-w-0">
+                                                <span class="truncate flex-1 min-w-0">${escapeHTML(stu.name)}</span>
                                                 ${stu.nre ? `<span class="hidden md:inline px-1.5 py-0.2 rounded text-[9px] font-mono bg-slate-100 dark:bg-[#181B22] text-[#475569] dark:text-gray-400 shrink-0">${escapeHTML(stu.nre)}</span>` : ''}
                                                 ${(stu.logs && stu.logs.length > 0) ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] shrink-0">${stu.logs.length}</span>` : ''}
                                             </div>
-                                            <div title="${escapeHTML(statsTooltip)}" class="text-[10px] font-mono text-[#475569] dark:text-gray-400 flex items-center gap-2 mt-0.5">
+                                            <div title="${escapeHTML(statsTooltip)}" class="text-[10px] font-mono text-[#475569] dark:text-gray-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
                                                 <span>Pos: <strong class="text-[#16A34A] dark:text-[#22C55E]">${escapeHTML(ptsLabel)}</strong></span>
                                                 <span>F: <strong>${stu.absences || 0}</strong></span>
                                                 <span>R: <strong>${stu.delays || 0}</strong></span>
-                                                <span>D: <strong>${stu.homeworkFails || 0}</strong></span>
+                                                <span>D: <strong class="text-purple-600 dark:text-purple-400">${stu.homeworkFails || 0}</strong></span>
+                                                <span>M: <strong class="text-blue-600 dark:text-blue-400">${stu.materialFails || 0}</strong></span>
+                                                ${stu.nre ? `<span class="md:hidden text-slate-400 dark:text-gray-500">· ${escapeHTML(stu.nre)}</span>` : ''}
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="flex items-center gap-1 shrink-0">
-                                        <div class="flex items-center gap-0.5">
-                                            ${btnStatus('P', 'P', 'bg-[#16A34A] text-white border-[#16A34A]')}
-                                            ${btnStatus('F', 'F', 'bg-rose-600 text-white border-rose-600')}
-                                            ${btnStatus('R', 'R', 'bg-amber-500 text-white border-amber-500')}
-                                            ${btnStatus('D', 'D', 'bg-purple-600 text-white border-purple-600')}
+                                    <div class="flex items-center justify-between sm:justify-end gap-1 shrink-0 pl-7 sm:pl-0">
+                                        <div class="flex items-center gap-1 sm:gap-0.5">
+                                            ${btnStatus('P', 'P', 'bg-[#16A34A] text-white border-[#16A34A]', 'Presente')}
+                                            ${btnStatus('F', 'F', 'bg-rose-600 text-white border-rose-600', 'Falta de asistencia')}
+                                            ${btnStatus('R', 'R', 'bg-amber-500 text-white border-amber-500', 'Retraso')}
+                                            <span class="w-px h-4 bg-[#E2E8F0] dark:bg-[#1E222A] mx-0.5"></span>
+                                            ${btnHomework}
+                                            ${btnMaterial}
                                         </div>
-                                        <div class="hidden sm:flex items-center bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-md overflow-hidden ml-0.5">
-                                            <button type="button" onclick="adjustViewStudentPositive('${escapeHTML(stu.id)}', 1)" title="Sumar +1 positivo" class="px-1.5 py-1 text-[10px] font-bold text-[#16A34A] dark:text-[#22C55E] hover:bg-emerald-50 dark:hover:bg-emerald-950/60 leading-none">+1</button>
-                                            <span title="${escapeHTML(statsTooltip)}" class="px-1 text-[10px] font-bold text-[#0F172A] dark:text-gray-200 tabular-nums leading-none">${escapeHTML(ptsLabel)}</span>
-                                            <button type="button" onclick="adjustViewStudentPositive('${escapeHTML(stu.id)}', -1)" title="Restar -1" class="px-1.5 py-1 text-[10px] font-bold text-[#475569] dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-[#1A1D24] leading-none">-</button>
+                                        <div class="flex items-center gap-1">
+                                            <div class="flex items-center bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-md overflow-hidden ml-0.5">
+                                                <button type="button" onclick="adjustViewStudentPositive('${escapeHTML(stu.id)}', 1)" title="Sumar +1 positivo" class="px-1.5 py-1 text-[10px] font-bold text-[#16A34A] dark:text-[#22C55E] hover:bg-emerald-50 dark:hover:bg-emerald-950/60 leading-none">+1</button>
+                                                <span title="${escapeHTML(statsTooltip)}" class="px-1 text-[10px] font-bold text-[#0F172A] dark:text-gray-200 tabular-nums leading-none">${escapeHTML(ptsLabel)}</span>
+                                                <button type="button" onclick="adjustViewStudentPositive('${escapeHTML(stu.id)}', -1)" title="Restar -1" class="px-1.5 py-1 text-[10px] font-bold text-[#475569] dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-[#1A1D24] leading-none">-</button>
+                                            </div>
+                                            <button type="button" onclick="editViewStudentNote('${escapeHTML(stu.id)}')" title="${stu.note ? 'Editar observación' : 'Añadir observación'}" class="w-7 h-7 sm:w-6 sm:h-6 rounded-md flex items-center justify-center ${stu.note ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300' : 'text-slate-400 hover:text-[#0F172A] dark:hover:text-white'}">
+                                                <i data-lucide="message-square-plus" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                            <button type="button" onclick="openAppointmentModal({ studentName: '${escapeHTML(stu.name)}', group: '${escapeHTML(currentGroup.label)}' })" title="Agendar cita con la familia de ${escapeHTML(stu.name)}" class="w-7 h-7 sm:w-6 sm:h-6 rounded-md flex items-center justify-center text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50">
+                                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                            <button type="button" onclick="removeViewStudentFromRoster('${escapeHTML(stu.id)}')" title="Eliminar alumno" class="w-7 h-7 sm:w-6 sm:h-6 rounded-md flex items-center justify-center text-slate-400 hover:text-red-500">
+                                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                            </button>
                                         </div>
-                                        <button type="button" onclick="editViewStudentNote('${escapeHTML(stu.id)}')" title="${stu.note ? 'Editar observación' : 'Añadir observación'}" class="w-6 h-6 rounded-md flex items-center justify-center ${stu.note ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300' : 'text-slate-400 hover:text-[#0F172A] dark:hover:text-white'}">
-                                            <i data-lucide="message-square-plus" class="w-3.5 h-3.5"></i>
-                                        </button>
-                                        <button type="button" onclick="openAppointmentModal({ studentName: '${escapeHTML(stu.name)}', group: '${escapeHTML(currentGroup.label)}' })" title="Agendar cita con la familia de ${escapeHTML(stu.name)}" class="w-6 h-6 rounded-md flex items-center justify-center text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50">
-                                            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-                                        </button>
-                                        <button type="button" onclick="removeViewStudentFromRoster('${escapeHTML(stu.id)}')" title="Eliminar alumno" class="w-6 h-6 rounded-md flex items-center justify-center text-slate-400 hover:text-red-500">
-                                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                                        </button>
                                     </div>
                                 </div>
                                 ${stu.note ? `<div class="pl-7 pt-1 text-[11px] text-amber-700 dark:text-amber-300 break-words">📝 ${escapeHTML(stu.note)}</div>` : ''}
@@ -4463,8 +4785,8 @@
                 <!-- FICHA RESUMEN DEL GRUPO + BITÁCORA Y RECORDATORIOS -->
                 <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5">
                     <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                            <div class="flex items-center gap-2">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
                                 <h3 class="text-base font-bold text-[#0F172A] dark:text-white">${escapeHTML(currentGroup.label)}</h3>
                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA]">${students.length} alum.</span>
                                 ${(!currentGroup.fromSchedule && students.length === 0) ? `
@@ -4566,18 +4888,19 @@
                             ${dateIso !== todayIso ? `<button type="button" onclick="setGroupsAttendanceDate('${escapeHTML(todayIso)}')" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline">Hoy</button>` : ''}
                         </div>
 
-                        <div class="flex items-center gap-2 text-[11px] font-semibold">
-                            <span class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-[#16A34A] dark:text-[#22C55E]">P: ${countP}</span>
-                            <span class="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">F: ${countF}</span>
-                            <span class="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">R: ${countR}</span>
-                            <span class="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">D: ${countD}</span>
+                        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                            <span title="Presentes" class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-[#16A34A] dark:text-[#22C55E]">P: ${countP}</span>
+                            <span title="Faltas" class="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">F: ${countF}</span>
+                            <span title="Retrasos" class="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">R: ${countR}</span>
+                            <span title="Sin deberes (independiente)" class="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">D: ${countD}</span>
+                            <span title="Sin material (independiente)" class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">M: ${countM}</span>
                         </div>
                     </div>
 
                     ${students.length > 0 ? `
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div class="relative flex-1">
-                                <input type="text" value="${escapeHTML(state.groupsSearchQuery || '')}" oninput="setGroupsSearchQuery(this.value)" placeholder="Buscar alumno/a o nota..." class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                                <input type="text" value="${escapeHTML(state.groupsSearchQuery || '')}" oninput="setGroupsSearchQuery(this.value)" placeholder="Buscar alumno/a, NRE o nota..." class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
                             </div>
                             <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
                                 <button type="button" onclick="setGroupsFilterMode('all')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${filterMode === 'all' ? 'bg-[#0F172A] dark:bg-[#23272F] text-white' : 'text-[#475569] dark:text-gray-400'}">Todos (${students.length})</button>
@@ -4608,6 +4931,7 @@
                     </div>
                 </div>
             `;
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
 
@@ -4626,6 +4950,16 @@
                         text: stu.note.trim()
                     });
                 }
+            }
+        }
+
+        function ensureStudentGroupHistory(stu, currentGroupLabel) {
+            if (!stu || typeof stu !== 'object') return;
+            if (!Array.isArray(stu.groupHistory)) {
+                stu.groupHistory = [];
+            }
+            if (currentGroupLabel && !stu.initialGroup) {
+                stu.initialGroup = currentGroupLabel;
             }
         }
 
@@ -4674,7 +5008,7 @@
             const stu = roster?.students.find(s => s.id === studentId);
             if (!roster || !stu) return;
             closeModal('modal-student-profile');
-            openAppointmentModal({ studentName: stu.name, group: roster.label });
+            openAppointmentModal({ studentName: stu.name, group: roster.label, studentId: stu.id, studentNre: stu.nre || '' });
         }
 
         function setStudentProfileTab(tab) {
@@ -4795,22 +5129,27 @@
 
             const ptsLabel = stu.positives > 0 ? `+${stu.positives}` : `${stu.positives || 0}`;
             if (statsEl) {
+                statsEl.className = 'grid grid-cols-5 gap-1.5 mb-3 shrink-0';
                 statsEl.innerHTML = `
-                    <div class="bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/50 rounded-xl p-2 text-center">
+                    <div class="bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/50 rounded-xl p-1.5 text-center">
                         <div class="text-sm font-bold text-[#16A34A] dark:text-[#22C55E] tabular-nums">${escapeHTML(ptsLabel)}</div>
                         <div class="text-[10px] font-medium text-[#475569] dark:text-gray-400">Positivos</div>
                     </div>
-                    <div class="bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/50 rounded-xl p-2 text-center">
+                    <div class="bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/50 rounded-xl p-1.5 text-center">
                         <div class="text-sm font-bold text-rose-600 dark:text-rose-400 tabular-nums">${stu.absences || 0}</div>
                         <div class="text-[10px] font-medium text-[#475569] dark:text-gray-400">Faltas</div>
                     </div>
-                    <div class="bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 rounded-xl p-2 text-center">
+                    <div class="bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 rounded-xl p-1.5 text-center">
                         <div class="text-sm font-bold text-amber-600 dark:text-amber-400 tabular-nums">${stu.delays || 0}</div>
                         <div class="text-[10px] font-medium text-[#475569] dark:text-gray-400">Retrasos</div>
                     </div>
-                    <div class="bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-800/50 rounded-xl p-2 text-center">
+                    <div class="bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-800/50 rounded-xl p-1.5 text-center">
                         <div class="text-sm font-bold text-purple-600 dark:text-purple-400 tabular-nums">${stu.homeworkFails || 0}</div>
                         <div class="text-[10px] font-medium text-[#475569] dark:text-gray-400">Sin deberes</div>
+                    </div>
+                    <div class="bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/50 rounded-xl p-1.5 text-center">
+                        <div class="text-sm font-bold text-blue-600 dark:text-blue-400 tabular-nums">${stu.materialFails || 0}</div>
+                        <div class="text-[10px] font-medium text-[#475569] dark:text-gray-400">Sin material</div>
                     </div>
                 `;
             }
@@ -4855,6 +5194,9 @@
                     }).join('');
 
                 bodyEl.innerHTML = `
+                    <!-- GESTIÓN DE GRUPO E HISTORIAL DE GRUPOS -->
+                    ${renderStudentGroupHistorySection(stu, groupKey, roster)}
+
                     <!-- DATOS PLUMIER, OBSERVACIÓN FIJA Y CONTACTO FAMILIAR -->
                     <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2.5">
                         <div class="flex items-center justify-between">
@@ -4909,27 +5251,49 @@
                     </div>
                 `;
             } else if (tab === 'attendance') {
-                const dailyEntries = Object.entries(stu.daily || {})
-                    .filter(([, code]) => code && code !== 'P')
-                    .sort((a, b) => b[0].localeCompare(a[0]));
+                migrateStudentRecord(stu);
+                const allDates = new Set([
+                    ...Object.keys(stu.daily || {}),
+                    ...Object.keys(stu.homeworkDaily || {}),
+                    ...Object.keys(stu.materialsDaily || {})
+                ]);
+                const incidentDates = Array.from(allDates)
+                    .filter(iso => {
+                        const att = getStudentAttendanceStatus(stu, iso);
+                        const hw = getStudentHomeworkFlag(stu, iso);
+                        const mat = getStudentMaterialFlag(stu, iso);
+                        return att !== 'P' || hw || mat;
+                    })
+                    .sort((a, b) => b.localeCompare(a));
 
                 const codeBadge = {
                     F: { label: 'Falta de asistencia', cls: 'bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300' },
-                    R: { label: 'Retraso', cls: 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300' },
-                    D: { label: 'Sin deberes / material', cls: 'bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300' }
+                    R: { label: 'Retraso', cls: 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300' }
                 };
 
                 bodyEl.innerHTML = `
                     <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
-                        <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block">Historial de faltas, retrasos y deberes</span>
-                        ${dailyEntries.length === 0
-                            ? `<p class="text-xs text-center text-[#475569] dark:text-gray-500 py-5">Sin faltas, retrasos ni incidencias de deberes registradas por fecha.</p>`
-                            : `<div class="space-y-1.5">${dailyEntries.map(([iso, code]) => {
-                                const info = codeBadge[code] || { label: code, cls: 'bg-slate-200 text-slate-800' };
+                        <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block">Historial de faltas, retrasos, deberes y material</span>
+                        ${incidentDates.length === 0
+                            ? `<p class="text-xs text-center text-[#475569] dark:text-gray-500 py-5">Sin faltas, retrasos ni incidencias de deberes o material registradas por fecha.</p>`
+                            : `<div class="space-y-1.5">${incidentDates.map(iso => {
+                                const att = getStudentAttendanceStatus(stu, iso);
+                                const hw = getStudentHomeworkFlag(stu, iso);
+                                const mat = getStudentMaterialFlag(stu, iso);
+                                const badges = [];
+                                if (att !== 'P' && codeBadge[att]) {
+                                    badges.push(`<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${codeBadge[att].cls}">${codeBadge[att].label}</span>`);
+                                }
+                                if (hw) {
+                                    badges.push(`<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300">Sin deberes (D)</span>`);
+                                }
+                                if (mat) {
+                                    badges.push(`<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300">Sin material (M)</span>`);
+                                }
                                 return `
-                                    <div class="flex items-center justify-between bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-1.5 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2">
                                         <span class="text-xs font-bold text-[#0F172A] dark:text-white tabular-nums">${escapeHTML(formatAppointmentFullDate(iso))}</span>
-                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${info.cls}">${info.label}</span>
+                                        <div class="flex flex-wrap items-center gap-1">${badges.join('')}</div>
                                     </div>
                                 `;
                             }).join('')}</div>`
@@ -4938,7 +5302,7 @@
                 `;
             } else if (tab === 'families') {
                 const stuAppts = (state.appointments || [])
-                    .filter(a => a.studentName && a.studentName.trim().toLowerCase() === stu.name.trim().toLowerCase())
+                    .filter(a => doesAppointmentBelongToStudent(a, stu))
                     .sort((a, b) => b.date.localeCompare(a.date));
 
                 bodyEl.innerHTML = `
@@ -5230,12 +5594,21 @@
                                 absences: 0,
                                 delays: 0,
                                 homeworkFails: 0,
+                                materialFails: 0,
                                 note: '',
-                                daily: {}
+                                daily: {},
+                                homeworkDaily: {},
+                                materialsDaily: {}
                             });
                             addedCount++;
                         }
                     }
+
+                    Object.values(state.rosters || {}).forEach(r => {
+                        if (r && Array.isArray(r.students)) {
+                            r.students.sort(compareStudentsBySurname);
+                        }
+                    });
 
                     if (lastGroupKey && (!state.selectedGroupViewKey || !state.rosters[state.selectedGroupViewKey]?.students?.length)) {
                         state.selectedGroupViewKey = lastGroupKey;
@@ -5250,6 +5623,519 @@
                 event.target.value = '';
             };
             reader.readAsText(file, 'UTF-8');
+        }
+
+        // ==========================================
+        // MÓDULO DE CAMBIO DE GRUPO DE UN ALUMNO (v2.5)
+        // ==========================================
+        function formatIsoDateDDMMYYYY(isoDate) {
+            if (!isoDate || String(isoDate).length < 10) return String(isoDate || '');
+            const clean = String(isoDate).slice(0, 10);
+            return `${clean.slice(8, 10)}/${clean.slice(5, 7)}/${clean.slice(0, 4)}`;
+        }
+
+        function doesAppointmentBelongToStudent(appt, stu) {
+            if (!appt || !stu) return false;
+            if (appt.studentId && stu.id && appt.studentId === stu.id) return true;
+            const stuNre = String(stu.nre || '').trim();
+            const apptNre = String(appt.studentNre || '').trim();
+            if (stuNre && apptNre) return stuNre === apptNre;
+            return Boolean(
+                appt.studentName &&
+                stu.name &&
+                appt.studentName.trim().toLowerCase() === stu.name.trim().toLowerCase()
+            );
+        }
+
+        function findDuplicateStudentInRoster(targetRoster, stu) {
+            if (!targetRoster || !Array.isArray(targetRoster.students) || !stu) return null;
+            const stuNre = String(stu.nre || '').trim().toLowerCase();
+            const stuId = String(stu.id || '').trim();
+            const stuExp = String(stu.expediente || '').trim().toLowerCase();
+            const stuBirth = String(stu.birthDate || '').trim();
+            const stuName = String(stu.name || '').trim().toLowerCase();
+
+            // 1. Preferentemente por NRE cuando esté disponible
+            if (stuNre) {
+                const byNre = targetRoster.students.find(s => String(s.nre || '').trim().toLowerCase() === stuNre);
+                if (byNre) return { reason: `Ya existe en el grupo de destino un alumno con el mismo NRE (${stu.nre}): ${byNre.name}.`, student: byNre };
+            }
+
+            // 2. Identificador interno exacto
+            if (stuId) {
+                const byId = targetRoster.students.find(s => String(s.id || '').trim() === stuId);
+                if (byId) return { reason: `Este alumno ya se encuentra registrado en el grupo de destino (${byId.name}).`, student: byId };
+            }
+
+            // 3. Expediente (si ambos lo tienen)
+            if (stuExp) {
+                const byExp = targetRoster.students.find(s => String(s.expediente || '').trim().toLowerCase() === stuExp);
+                if (byExp) return { reason: `Ya existe en el grupo de destino un alumno con el mismo número de expediente (${stu.expediente}): ${byExp.name}.`, student: byExp };
+            }
+
+            // 4. Coincidencia exacta de nombre + fecha de nacimiento (evita falsos positivos entre homónimos con distinta fecha de nacimiento)
+            if (stuName && stuBirth) {
+                const byNameAndBirth = targetRoster.students.find(s =>
+                    String(s.name || '').trim().toLowerCase() === stuName &&
+                    String(s.birthDate || '').trim() === stuBirth
+                );
+                if (byNameAndBirth) {
+                    return { reason: `Ya existe en el grupo de destino un alumno con el mismo nombre y fecha de nacimiento (${byNameAndBirth.name}).`, student: byNameAndBirth };
+                }
+            }
+
+            // 5. Si ninguno tiene NRE, expediente ni fecha de nacimiento diferenciadora, comprobar homónimo exacto sin datos que los distingan
+            if (!stuNre && !stuExp && stuName) {
+                const sameNameCandidate = targetRoster.students.find(s => {
+                    if (String(s.name || '').trim().toLowerCase() !== stuName) return false;
+                    const candNre = String(s.nre || '').trim();
+                    const candExp = String(s.expediente || '').trim();
+                    const candBirth = String(s.birthDate || '').trim();
+                    if (candNre || candExp) return false;
+                    if (stuBirth && candBirth && stuBirth !== candBirth) return false;
+                    return true;
+                });
+                if (sameNameCandidate) {
+                    return { reason: `Posible duplicado: ya existe "${sameNameCandidate.name}" en el grupo de destino sin NRE/expediente diferenciador.`, student: sameNameCandidate };
+                }
+            }
+
+            return null;
+        }
+
+        function getAvailableTargetGroupsForTransfer(excludeGroupKey) {
+            const groups = getAllTeachingGroups();
+            return groups.filter(g => g.key !== excludeGroupKey);
+        }
+
+        function renderStudentGroupHistorySection(stu, groupKey, roster) {
+            const history = Array.isArray(stu.groupHistory) ? stu.groupHistory : [];
+            const lastEntry = history.length > 0 ? history[history.length - 1] : null;
+            const canUndoLast = Boolean(
+                lastEntry &&
+                lastEntry.fromGroupKey &&
+                lastEntry.fromGroupKey !== groupKey &&
+                !lastEntry.undone
+            );
+
+            let historyRowsHtml = '';
+            if (history.length === 0) {
+                historyRowsHtml = `<p class="text-[11px] text-[#475569] dark:text-gray-500 italic">Grupo actual: <strong>${escapeHTML(roster.label || groupKey)}</strong>. Aún no se han registrado cambios de grupo.</p>`;
+            } else {
+                const items = [];
+                if (stu.initialGroup && history[0] && history[0].fromGroupLabel) {
+                    items.push(`
+                        <div class="flex items-center gap-2 text-[11px] text-[#475569] dark:text-gray-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
+                            <span>Grupo inicial registrado: <strong class="text-[#0F172A] dark:text-gray-200">${escapeHTML(history[0].fromGroupLabel)}</strong></span>
+                        </div>
+                    `);
+                }
+                history.forEach(entry => {
+                    const effDateStr = formatIsoDateDDMMYYYY(entry.effectiveDate);
+                    const regDateStr = entry.recordedAt ? formatIsoDateDDMMYYYY(entry.recordedAt.slice(0, 10)) : '';
+                    const isUndo = entry.type === 'undo';
+                    const actionText = isUndo
+                        ? `reversión de ${escapeHTML(entry.fromGroupLabel)} a ${escapeHTML(entry.toGroupLabel)}`
+                        : `traslado de ${escapeHTML(entry.fromGroupLabel)} a ${escapeHTML(entry.toGroupLabel)}`;
+                    const diffRegNote = (regDateStr && regDateStr !== effDateStr)
+                        ? ` <span class="text-[10px] text-slate-400 dark:text-gray-500">(reg. ${escapeHTML(regDateStr)})</span>`
+                        : '';
+                    items.push(`
+                        <div class="flex items-start gap-2 text-[11px] text-[#0F172A] dark:text-gray-200">
+                            <span class="w-1.5 h-1.5 rounded-full ${isUndo ? 'bg-amber-500' : 'bg-[#2563EB]'} shrink-0 mt-1.5"></span>
+                            <div class="min-w-0 flex-1">
+                                <span class="font-bold tabular-nums">${escapeHTML(effDateStr)}:</span>
+                                <span>${actionText}</span>${diffRegNote}
+                            </div>
+                        </div>
+                    `);
+                });
+                historyRowsHtml = `<div class="space-y-1.5">${items.join('')}</div>`;
+            }
+
+            return `
+                <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
+                            <i data-lucide="arrow-right-left" class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]"></i>
+                            <span>Historial de grupos</span>
+                        </span>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${canUndoLast ? `
+                                <button type="button" onclick="undoLastStudentGroupTransfer()" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/60 text-[11px] font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-1 transition-colors">
+                                    <i data-lucide="undo-2" class="w-3 h-3"></i>
+                                    <span>Deshacer último cambio de grupo</span>
+                                </button>
+                            ` : ''}
+                            <button type="button" onclick="openStudentGroupTransferModal()" class="px-2.5 py-1 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-[11px] font-semibold flex items-center gap-1 shadow-2xs transition-colors">
+                                <i data-lucide="arrow-right-left" class="w-3 h-3"></i>
+                                <span>Cambiar de grupo</span>
+                            </button>
+                        </div>
+                    </div>
+                    ${historyRowsHtml}
+                </div>
+            `;
+        }
+
+        function populateTransferTargetSelect(excludeGroupKey, preselectKey = '') {
+            const selectEl = document.getElementById('transfer-target-group');
+            if (!selectEl) return;
+            const availableGroups = getAvailableTargetGroupsForTransfer(excludeGroupKey);
+            const options = [
+                `<option value="">— Selecciona grupo de destino —</option>`,
+                ...availableGroups.map(g =>
+                    `<option value="${escapeHTML(g.key)}" ${g.key === preselectKey ? 'selected' : ''}>${escapeHTML(g.label)} (${g.students.length} alum.)</option>`
+                ),
+                `<option value="__NEW_GROUP__">+ Crear grupo nuevo...</option>`
+            ];
+            selectEl.innerHTML = options.join('');
+            if (preselectKey && availableGroups.some(g => g.key === preselectKey)) {
+                selectEl.value = preselectKey;
+            }
+        }
+
+        function openStudentGroupTransferModal() {
+            if (!state.activeStudentProfile) return;
+            const { groupKey, studentId } = state.activeStudentProfile;
+            const roster = state.rosters[groupKey];
+            const stu = roster?.students.find(s => s.id === studentId);
+            if (!roster || !stu) return;
+
+            document.getElementById('transfer-student-name').textContent = stu.name;
+            document.getElementById('transfer-current-group').textContent = roster.label || groupKey;
+            document.getElementById('transfer-effective-date').value = getTodayDateKey();
+
+            const newGroupBox = document.getElementById('transfer-new-group-box');
+            const newGroupInput = document.getElementById('transfer-new-group-name');
+            const warnEl = document.getElementById('transfer-duplicate-warning');
+            if (newGroupBox) newGroupBox.classList.add('hidden');
+            if (newGroupInput) newGroupInput.value = '';
+            if (warnEl) {
+                warnEl.classList.add('hidden');
+                warnEl.textContent = '';
+            }
+
+            populateTransferTargetSelect(groupKey);
+            validateTransferTargetSelection();
+            openModal('modal-student-transfer');
+        }
+
+        function toggleTransferNewGroupInput(forceState) {
+            const box = document.getElementById('transfer-new-group-box');
+            const input = document.getElementById('transfer-new-group-name');
+            if (!box) return;
+            const willShow = typeof forceState === 'boolean' ? forceState : box.classList.contains('hidden');
+            box.classList.toggle('hidden', !willShow);
+            if (willShow && input) {
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function onTransferTargetGroupChange(val) {
+            if (val === '__NEW_GROUP__') {
+                toggleTransferNewGroupInput(true);
+            } else {
+                toggleTransferNewGroupInput(false);
+            }
+            validateTransferTargetSelection();
+        }
+
+        function createNewGroupDuringTransfer() {
+            if (!state.activeStudentProfile) return;
+            const { groupKey } = state.activeStudentProfile;
+            const input = document.getElementById('transfer-new-group-name');
+            if (!input) return;
+            const label = input.value.trim();
+            if (!label) {
+                showToast('Introduce el nombre del nuevo grupo');
+                input.focus();
+                return;
+            }
+            const newKey = label.toLowerCase();
+            if (newKey === groupKey) {
+                showToast('El nuevo grupo coincide con el grupo actual del alumno');
+                return;
+            }
+            ensureRosterBucket(newKey, label);
+            saveToStorage();
+            populateTransferTargetSelect(groupKey, newKey);
+            toggleTransferNewGroupInput(false);
+            validateTransferTargetSelection();
+            if (state.layoutView === 'groups') renderGroupsView();
+            showToast(`Grupo "${label}" creado y seleccionado`);
+        }
+
+        function validateTransferTargetSelection() {
+            const warnEl = document.getElementById('transfer-duplicate-warning');
+            const confirmBtn = document.getElementById('btn-confirm-transfer');
+            const selectEl = document.getElementById('transfer-target-group');
+            if (!warnEl || !confirmBtn || !selectEl || !state.activeStudentProfile) return true;
+
+            const { groupKey, studentId } = state.activeStudentProfile;
+            const sourceRoster = state.rosters[groupKey];
+            const stu = sourceRoster?.students.find(s => s.id === studentId);
+            const targetKey = selectEl.value;
+
+            if (!stu || !targetKey || targetKey === '__NEW_GROUP__') {
+                warnEl.classList.add('hidden');
+                warnEl.textContent = '';
+                confirmBtn.disabled = false;
+                confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                return true;
+            }
+
+            const targetRoster = state.rosters[targetKey];
+            const dupCheck = targetRoster ? findDuplicateStudentInRoster(targetRoster, stu) : null;
+            if (dupCheck) {
+                warnEl.textContent = `⚠ Traslado bloqueado: ${dupCheck.reason}`;
+                warnEl.classList.remove('hidden');
+                confirmBtn.disabled = true;
+                confirmBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                return false;
+            }
+
+            warnEl.classList.add('hidden');
+            warnEl.textContent = '';
+            confirmBtn.disabled = false;
+            confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            return true;
+        }
+
+        function executeStudentGroupTransfer({ sourceGroupKey, targetGroupKey, studentId, effectiveDate, isUndo = false }) {
+            if (!sourceGroupKey || !targetGroupKey || !studentId) {
+                return { ok: false, error: 'Datos de traslado incompletos.' };
+            }
+            if (sourceGroupKey === targetGroupKey) {
+                return { ok: false, error: 'El grupo de destino debe ser distinto al grupo actual.' };
+            }
+
+            const sourceRoster = state.rosters[sourceGroupKey];
+            if (!sourceRoster || !Array.isArray(sourceRoster.students)) {
+                return { ok: false, error: 'No se encontró el grupo de origen.' };
+            }
+
+            const studentIndex = sourceRoster.students.findIndex(s => s.id === studentId);
+            if (studentIndex === -1) {
+                return { ok: false, error: 'No se encontró el alumno en el grupo de origen.' };
+            }
+
+            const allGroups = getAllTeachingGroups();
+            const targetGroupInfo = allGroups.find(g => g.key === targetGroupKey);
+            const targetLabel = (state.rosters[targetGroupKey] && state.rosters[targetGroupKey].label)
+                ? state.rosters[targetGroupKey].label
+                : (targetGroupInfo ? targetGroupInfo.label : targetGroupKey);
+            const targetRoster = ensureRosterBucket(targetGroupKey, targetLabel);
+
+            const studentObj = sourceRoster.students[studentIndex];
+
+            // Comprobación estricta de duplicados antes de tocar listas
+            const duplicate = findDuplicateStudentInRoster(targetRoster, studentObj);
+            if (duplicate) {
+                return { ok: false, error: duplicate.reason };
+            }
+
+            const fromGroupLabel = sourceRoster.label || sourceGroupKey;
+            const toGroupLabel = targetRoster.label || targetGroupKey;
+            const effDate = effectiveDate || getTodayDateKey();
+            const recordedAtIso = new Date().toISOString();
+            const recordedDateIso = recordedAtIso.slice(0, 10);
+
+            // Conservar íntegramente el objeto original del alumno con todas sus propiedades presentes y futuras
+            ensureStudentLogsMigrated(studentObj);
+            ensureStudentGroupHistory(studentObj, fromGroupLabel);
+
+            const effDateFormatted = formatIsoDateDDMMYYYY(effDate);
+            const regDateFormatted = formatIsoDateDDMMYYYY(recordedDateIso);
+            const logText = isUndo
+                ? (recordedDateIso !== effDate
+                    ? `Reversión de cambio de grupo: ${fromGroupLabel} → ${toGroupLabel}. Fecha efectiva: ${effDateFormatted} (registrado el ${regDateFormatted}).`
+                    : `Reversión de cambio de grupo: ${fromGroupLabel} → ${toGroupLabel}. Fecha efectiva: ${effDateFormatted}.`)
+                : (recordedDateIso !== effDate
+                    ? `Cambio de grupo: ${fromGroupLabel} → ${toGroupLabel}. Fecha efectiva: ${effDateFormatted} (registrado el ${regDateFormatted}).`
+                    : `Cambio de grupo: ${fromGroupLabel} → ${toGroupLabel}. Fecha efectiva: ${effDateFormatted}.`);
+
+            studentObj.logs.unshift({
+                id: `stulog-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                date: recordedDateIso,
+                effectiveDate: effDate,
+                type: 'general',
+                text: logText
+            });
+
+            if (isUndo && studentObj.groupHistory.length > 0) {
+                studentObj.groupHistory[studentObj.groupHistory.length - 1].undone = true;
+            }
+
+            studentObj.groupHistory.push({
+                id: `grphist-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                fromGroupKey: sourceGroupKey,
+                fromGroupLabel,
+                toGroupKey: targetGroupKey,
+                toGroupLabel,
+                effectiveDate: effDate,
+                recordedAt: recordedAtIso,
+                type: isUndo ? 'undo' : 'transfer'
+            });
+
+            // Operación atómica sobre el estado en memoria antes de persistir
+            const nextSourceStudents = sourceRoster.students.filter((_, idx) => idx !== studentIndex);
+            const nextTargetStudents = [...targetRoster.students, studentObj].sort(compareStudentsBySurname);
+
+            sourceRoster.students = nextSourceStudents;
+            targetRoster.students = nextTargetStudents;
+
+            // Actualizar referencias externas de citas asociadas al alumno para mantener sincronizado el grupo actual sin perder citas previas
+            (state.appointments || []).forEach(appt => {
+                if (doesAppointmentBelongToStudent(appt, studentObj)) {
+                    appt.studentId = studentObj.id;
+                    if (studentObj.nre) appt.studentNre = String(studentObj.nre).trim();
+                    appt.group = toGroupLabel;
+                }
+            });
+
+            if (state.editingNoteStudentId === studentId && state.activeRosterGroupKey === sourceGroupKey) {
+                closeStudentNoteEditor();
+            }
+            if (state.editingViewNoteStudentId === studentId && state.selectedGroupViewKey === sourceGroupKey) {
+                state.editingViewNoteStudentId = null;
+            }
+
+            saveToStorage();
+
+            return {
+                ok: true,
+                student: studentObj,
+                fromGroupLabel,
+                toGroupLabel,
+                newGroupKey: targetGroupKey
+            };
+        }
+
+        function confirmStudentGroupTransfer(event) {
+            event.preventDefault();
+            if (!state.activeStudentProfile) return;
+
+            const selectEl = document.getElementById('transfer-target-group');
+            const dateEl = document.getElementById('transfer-effective-date');
+            if (!selectEl || !dateEl) return;
+
+            let targetGroupKey = selectEl.value;
+            if (targetGroupKey === '__NEW_GROUP__') {
+                const newNameInput = document.getElementById('transfer-new-group-name');
+                const newLabel = newNameInput ? newNameInput.value.trim() : '';
+                if (!newLabel) {
+                    showToast('Escribe el nombre del nuevo grupo o selecciona uno existente');
+                    if (newNameInput) newNameInput.focus();
+                    return;
+                }
+                targetGroupKey = newLabel.toLowerCase();
+                ensureRosterBucket(targetGroupKey, newLabel);
+            }
+
+            if (!targetGroupKey) {
+                showToast('Selecciona un grupo de destino');
+                selectEl.focus();
+                return;
+            }
+
+            const effectiveDate = dateEl.value || getTodayDateKey();
+            const { groupKey, studentId } = state.activeStudentProfile;
+
+            const result = executeStudentGroupTransfer({
+                sourceGroupKey: groupKey,
+                targetGroupKey,
+                studentId,
+                effectiveDate,
+                isUndo: false
+            });
+
+            if (!result.ok) {
+                const warnEl = document.getElementById('transfer-duplicate-warning');
+                if (warnEl) {
+                    warnEl.textContent = `⚠ ${result.error}`;
+                    warnEl.classList.remove('hidden');
+                }
+                showToast(result.error);
+                return;
+            }
+
+            state.activeStudentProfile = {
+                groupKey: result.newGroupKey,
+                studentId: result.student.id
+            };
+
+            closeModal('modal-student-transfer');
+            renderStudentProfileModal();
+            if (state.activeRosterGroupKey && document.getElementById('modal-roster') && !document.getElementById('modal-roster').classList.contains('hidden')) {
+                renderRosterStudentsList();
+            }
+            updateUI(true);
+            showToast(`Alumno trasladado de ${result.fromGroupLabel} a ${result.toGroupLabel}`);
+        }
+
+        function undoLastStudentGroupTransfer() {
+            if (!state.activeStudentProfile) return;
+            const { groupKey, studentId } = state.activeStudentProfile;
+            const currentRoster = state.rosters[groupKey];
+            const stu = currentRoster?.students.find(s => s.id === studentId);
+            if (!currentRoster || !stu || !Array.isArray(stu.groupHistory) || stu.groupHistory.length === 0) {
+                showToast('No hay ningún cambio de grupo que deshacer');
+                return;
+            }
+
+            const lastEntry = stu.groupHistory[stu.groupHistory.length - 1];
+            const targetPrevKey = lastEntry.fromGroupKey;
+            const targetPrevLabel = lastEntry.fromGroupLabel || targetPrevKey;
+
+            const allGroups = getAllTeachingGroups();
+            const prevGroupExists = Boolean(state.rosters[targetPrevKey]) || allGroups.some(g => g.key === targetPrevKey);
+            if (!prevGroupExists) {
+                showToast(`El grupo anterior (${targetPrevLabel}) ya no está disponible. Usa "Cambiar de grupo" para trasladarlo manualmente.`);
+                return;
+            }
+
+            if (state.rosters[targetPrevKey]) {
+                const dupCheck = findDuplicateStudentInRoster(state.rosters[targetPrevKey], stu);
+                if (dupCheck) {
+                    showToast(`No se puede deshacer automáticamente: ${dupCheck.reason}`);
+                    return;
+                }
+            }
+
+            const confirmed = window.confirm(
+                `¿Deshacer el último cambio de grupo de ${stu.name} y devolverlo de ${currentRoster.label || groupKey} a ${targetPrevLabel}?
+
+Se conservarán todos sus datos y se registrará la reversión en la bitácora y el historial.`
+            );
+            if (!confirmed) return;
+
+            const result = executeStudentGroupTransfer({
+                sourceGroupKey: groupKey,
+                targetGroupKey: targetPrevKey,
+                studentId: stu.id,
+                effectiveDate: getTodayDateKey(),
+                isUndo: true
+            });
+
+            if (!result.ok) {
+                showToast(result.error);
+                return;
+            }
+
+            state.activeStudentProfile = {
+                groupKey: result.newGroupKey,
+                studentId: result.student.id
+            };
+
+            renderStudentProfileModal();
+            if (state.activeRosterGroupKey && document.getElementById('modal-roster') && !document.getElementById('modal-roster').classList.contains('hidden')) {
+                renderRosterStudentsList();
+            }
+            updateUI(true);
+            showToast(`Traslado revertido: ${stu.name} vuelve a ${result.toGroupLabel}`);
         }
     </script>
 </body>
