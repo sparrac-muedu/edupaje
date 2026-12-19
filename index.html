@@ -3368,8 +3368,7 @@
                             <div onclick="openStudentProfileModal('${escapeHTML(state.activeRosterGroupKey)}', '${escapeHTML(stu.id)}')" title="Abrir ficha individual" class="flex items-center gap-1.5 min-w-0 flex-1 cursor-pointer hover:text-[#2563EB]">
                                 <span class="text-[10px] font-mono text-slate-400 dark:text-gray-500 w-4 shrink-0 text-right">${idx + 1}.</span>
                                 ${renderStudentAvatarHTML(stu, 'w-6 h-6 text-[9px] rounded-full')}
-                                <span class="text-xs font-semibold text-[#0F172A] dark:text-white hover:text-[#2563EB] dark:hover:text-[#60A5FA] truncate flex-1 min-w-0">${escapeHTML(stu.name)}</span>
-                                ${stu.nre ? `<span class="hidden md:inline px-1.5 py-0.2 rounded text-[9px] font-mono bg-slate-100 dark:bg-[#181B22] text-[#475569] dark:text-gray-400 shrink-0">${escapeHTML(stu.nre)}</span>` : ''}
+                                <span class="text-xs font-semibold text-[#0F172A] dark:text-white hover:text-[#2563EB] dark:hover:text-[#60A5FA] truncate flex-1 min-w-0">${escapeHTML(stu.name || 'Alumno sin nombre')}</span>
                                 <span title="${escapeHTML(statsTooltip)}" class="text-[9px] font-mono text-[#475569] dark:text-gray-400 shrink-0 hidden sm:inline">(${escapeHTML(ptsLabel)} · F:${stu.absences || 0} · D:${stu.homeworkFails || 0} · M:${stu.materialFails || 0})</span>
                             </div>
                             <div class="flex items-center justify-between sm:justify-end gap-1 shrink-0 pl-5 sm:pl-0">
@@ -4437,8 +4436,7 @@
                                         ${renderStudentAvatarHTML(stu, 'w-7 h-7 text-[10px] rounded-full')}
                                         <div class="min-w-0 flex-1">
                                             <div class="text-xs font-semibold text-[#0F172A] dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors flex items-center gap-1.5 min-w-0">
-                                                <span class="truncate flex-1 min-w-0">${escapeHTML(stu.name)}</span>
-                                                ${stu.nre ? `<span class="hidden md:inline px-1.5 py-0.2 rounded text-[9px] font-mono bg-slate-100 dark:bg-[#181B22] text-[#475569] dark:text-gray-400 shrink-0">${escapeHTML(stu.nre)}</span>` : ''}
+                                                <span class="truncate flex-1 min-w-0">${escapeHTML(stu.name || 'Alumno sin nombre')}</span>
                                                 ${(stu.logs && stu.logs.length > 0) ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] shrink-0">${stu.logs.length}</span>` : ''}
                                             </div>
                                             <div title="${escapeHTML(statsTooltip)}" class="text-[10px] font-mono text-[#475569] dark:text-gray-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
@@ -4447,7 +4445,6 @@
                                                 <span>R: <strong>${stu.delays || 0}</strong></span>
                                                 <span>D: <strong class="text-purple-600 dark:text-purple-400">${stu.homeworkFails || 0}</strong></span>
                                                 <span>M: <strong class="text-blue-600 dark:text-blue-400">${stu.materialFails || 0}</strong></span>
-                                                ${stu.nre ? `<span class="md:hidden text-slate-400 dark:text-gray-500">· ${escapeHTML(stu.nre)}</span>` : ''}
                                             </div>
                                         </div>
                                     </div>
