@@ -126,6 +126,15 @@
             border-radius: 2px;
             pointer-events: none;
         }
+
+        @media (min-width: 768px) {
+            #workspace-grid.sidebar-collapsed #left-sidebar {
+                display: none;
+            }
+            #workspace-grid.sidebar-collapsed #right-main-column {
+                grid-column: 1 / -1;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center bg-[#F8FAFC] dark:bg-[#090A0C] text-[#0F172A] dark:text-[#F3F4F6] selection:bg-blue-500/30">
@@ -169,9 +178,13 @@
                     <span id="notif-dot" class="hidden absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-[#22C55E]"></span>
                 </button>
 
-                <button onclick="openModal('modal-schedule')" title="Gestionar Horario y CSV" class="p-2 md:px-3 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors flex items-center gap-1.5">
+                <button onclick="openModal('modal-schedule')" title="Gestionar horario" class="p-2 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
                     <i data-lucide="calendar-plus" class="w-4 h-4"></i>
-                    <span class="hidden lg:inline text-xs font-medium">Horario / CSV</span>
+                </button>
+
+                <button type="button" onclick="toggleLeftSidebar()" id="btn-toggle-sidebar" title="Contraer panel izquierdo" aria-label="Contraer panel izquierdo" class="hidden md:inline-flex p-2 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
+                    <span id="icon-sidebar-collapse"><i data-lucide="chevrons-left" class="w-4 h-4"></i></span>
+                    <span id="icon-sidebar-expand" class="hidden"><i data-lucide="chevrons-right" class="w-4 h-4"></i></span>
                 </button>
 
                 <button onclick="openModal('modal-settings')" title="Configuración, Backup y PWA" class="p-2 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
@@ -844,7 +857,7 @@
                     <button onclick="resetToDefaultData()" class="text-[11px] text-red-600 dark:text-red-400 hover:underline">
                         Restaurar horario de ejemplo
                     </button>
-                    <span class="text-[11px] text-[#475569] dark:text-gray-500">EduPaje v2.6 PWA</span>
+                    <span class="text-[11px] text-[#475569] dark:text-gray-500">EduPaje v2.7 PWA</span>
                 </div>
             </div>
         </div>
@@ -1164,7 +1177,8 @@
             plumierUrl: 'https://profesores.murciaeduca.es/GICWeb/skips.ctrl',
             redarUrl: 'https://iesjuandelaciervatotana.redar.es/',
             notificationsEnabled: false,
-            theme: 'dark'
+            theme: 'dark',
+            sidebarCollapsed: false
         };
 
         const DEFAULT_SCHEDULE = [
@@ -1284,6 +1298,7 @@
             loadFromStorage();
             initPhotosFromIndexedDB();
             applyTheme(state.settings.theme);
+            applySidebarCollapsedState();
             syncRealTimeDayIfNeeded(true);
             updateRealDateText();
             updateUI(true);
@@ -1448,6 +1463,7 @@
                 }
 
                 if (savedTheme) state.settings.theme = savedTheme;
+                state.settings.sidebarCollapsed = state.settings.sidebarCollapsed === true;
                 if (state.settings.plumierUrl === 'https://plumierxxi.murciaeduca.es/') state.settings.plumierUrl = DEFAULT_SETTINGS.plumierUrl;
                 if (state.settings.redarUrl === 'https://redar.murciaeduca.es/') state.settings.redarUrl = DEFAULT_SETTINGS.redarUrl;
             } catch (e) {
@@ -1502,6 +1518,30 @@
                 htmlEl.classList.remove('dark');
                 if (metaThemeColor) metaThemeColor.setAttribute('content', '#F8FAFC');
             }
+        }
+
+        function applySidebarCollapsedState() {
+            const grid = document.getElementById('workspace-grid');
+            const button = document.getElementById('btn-toggle-sidebar');
+            const collapseIcon = document.getElementById('icon-sidebar-collapse');
+            const expandIcon = document.getElementById('icon-sidebar-expand');
+            const isCollapsed = Boolean(state.settings.sidebarCollapsed);
+
+            if (grid) grid.classList.toggle('sidebar-collapsed', isCollapsed);
+            if (collapseIcon) collapseIcon.classList.toggle('hidden', isCollapsed);
+            if (expandIcon) expandIcon.classList.toggle('hidden', !isCollapsed);
+            if (button) {
+                const label = isCollapsed ? 'Mostrar panel izquierdo' : 'Contraer panel izquierdo';
+                button.title = label;
+                button.setAttribute('aria-label', label);
+            }
+        }
+
+        function toggleLeftSidebar() {
+            state.settings.sidebarCollapsed = !state.settings.sidebarCollapsed;
+            saveToStorage();
+            applySidebarCollapsedState();
+            showToast(state.settings.sidebarCollapsed ? 'Panel izquierdo contraído' : 'Panel izquierdo mostrado');
         }
 
         function timeToMinutes(timeStr) {
@@ -2236,7 +2276,9 @@
                     if (Array.isArray(data.calendarEvents)) state.calendarEvents = data.calendarEvents;
                     if (data.settings) {
                         state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
+                        state.settings.sidebarCollapsed = state.settings.sidebarCollapsed === true;
                         applyTheme(state.settings.theme);
+                        applySidebarCollapsedState();
                     }
                     saveToStorage();
                     closeModal('modal-settings');
@@ -3107,8 +3149,9 @@
             state.schedule = [...DEFAULT_SCHEDULE];
             state.overrides = {};
             state.overridesDate = getTodayDateKey();
-            state.settings = { ...DEFAULT_SETTINGS, theme: state.settings.theme };
+            state.settings = { ...DEFAULT_SETTINGS, theme: state.settings.theme, sidebarCollapsed: state.settings.sidebarCollapsed };
             saveToStorage();
+            applySidebarCollapsedState();
             closeModal('modal-settings');
             updateUI(true);
             showToast('Horario de ejemplo restaurado');
