@@ -135,6 +135,19 @@
                 grid-column: 1 / -1;
             }
         }
+
+        /* Anchos intermedios: mantener el layout vertical de Grupos para que el nombre no quede comprimido */
+        @media (min-width: 640px) and (max-width: 1023px) {
+            #groups-active-panel .grupos-fila {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            #groups-active-panel .grupos-acciones {
+                width: 100%;
+                justify-content: space-between;
+                padding-left: 1.75rem;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center bg-[#F8FAFC] dark:bg-[#090A0C] text-[#0F172A] dark:text-[#F3F4F6] selection:bg-blue-500/30">
@@ -872,7 +885,7 @@
                     <button onclick="resetToDefaultData()" class="text-[11px] text-red-600 dark:text-red-400 hover:underline">
                         Restaurar horario de ejemplo
                     </button>
-                    <span class="text-[11px] text-[#475569] dark:text-gray-500">EduPaje v2.10 PWA</span>
+                    <span class="text-[11px] text-[#475569] dark:text-gray-500">EduPaje v2.11 PWA</span>
                 </div>
             </div>
         </div>
@@ -4593,7 +4606,7 @@
 
                         return `
                             <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-2.5 py-2 transition-colors overflow-hidden">
-                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                <div class="grupos-fila flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                                     <div onclick="openStudentProfileModal('${escapeHTML(currentGroup.key)}', '${escapeHTML(stu.id)}')" title="Pulsa para abrir ficha completa del alumno" class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer group">
                                         <span class="text-[11px] font-mono text-slate-400 dark:text-gray-500 w-5 shrink-0 text-right">${globalIdx + 1}.</span>
                                         ${renderStudentAvatarHTML(stu, 'w-7 h-7 text-[10px] rounded-full')}
@@ -4611,7 +4624,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="flex items-center justify-between sm:justify-end gap-1 shrink-0 pl-7 sm:pl-0">
+                                    <div class="grupos-acciones flex items-center justify-between sm:justify-end gap-1 shrink-0 pl-7 sm:pl-0">
                                         <div class="flex items-center gap-1 sm:gap-0.5">
                                             ${btnStatus('P', 'P', 'bg-[#16A34A] text-white border-[#16A34A]', 'Presente')}
                                             ${btnStatus('F', 'F', 'bg-rose-600 text-white border-rose-600', 'Falta de asistencia')}
