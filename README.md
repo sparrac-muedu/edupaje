@@ -1,0 +1,76 @@
+# EduPaje (v2.6 PWA)
+
+**EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
+
+---
+
+## Funcionalidades principales
+
+### Horario y Sesión Actual
+
+- **Control en tiempo real:** Muestra la clase en curso, el aula, la cuenta atrás hasta el timbre y la siguiente sesión.
+- **Vista semanal interactiva:** Horario completo de lunes a viernes con acceso rápido a cada grupo, pase de lista rápido o tramo horario.
+- **Notas rápidas de clase:** Bloc integrado en la tarjeta de sesión para apuntar incidencias o tareas del momento.
+
+### Agenda (Calendario, Eventos y Citas con Familias)
+
+- **Sub-navegación en tres vistas:** Selector horizontal dividido en **Calendario**, **Eventos** (con contador y filtros por *Próximos*, *Mes actual* o *Todo el curso*) y **Citas** (con contador de entrevistas pendientes).
+- **Calendario escolar del curso:** Vista mensual con festivos, evaluaciones y periodos no lectivos. Al pulsar cualquier día se despliega un resumen inferior con los eventos y citas de la fecha junto a accesos rápidos (`+ Evento` y `+ Cita`).
+- **Gestión de citas con familias:**
+  - Creación directa desde la agenda o haciendo clic en tramos libres y horas de tutoría del horario.
+  - Detección automática de solapamientos horarios y autocompletado inteligente del alumnado.
+  - **Acceso a expediente y volcado de acuerdos:** Botón **Ver ficha** dentro del modal de cita para consultar el historial antes o durante la reunión, y envío directo de acuerdos a la bitácora del alumno con un clic.
+
+### Grupos y Seguimiento de Alumnado
+
+- **Vista dedicada por grupo:** Selector rápido entre tus distintos grupos docentes.
+- **Control de asistencia y participación:** Registro ágil diario con estados (`P` Presente, `F` Falta, `R` Retraso, `D` Sin deberes) y contador de positivos (`+1`).
+- **Ficha individual de alumno:** Accesible pulsando sobre el nombre en *Grupos* o en el pase de lista rápido, con métricas acumuladas, botón directo `+ Citar familia` y tres pestañas internas:
+  1. **Bitácora y Datos:** Observación fija visible en lista, datos de contacto familiar y entradas cronológicas categorizadas (*Seguimiento*, *Académico*, *Incidencia* o *Familia*).
+  2. **Asistencia:** Desglose por fechas exactas de todas las faltas, retrasos y días sin deberes.
+  3. **Citas Familias:** Historial completo de entrevistas vinculadas al alumno con acceso directo para revisar o editar acuerdos.
+- **Buscador y filtros:** Localiza rápidamente alumnos con faltas, notas pendientes o anotaciones recientes.
+
+### Privacidad y Sincronización
+
+- **100% Privado (Local-First):** Todos los datos se almacenan localmente en el navegador del dispositivo (`localStorage`).
+- **Copias de seguridad en JSON:** Exportación e importación completa de horario, grupos, alumnado, asistencia, bitácora y citas.
+- **Sincronización con Google Drive:** Respaldo opcional en tu propia cuenta de Google Drive.
+
+---
+
+## Instalación y Uso
+
+1. **Acceso web:** Abre la URL de despliegue (GitHub Pages o tu servidor estático) desde Chrome, Safari o Edge.
+2. **Instalación como App (PWA):**
+   - **Android / Escritorio:** Pulsa en *"Instalar EduPaje"* en la barra de direcciones o en el menú del navegador.
+   - **iOS (iPhone / iPad):** Pulsa en el botón **Compartir** y selecciona *"Añadir a la pantalla de inicio"*.
+3. **Funcionamiento sin conexión:** Una vez abierta por primera vez, la aplicación funciona íntegramente sin cobertura o en modo avión.
+
+---
+
+## Estructura del Proyecto
+
+El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS3 y JavaScript*) sin dependencias pesadas de compilación:
+
+- `index.html`: Interfaz completa, estilos y lógica de la aplicación.
+- `manifest.json`: Metadatos e iconos para la instalación como PWA.
+- `sw.js`: *Service Worker* encargado de la caché *offline* y la detección de nuevas versiones.
+
+---
+
+## Historial de versiones
+
+- **v2.6:** Eliminada la sincronización entre dispositivos mediante código QR/enlace comprimido y sus dependencias asociadas. Se mantienen la copia de seguridad JSON y la sincronización con Google Drive.
+- **v2.5:** Solucionados errores al pasar lista. A "D" (ausencia de deberes) se añade "M" (ausencia de materiales). Se añade botón de cambio de grupo.
+- **v2.4:** Fotos en ficha de alumno. Mejorada importación CSV.
+- **v2.3:** Añadida ficha individual de alumno (con métricas, bitácora categorizada, historial detallado de asistencia y citas familiares) y sub-navegación en Agenda dividida en Calendario, Eventos y Citas con resumen diario y filtros.
+- **v2.2:** Cambios menores.
+- **v2.1:** Añadido módulo de citas con familias (con detección de solapamientos y volcado a ficha de alumno), vista unificada de Agenda y pestaña dedicada de Grupos con control de asistencia.
+- **v2.0:** Rediseño integral como PWA, respaldo en Google Drive y panel de sesión en tiempo real.
+
+---
+
+## Licencia
+
+Proyecto desarrollado para uso docente. Puedes adaptarlo y modificarlo libremente según las necesidades de tu centro educativo.
