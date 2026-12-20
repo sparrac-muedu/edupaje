@@ -1,4 +1,4 @@
-# EduPaje (v2.11 PWA)
+# EduPaje (v2.14 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -86,6 +86,9 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 
 ## Historial de versiones
 
+- **v2.14:** La descarga desde Google Drive valida la copia y pide confirmación antes de sobrescribir, aplica todas las secciones y conserva las preferencias locales; el portapapeles usa la API moderna con respaldo clásico y avisa del resultado real; el manifest añade idioma, identidad estable y una descripción completa.
+- **v2.13:** Corregido el escapado de datos en manejadores `onclick` generados dinámicamente: se serializan como literales JavaScript y se escapan para el atributo HTML, de modo que comillas y caracteres especiales en ids, nombres o NRE no alteran la llamada.
+- **v2.12:** Almacenamiento más robusto: si una clave de `localStorage` está corrupta, se conserva el resto de datos y aparece un aviso. Las copias JSON se validan y piden confirmación antes de sobrescribir; los identificadores nuevos se generan de forma única; las franjas rechazan horas de fin no posteriores al inicio y advierten de solapes; al eliminar una franja se limpian sus tareas y diarios, respetando los recordatorios de grupo.
 - **v2.11:** Corregido el listado de alumnado de «Grupos» en anchos intermedios (640–1023 px): se mantiene el layout vertical para que el nombre no quede comprimido entre los contadores y los botones.
 - **v2.10:** Acceso directo a las faltas de Plumier XXI desde las tarjetas de clase y guardia, con la fecha y el número de sesión de la franja (sin recreos).
 - **v2.9:** El reloj vuelve a mostrar siempre la fecha real. La fecha consultada se indica con un chip «Viendo: …» en la barra de Jornada/Semana; se eliminan los textos redundantes del contador y del resumen lateral.
