@@ -12,6 +12,13 @@
 - **Vista semanal interactiva:** Horario completo de lunes a viernes con acceso rápido a cada grupo, pase de lista rápido o tramo horario.
 - **Notas rápidas de clase:** Bloc integrado en la tarjeta de sesión para apuntar incidencias o tareas del momento.
 
+### Calificaciones
+
+- **Criterios por grupo:** pesos de exámenes/tareas, pesos de E1/E2/E3, modalidad de tareas, margen por evaluación, decimales y redondeo.
+- **Actividades y recuperaciones:** exámenes y tareas en E1/E2/E3, recuperaciones parciales R1/R2/R3 y recuperación final RF.
+- **Reglas:** las recuperaciones usan la mejor nota; una tarea pendiente no cuenta como cero; RF solo mejora la nota final global y no modifica E1/E2/E3.
+- **Consulta:** resumen en la ficha del alumno y tabla de calificaciones por grupo.
+
 ### Agenda (Calendario, Eventos y Citas con Familias)
 
 - **Sub-navegación en tres vistas:** Selector horizontal dividido en **Calendario**, **Eventos** (con contador y filtros por *Próximos*, *Mes actual* o *Todo el curso*) y **Citas** (con contador de entrevistas pendientes).
@@ -86,6 +93,7 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 
 ## Historial de versiones
 
+- **v2.15:** Sistema de calificaciones por grupo: motor de cálculo puro, actividades de examen/tarea por evaluación, recuperaciones R1/R2/R3/RF con regla de mejor nota, tareas numéricas o binarias con margen por evaluación, criterios configurables por grupo, resumen en la ficha del alumno y tabla de calificaciones por grupo. Copias y Drive incluyen la nueva sección de calificaciones (compatibles con copias v2.0).
 - **v2.14:** La descarga desde Google Drive valida la copia y pide confirmación antes de sobrescribir, aplica todas las secciones y conserva las preferencias locales; el portapapeles usa la API moderna con respaldo clásico y avisa del resultado real; el manifest añade idioma, identidad estable y una descripción completa.
 - **v2.13:** Corregido el escapado de datos en manejadores `onclick` generados dinámicamente: se serializan como literales JavaScript y se escapan para el atributo HTML, de modo que comillas y caracteres especiales en ids, nombres o NRE no alteran la llamada.
 - **v2.12:** Almacenamiento más robusto: si una clave de `localStorage` está corrupta, se conserva el resto de datos y aparece un aviso. Las copias JSON se validan y piden confirmación antes de sobrescribir; los identificadores nuevos se generan de forma única; las franjas rechazan horas de fin no posteriores al inicio y advierten de solapes; al eliminar una franja se limpian sus tareas y diarios, respetando los recordatorios de grupo.
