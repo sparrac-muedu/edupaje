@@ -2781,11 +2781,8 @@
             reader.readAsText(file, 'UTF-8');
         }
 
-        function exportBackupJSON() {
-            const payload = {
-                app: 'EduPaje',
-                version: '2.1',
-                exportedAt: new Date().toISOString(),
+        function obtenerDatosCopia() {
+            return {
                 schedule: state.schedule,
                 tasks: state.tasks,
                 sessionLogs: state.sessionLogs,
@@ -2794,9 +2791,59 @@
                 calendarEvents: state.calendarEvents,
                 gradeConfigs: state.gradeConfigs || {},
                 gradeActivities: state.gradeActivities || [],
-                gradeValues: state.gradeValues || {},
+                gradeValues: state.gradeValues || {}
+            };
+        }
+
+        function construirPayloadExportacion() {
+            return {
+                app: 'EduPaje',
+                version: '2.1',
+                exportedAt: new Date().toISOString(),
+                ...obtenerDatosCopia(),
                 settings: state.settings
             };
+        }
+
+        function construirPayloadSincronizacionDrive() {
+            return {
+                app: 'EduPaje',
+                version: '2.1',
+                syncedAt: new Date().toISOString(),
+                ...obtenerDatosCopia(),
+                settings: {
+                    plumierUrl: state.settings.plumierUrl,
+                    redarUrl: state.settings.redarUrl,
+                    theme: state.settings.theme
+                }
+            };
+        }
+
+        function describirCopiaSeguridad(datos) {
+            return [
+                `${datos.schedule.length} franjas`,
+                `${Object.keys(datos.rosters).length} grupos`,
+                `${datos.appointments.length} citas`,
+                `${datos.calendarEvents.length} eventos`
+            ].join(', ');
+        }
+
+        function aplicarDatosCopia(datos) {
+            state.schedule = datos.schedule;
+            state.tasks = datos.tasks;
+            state.sessionLogs = datos.sessionLogs;
+            state.rosters = datos.rosters;
+            migrateAllRostersData(state.rosters);
+            state.appointments = datos.appointments;
+            state.calendarEvents = datos.calendarEvents;
+            state.gradeConfigs = esMapaConfigsCalificacionesValido(datos.gradeConfigs) ? datos.gradeConfigs : {};
+            state.gradeActivities = esListaActividadesCalificacionValida(datos.gradeActivities) ? datos.gradeActivities : [];
+            state.gradeValues = esMapaValoresCalificacionValido(datos.gradeValues) ? datos.gradeValues : {};
+            migrateAllGradeData();
+        }
+
+        function exportBackupJSON() {
+            const payload = construirPayloadExportacion();
             triggerDownload(JSON.stringify(payload, null, 2), `edupaje_backup_${getTodayDateKey()}.json`, 'application/json');
             showToast('Copia de seguridad JSON descargada');
         }
@@ -2815,27 +2862,12 @@
                     }
                     const motivo = validarCopiaSeguridad(datos);
                     if (motivo) throw new Error(motivo);
-                    const resumen = [
-                        `${datos.schedule.length} franjas`,
-                        `${Object.keys(datos.rosters).length} grupos`,
-                        `${datos.appointments.length} citas`,
-                        `${datos.calendarEvents.length} eventos`
-                    ].join(', ');
+                    const resumen = describirCopiaSeguridad(datos);
                     if (!confirm(`La copia contiene ${resumen}. Al restaurar se sustituirán horario, tareas, diarios, grupos, citas, calendario y calificaciones actuales. ¿Continuar?`)) {
                         showToast('Importación cancelada; no se han modificado los datos');
                         return;
                     }
-                    state.schedule = datos.schedule;
-                    state.tasks = datos.tasks;
-                    state.sessionLogs = datos.sessionLogs;
-                    state.rosters = datos.rosters;
-                    migrateAllRostersData(state.rosters);
-                    state.appointments = datos.appointments;
-                    state.calendarEvents = datos.calendarEvents;
-                    state.gradeConfigs = esMapaConfigsCalificacionesValido(datos.gradeConfigs) ? datos.gradeConfigs : {};
-                    state.gradeActivities = esListaActividadesCalificacionValida(datos.gradeActivities) ? datos.gradeActivities : [];
-                    state.gradeValues = esMapaValoresCalificacionValido(datos.gradeValues) ? datos.gradeValues : {};
-                    migrateAllGradeData();
+                    aplicarDatosCopia(datos);
                     if (datos.settings) {
                         state.settings = { ...DEFAULT_SETTINGS, ...datos.settings };
                         state.settings.sidebarCollapsed = state.settings.sidebarCollapsed === true;
@@ -4368,13 +4400,7 @@
             try {
                 if (!silent) showToast('Subiendo copia a Google Drive...');
                 const existingFileId = await findGoogleDriveSyncFileId();
-                const payload = {
-                    app: 'EduPaje', version: '2.1', syncedAt: new Date().toISOString(),
-                    schedule: state.schedule, tasks: state.tasks, sessionLogs: state.sessionLogs,
-                    rosters: state.rosters, appointments: state.appointments, calendarEvents: state.calendarEvents,
-                    gradeConfigs: state.gradeConfigs || {}, gradeActivities: state.gradeActivities || [], gradeValues: state.gradeValues || {},
-                    settings: { plumierUrl: state.settings.plumierUrl, redarUrl: state.settings.redarUrl, theme: state.settings.theme }
-                };
+                const payload = construirPayloadSincronizacionDrive();
                 const metadata = existingFileId ? { name: GDRIVE_SYNC_FILENAME } : { name: GDRIVE_SYNC_FILENAME, parents: ['appDataFolder'] };
                 const boundary = '-------edupaje_multipart_boundary';
                 const multipartBody = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(payload)}\r\n--${boundary}--`;
@@ -4411,28 +4437,13 @@
                     showToast(`Descarga rechazada: ${motivo}`);
                     return;
                 }
-                const resumen = [
-                    `${data.schedule.length} franjas`,
-                    `${Object.keys(data.rosters).length} grupos`,
-                    `${data.appointments.length} citas`,
-                    `${data.calendarEvents.length} eventos`
-                ].join(', ');
+                const resumen = describirCopiaSeguridad(data);
                 const fechaCopia = data.syncedAt ? ` (copia del ${String(data.syncedAt).slice(0, 10)})` : '';
                 if (!confirm(`La copia de Google Drive contiene ${resumen}${fechaCopia}. Al restaurar se sustituirán horario, tareas, diarios, grupos, citas, calendario y calificaciones actuales. ¿Continuar?`)) {
                     showToast('Descarga cancelada; no se han modificado los datos');
                     return;
                 }
-                state.schedule = data.schedule;
-                state.tasks = data.tasks;
-                state.sessionLogs = data.sessionLogs;
-                state.rosters = data.rosters;
-                migrateAllRostersData(state.rosters);
-                state.appointments = data.appointments;
-                state.calendarEvents = data.calendarEvents;
-                state.gradeConfigs = esMapaConfigsCalificacionesValido(data.gradeConfigs) ? data.gradeConfigs : {};
-                state.gradeActivities = esListaActividadesCalificacionValida(data.gradeActivities) ? data.gradeActivities : [];
-                state.gradeValues = esMapaValoresCalificacionValido(data.gradeValues) ? data.gradeValues : {};
-                migrateAllGradeData();
+                aplicarDatosCopia(data);
                 if (data.settings) {
                     state.settings = {
                         ...state.settings,
