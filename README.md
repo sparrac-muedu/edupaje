@@ -1,4 +1,4 @@
-# EduPaje (v2.14 PWA)
+# EduPaje (v2.17 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -17,7 +17,7 @@
 - **Criterios por grupo:** pesos de exámenes/tareas, pesos de E1/E2/E3, modalidad de tareas, margen por evaluación, decimales y redondeo.
 - **Actividades y recuperaciones:** exámenes y tareas en E1/E2/E3, recuperaciones parciales R1/R2/R3 y recuperación final RF.
 - **Reglas:** las recuperaciones usan la mejor nota; una tarea pendiente no cuenta como cero; RF solo mejora la nota final global y no modifica E1/E2/E3.
-- **Consulta:** resumen en la ficha del alumno y tabla de calificaciones por grupo.
+- **Consulta:** resumen en la ficha del alumno y tabla adaptable del grupo, con leyenda de columnas, estados visibles y aviso de cambios sin guardar.
 
 ### Agenda (Calendario, Eventos y Citas con Familias)
 
@@ -85,14 +85,24 @@ El Client ID no es un secreto, pero debe ser el tuyo: se guarda solo en este nav
 
 El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS3 y JavaScript*) sin dependencias pesadas de compilación:
 
-- `index.html`: Interfaz completa, estilos y lógica de la aplicación.
+- `index.html`: Interfaz completa, estilos y lógica principal de la aplicación.
+- `grade-engine.js`: Motor puro de cálculo de calificaciones, usado por `index.html`.
 - `manifest.json`: Metadatos e iconos para la instalación como PWA.
 - `sw.js`: *Service Worker* encargado de la caché *offline* y la detección de nuevas versiones.
+- `icon.svg`, `icon-192.png`, `icon-512.png`: Iconos de la aplicación.
+- `tests/`: Pruebas automatizadas (actualmente del motor de calificaciones).
+
+### Pruebas
+
+- Para probar la app en local, sirve la carpeta con un servidor estático (por ejemplo, `python3 -m http.server 8000`) y abre `http://localhost:8000`.
+- Para ejecutar las pruebas del motor de calificaciones: `node --test tests/grade-engine.test.cjs`.
 
 ---
 
 ## Historial de versiones
 
+- **v2.17:** Aviso visible cuando falla el guardado local (por ejemplo, por falta de espacio o almacenamiento bloqueado) y estado del último guardado correcto en Ajustes > Copia de seguridad. Sin cambios en el formato de datos.
+- **v2.16:** Mejoras de apariencia y usabilidad en calificaciones: tabla de grupo con tarjetas legibles en móvil, leyenda y estados más claros; resumen del alumno con jerarquía reforzada y aviso «Sin guardar»; selección de recuperaciones y modalidad de tareas guiada; totales de pesos visibles en los criterios; navegación por teclado, foco visible y avisos accesibles. Sin cambios en datos ni cálculos.
 - **v2.15:** Sistema de calificaciones por grupo: motor de cálculo puro, actividades de examen/tarea por evaluación, recuperaciones R1/R2/R3/RF con regla de mejor nota, tareas numéricas o binarias con margen por evaluación, criterios configurables por grupo, resumen en la ficha del alumno y tabla de calificaciones por grupo. Copias y Drive incluyen la nueva sección de calificaciones (compatibles con copias v2.0).
 - **v2.14:** La descarga desde Google Drive valida la copia y pide confirmación antes de sobrescribir, aplica todas las secciones y conserva las preferencias locales; el portapapeles usa la API moderna con respaldo clásico y avisa del resultado real; el manifest añade idioma, identidad estable y una descripción completa.
 - **v2.13:** Corregido el escapado de datos en manejadores `onclick` generados dinámicamente: se serializan como literales JavaScript y se escapan para el atributo HTML, de modo que comillas y caracteres especiales en ids, nombres o NRE no alteran la llamada.

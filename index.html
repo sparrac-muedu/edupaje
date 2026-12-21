@@ -852,6 +852,7 @@
                             <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)">
                         </label>
                     </div>
+                    <div id="local-save-status" class="text-[10px] leading-relaxed text-[#475569] dark:text-gray-400">Guardado local: pendiente de confirmar en este dispositivo.</div>
                 </div>
 
                 <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3.5 space-y-2.5">
@@ -1093,15 +1094,15 @@
             <div id="stu-profile-stats" class="grid grid-cols-4 gap-1.5 mb-3 shrink-0"></div>
 
             <!-- SUB-PESTAÑAS DE LA FICHA -->
-            <div class="flex items-center gap-1 bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-1 mb-3 shrink-0 overflow-x-auto">
-                <button type="button" onclick="setStudentProfileTab('logs')" id="btn-stu-tab-logs" class="flex-1 min-w-max py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all">Bitácora y Datos</button>
-                <button type="button" onclick="setStudentProfileTab('attendance')" id="btn-stu-tab-attendance" class="flex-1 min-w-max py-1.5 px-2 rounded-lg text-[11px] font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Asistencia</button>
-                <button type="button" onclick="setStudentProfileTab('grades')" id="btn-stu-tab-grades" class="flex-1 min-w-max py-1.5 px-2 rounded-lg text-[11px] font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Calificaciones</button>
-                <button type="button" onclick="setStudentProfileTab('families')" id="btn-stu-tab-families" class="flex-1 min-w-max py-1.5 px-2 rounded-lg text-[11px] font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Citas Familias</button>
+            <div class="flex items-center gap-1 bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-1 mb-3 shrink-0 overflow-x-auto" role="tablist" aria-label="Secciones de la ficha del alumno">
+                <button type="button" onclick="setStudentProfileTab('logs')" onkeydown="navegarSubpestanasFicha(event, 'logs')" id="btn-stu-tab-logs" role="tab" aria-controls="stu-profile-body" aria-selected="true" tabindex="0" class="flex-1 min-w-max py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all">Bitácora y Datos</button>
+                <button type="button" onclick="setStudentProfileTab('attendance')" onkeydown="navegarSubpestanasFicha(event, 'attendance')" id="btn-stu-tab-attendance" role="tab" aria-controls="stu-profile-body" aria-selected="false" tabindex="-1" class="flex-1 min-w-max py-1.5 px-2 rounded-lg text-[11px] font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Asistencia</button>
+                <button type="button" onclick="setStudentProfileTab('grades')" onkeydown="navegarSubpestanasFicha(event, 'grades')" id="btn-stu-tab-grades" role="tab" aria-controls="stu-profile-body" aria-selected="false" tabindex="-1" class="flex-1 min-w-max py-1.5 px-2 rounded-lg text-[11px] font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Calificaciones</button>
+                <button type="button" onclick="setStudentProfileTab('families')" onkeydown="navegarSubpestanasFicha(event, 'families')" id="btn-stu-tab-families" role="tab" aria-controls="stu-profile-body" aria-selected="false" tabindex="-1" class="flex-1 min-w-max py-1.5 px-2 rounded-lg text-[11px] font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Citas Familias</button>
             </div>
 
             <!-- CONTENIDO SCROLLABLE DE LA FICHA -->
-            <div id="stu-profile-body" class="overflow-y-auto flex-1 pr-0.5 space-y-3"></div>
+            <div id="stu-profile-body" role="tabpanel" aria-labelledby="btn-stu-tab-logs" class="overflow-y-auto flex-1 pr-0.5 space-y-3"></div>
         </div>
     </div>
 
@@ -1119,28 +1120,36 @@
             </div>
             <form id="grade-config-form" onsubmit="saveGradeConfigFromModal(event)" class="space-y-4">
                 <input type="hidden" id="grade-config-group-key">
+                <div id="grade-config-totals" class="rounded-lg bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] px-3 py-2 text-[11px] text-[#475569] dark:text-gray-400 space-y-0.5" aria-live="polite">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span id="grade-config-cat-total" class="font-semibold">Exámenes + tareas: —</span>
+                        <span aria-hidden="true">·</span>
+                        <span id="grade-config-period-total" class="font-semibold">Evaluaciones: —</span>
+                    </div>
+                    <p>Los pesos se normalizan a 100 % al guardar; cada grupo debe sumar más de 0.</p>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <label class="block">
                         <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block mb-1">Peso exámenes (%)</span>
-                        <input type="number" id="grade-config-exams-weight" min="0" max="100" step="1" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-sm text-[#0F172A] dark:text-white">
+                        <input type="number" id="grade-config-exams-weight" min="0" max="100" step="1" inputmode="decimal" aria-describedby="grade-config-totals" oninput="actualizarTotalesConfigCalificaciones()" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-sm text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
                     </label>
                     <label class="block">
                         <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block mb-1">Peso tareas (%)</span>
-                        <input type="number" id="grade-config-tasks-weight" min="0" max="100" step="1" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-sm text-[#0F172A] dark:text-white">
+                        <input type="number" id="grade-config-tasks-weight" min="0" max="100" step="1" inputmode="decimal" aria-describedby="grade-config-totals" oninput="actualizarTotalesConfigCalificaciones()" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-sm text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
                     </label>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <label class="block">
                         <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block mb-1">Peso E1 (%)</span>
-                        <input type="number" id="grade-config-p1" min="0" max="100" step="0.01" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-sm text-[#0F172A] dark:text-white">
+                        <input type="number" id="grade-config-p1" min="0" max="100" step="0.01" inputmode="decimal" aria-describedby="grade-config-totals" oninput="actualizarTotalesConfigCalificaciones()" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-sm text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
                     </label>
                     <label class="block">
                         <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block mb-1">Peso E2 (%)</span>
-                        <input type="number" id="grade-config-p2" min="0" max="100" step="0.01" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-sm text-[#0F172A] dark:text-white">
+                        <input type="number" id="grade-config-p2" min="0" max="100" step="0.01" inputmode="decimal" aria-describedby="grade-config-totals" oninput="actualizarTotalesConfigCalificaciones()" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-sm text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
                     </label>
                     <label class="block">
                         <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block mb-1">Peso E3 (%)</span>
-                        <input type="number" id="grade-config-p3" min="0" max="100" step="0.01" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-sm text-[#0F172A] dark:text-white">
+                        <input type="number" id="grade-config-p3" min="0" max="100" step="0.01" inputmode="decimal" aria-describedby="grade-config-totals" oninput="actualizarTotalesConfigCalificaciones()" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-sm text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
                     </label>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1167,15 +1176,15 @@
                         <input type="number" id="grade-config-decimals" min="0" max="4" step="1" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-sm text-[#0F172A] dark:text-white">
                     </label>
                     <label class="block">
-                        <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block mb-1">Perdón E1</span>
+                        <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block mb-1">Tareas no hechas perdonadas (E1)</span>
                         <input type="number" id="grade-config-f1" min="0" step="1" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-sm text-[#0F172A] dark:text-white">
                     </label>
                     <label class="block">
-                        <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block mb-1">Perdón E2</span>
+                        <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block mb-1">Tareas no hechas perdonadas (E2)</span>
                         <input type="number" id="grade-config-f2" min="0" step="1" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-sm text-[#0F172A] dark:text-white">
                     </label>
                     <label class="block">
-                        <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block mb-1">Perdón E3</span>
+                        <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block mb-1">Tareas no hechas perdonadas (E3)</span>
                         <input type="number" id="grade-config-f3" min="0" step="1" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-sm text-[#0F172A] dark:text-white">
                     </label>
                 </div>
@@ -1256,7 +1265,7 @@
     </div>
 
     <!-- TOAST DE NOTIFICACIÓN RÁPIDA -->
-    <div id="toast-container" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-max max-w-[92vw]"></div>
+    <div id="toast-container" role="status" aria-live="polite" aria-atomic="true" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-max max-w-[92vw]"></div>
 
     <!-- BANNER DE ACTUALIZACIÓN PWA -->
     <div id="pwa-update-banner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[94vw] max-w-md bg-[#0F172A] dark:bg-[#162033] text-white border border-blue-500/60 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3">
@@ -1405,6 +1414,9 @@
             studentProfileTab: 'logs',
             isDemoMode: false,
             demoMinutes: 637,
+            lastSaveOk: true,
+            lastSavedAt: null,
+            localSaveErrorNotified: false,
             activeOverrideId: null,
             activeRosterGroupKey: null,
             activeRosterDateIso: '',
@@ -1884,6 +1896,31 @@
             if (state.settings.redarUrl === 'https://redar.murciaeduca.es/') state.settings.redarUrl = DEFAULT_SETTINGS.redarUrl;
         }
 
+        function formatearHoraGuardado(fechaIso) {
+            if (!fechaIso) return 'sin confirmar';
+            const fecha = new Date(fechaIso);
+            if (Number.isNaN(fecha.getTime())) return 'sin confirmar';
+            return fecha.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function updateSaveStatusUI() {
+            const el = document.getElementById('local-save-status');
+            if (!el) return;
+            if (state.lastSaveOk === false) {
+                const hora = state.lastSavedAt ? ` (último guardado correcto: ${formatearHoraGuardado(state.lastSavedAt)})` : '';
+                el.textContent = `Error al guardar${hora}. Los últimos cambios pueden no haberse guardado en este dispositivo.`;
+                el.className = 'text-[10px] leading-relaxed text-red-700 dark:text-red-300';
+                return;
+            }
+            if (state.lastSavedAt) {
+                el.textContent = `Guardado local: correcto (${formatearHoraGuardado(state.lastSavedAt)}).`;
+                el.className = 'text-[10px] leading-relaxed text-emerald-700 dark:text-emerald-300';
+                return;
+            }
+            el.textContent = 'Guardado local: pendiente de confirmar en este dispositivo.';
+            el.className = 'text-[10px] leading-relaxed text-[#475569] dark:text-gray-400';
+        }
+
         function saveToStorage() {
             try {
                 localStorage.setItem('aulahub_schedule', JSON.stringify(state.schedule));
@@ -1903,8 +1940,23 @@
                     date: getTodayDateKey(),
                     keys: state.notifiedSessions
                 }));
+                state.lastSaveOk = true;
+                state.lastSavedAt = new Date().toISOString();
+                state.localSaveErrorNotified = false;
+                updateSaveStatusUI();
+                return true;
             } catch (e) {
                 console.error('Error guardando almacenamiento local:', e);
+                state.lastSaveOk = false;
+                updateSaveStatusUI();
+                if (!state.localSaveErrorNotified) {
+                    const cuota = e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED');
+                    showToast(cuota
+                        ? 'No se pudo guardar: el almacenamiento local está lleno. Exporta una copia y libera espacio.'
+                        : 'No se pudo guardar en este dispositivo. Comprueba el almacenamiento del navegador.');
+                    state.localSaveErrorNotified = true;
+                }
+                return false;
             }
         }
 
@@ -3664,6 +3716,7 @@
                 if (gClientInput) gClientInput.value = state.settings.googleClientId || '';
                 updateGoogleDriveUI();
                 updatePhotosSettingsBadge();
+                updateSaveStatusUI();
             }
             modal.classList.remove('hidden');
             if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -3887,6 +3940,14 @@
             const cfg = normalizarConfigCalificaciones(config);
             const redondeado = (window.GradeEngine && GradeEngine.redondear) ? GradeEngine.redondear(valor, cfg) : valor;
             return Number(redondeado).toFixed(cfg.decimals).replace('.', ',');
+        }
+
+        function formatEstadoCalificaciones(estado) {
+            const incompleta = estado === 'incompleta';
+            const clases = incompleta
+                ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'
+                : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300';
+            return `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${clases}">${incompleta ? 'incompleta' : 'completa'}</span>`;
         }
 
         function calcularResultadosAlumno(groupKey, studentId) {
@@ -5046,6 +5107,22 @@
             renderGroupsView();
         }
 
+        function actualizarTotalesConfigCalificaciones() {
+            const leerPeso = (id) => Math.max(0, Number(document.getElementById(id)?.value || 0));
+            const totalCategorias = leerPeso('grade-config-exams-weight') + leerPeso('grade-config-tasks-weight');
+            const totalEvaluaciones = leerPeso('grade-config-p1') + leerPeso('grade-config-p2') + leerPeso('grade-config-p3');
+            const categoriaEl = document.getElementById('grade-config-cat-total');
+            const evaluacionesEl = document.getElementById('grade-config-period-total');
+            if (categoriaEl) {
+                categoriaEl.textContent = `Exámenes + tareas: ${totalCategorias}%`;
+                categoriaEl.className = `font-semibold ${totalCategorias > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
+            }
+            if (evaluacionesEl) {
+                evaluacionesEl.textContent = `Evaluaciones: ${totalEvaluaciones}%`;
+                evaluacionesEl.className = `font-semibold ${totalEvaluaciones > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
+            }
+        }
+
         function openGradeConfigModal(groupKey) {
             const key = String(groupKey || '').toLowerCase();
             const roster = state.rosters[key];
@@ -5063,6 +5140,7 @@
             document.getElementById('grade-config-f1').value = config.taskForgiveness.E1 ?? 2;
             document.getElementById('grade-config-f2').value = config.taskForgiveness.E2 ?? 2;
             document.getElementById('grade-config-f3').value = config.taskForgiveness.E3 ?? 2;
+            actualizarTotalesConfigCalificaciones();
             openModal('modal-grade-config');
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
@@ -5120,31 +5198,62 @@
                 return `
                     <div class="bg-violet-50/60 dark:bg-violet-950/20 border border-violet-200 dark:border-violet-800/50 rounded-xl p-4 space-y-2">
                         <p class="text-xs font-semibold text-violet-800 dark:text-violet-300">No hay actividades de evaluación en este grupo.</p>
-                        <p class="text-[11px] text-[#475569] dark:text-gray-400">Abre la ficha de un alumno y usa la pestaña <strong>Calificaciones</strong> para crear exámenes o tareas. Los criterios del grupo (pesos, margen y redondeo) se configuran aquí.</p>
+                        <p class="text-[11px] text-[#475569] dark:text-gray-400">Abre la ficha de un alumno y usa la pestaña <strong>Calificaciones</strong> para crear exámenes o tareas. Los criterios del grupo (pesos, margen y redondeo) se configuran con el botón <strong>Criterios</strong>.</p>
                     </div>
                 `;
             }
-            const rows = (students || []).map((stu, index) => {
-                const r = calcularResultadosAlumno(groupKey, stu.id) || {};
-                const fmt = (v) => formatGradeValue(v, config);
-                const estado = r.estadoGeneral === 'incompleta' ? '<span class="text-[10px] text-amber-600 dark:text-amber-400">incompleta</span>' : '<span class="text-[10px] text-emerald-600 dark:text-emerald-400">completa</span>';
-                return `
-                    <tr class="border-t border-[#E2E8F0] dark:border-[#1E222A]">
-                        <td class="px-2 py-2 text-xs text-[#0F172A] dark:text-white whitespace-nowrap sticky left-0 bg-white dark:bg-[#111317]">
-                            <button type="button" onclick="openStudentProfileModal(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(stu.id)}, 'grades')" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] font-medium text-left">
-                                ${index + 1}. ${escapeHTML(stu.name || 'Alumno')}
-                            </button>
-                        </td>
-                        <td class="px-2 py-2 text-xs text-center tabular-nums">${fmt(r.E1?.definitiva)}</td>
-                        <td class="px-2 py-2 text-xs text-center tabular-nums">${fmt(r.E2?.definitiva)}</td>
-                        <td class="px-2 py-2 text-xs text-center tabular-nums">${fmt(r.E3?.definitiva)}</td>
-                        <td class="px-2 py-2 text-xs text-center tabular-nums font-semibold">${fmt(r.FCalculada)}</td>
-                        <td class="px-2 py-2 text-xs text-center tabular-nums">${fmt(r.RF?.valor)}</td>
-                        <td class="px-2 py-2 text-xs text-center tabular-nums font-bold text-[#2563EB] dark:text-[#60A5FA]">${fmt(r.FDefinitiva)}</td>
-                        <td class="px-2 py-2 text-center">${estado}</td>
-                    </tr>
-                `;
-            }).join('');
+            const filas = (students || []).map((stu, index) => {
+                const resultado = calcularResultadosAlumno(groupKey, stu.id) || {};
+                const fmt = (valor) => formatGradeValue(valor, config);
+                return {
+                    stu,
+                    index,
+                    r: resultado,
+                    fmt,
+                    estado: formatEstadoCalificaciones(resultado.estadoGeneral)
+                };
+            });
+            const filasTabla = filas.map(({ stu, index, r, fmt, estado }) => `
+                <tr class="border-t border-[#E2E8F0] dark:border-[#1E222A]">
+                    <th scope="row" class="px-2 py-2 text-xs text-[#0F172A] dark:text-white whitespace-nowrap sticky left-0 bg-white dark:bg-[#111317] font-medium text-left">
+                        <button type="button" onclick="openStudentProfileModal(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(stu.id)}, 'grades')" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 rounded">${index + 1}. ${escapeHTML(stu.name || 'Alumno')}</button>
+                    </th>
+                    <td class="px-2 py-2 text-xs text-center tabular-nums">${fmt(r.E1?.definitiva)}</td>
+                    <td class="px-2 py-2 text-xs text-center tabular-nums">${fmt(r.E2?.definitiva)}</td>
+                    <td class="px-2 py-2 text-xs text-center tabular-nums">${fmt(r.E3?.definitiva)}</td>
+                    <td class="px-2 py-2 text-xs text-center tabular-nums font-semibold">${fmt(r.FCalculada)}</td>
+                    <td class="px-2 py-2 text-xs text-center tabular-nums">${fmt(r.RF?.valor)}</td>
+                    <td class="px-2 py-2 text-xs text-center tabular-nums font-bold text-[#2563EB] dark:text-[#60A5FA]">${fmt(r.FDefinitiva)}</td>
+                    <td class="px-2 py-2 text-center">${estado}</td>
+                </tr>
+            `).join('');
+            const celulaMovil = (etiqueta, valor, extraClases = '') => `
+                <div class="rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] px-2 py-1.5">
+                    <div class="text-[9px] font-semibold text-[#475569] dark:text-gray-400">${etiqueta}</div>
+                    <div class="text-xs font-semibold text-[#0F172A] dark:text-white tabular-nums ${extraClases}">${valor}</div>
+                </div>
+            `;
+            const tarjetasMovil = filas.map(({ stu, index, r, fmt, estado }) => `
+                <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <button type="button" onclick="openStudentProfileModal(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(stu.id)}, 'grades')" class="min-w-0 text-left text-xs font-semibold text-[#0F172A] dark:text-white hover:text-[#2563EB] dark:hover:text-[#60A5FA] focus:outline-none focus:ring-2 focus:ring-blue-500/20 rounded">
+                            <span class="text-[10px] font-mono text-slate-400 dark:text-gray-500">${index + 1}.</span> ${escapeHTML(stu.name || 'Alumno')}
+                        </button>
+                        ${estado}
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 mt-2">
+                        ${celulaMovil('E1 def.', fmt(r.E1?.definitiva))}
+                        ${celulaMovil('E2 def.', fmt(r.E2?.definitiva))}
+                        ${celulaMovil('E3 def.', fmt(r.E3?.definitiva))}
+                        ${celulaMovil('F calc.', fmt(r.FCalculada), 'font-semibold')}
+                        ${celulaMovil('RF', fmt(r.RF?.valor))}
+                    </div>
+                    <div class="mt-1.5 flex items-center justify-between gap-2 rounded-lg bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/50 px-2 py-1.5">
+                        <span class="text-[10px] font-semibold text-[#1E40AF] dark:text-blue-200">F definitiva</span>
+                        <span class="text-sm font-bold text-[#2563EB] dark:text-[#60A5FA] tabular-nums">${fmt(r.FDefinitiva)}</span>
+                    </div>
+                </div>
+            `).join('');
             return `
                 <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl overflow-hidden">
                     <div class="px-4 py-3 border-b border-[#E2E8F0] dark:border-[#1E222A] flex flex-wrap items-center justify-between gap-2">
@@ -5154,22 +5263,27 @@
                         </div>
                         <span class="text-[10px] text-[#475569] dark:text-gray-400">${activities.length} actividades</span>
                     </div>
-                    <div class="overflow-x-auto">
+                    <p class="px-4 pb-3 text-[10px] text-[#475569] dark:text-gray-400">E1/E2/E3: definitivas por evaluación · F calc.: final calculada · RF: recuperación final · F def.: nota final definitiva.</p>
+                    <div class="hidden md:block overflow-x-auto">
                         <table class="w-full min-w-[620px] text-left">
+                            <caption class="sr-only">Calificaciones del grupo ${escapeHTML(state.rosters[groupKey]?.label || groupKey)}</caption>
                             <thead class="bg-[#F8FAFC] dark:bg-[#090A0C]">
                                 <tr>
-                                    <th class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 sticky left-0 bg-[#F8FAFC] dark:bg-[#090A0C]">Alumno/a</th>
-                                    <th class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">E1 def.</th>
-                                    <th class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">E2 def.</th>
-                                    <th class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">E3 def.</th>
-                                    <th class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">F calc.</th>
-                                    <th class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">RF</th>
-                                    <th class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">F def.</th>
-                                    <th class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">Estado</th>
+                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 sticky left-0 bg-[#F8FAFC] dark:bg-[#090A0C]">Alumno/a</th>
+                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">E1 def.</th>
+                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">E2 def.</th>
+                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">E3 def.</th>
+                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">F calc.</th>
+                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">RF</th>
+                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">F def.</th>
+                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">Estado</th>
                                 </tr>
                             </thead>
-                            <tbody>${rows || '<tr><td colspan="8" class="px-3 py-4 text-xs text-center text-[#475569] dark:text-gray-400">No hay alumnado.</td></tr>'}</tbody>
+                            <tbody>${filasTabla || '<tr><td colspan="8" class="px-3 py-4 text-xs text-center text-[#475569] dark:text-gray-400">No hay alumnado.</td></tr>'}</tbody>
                         </table>
+                    </div>
+                    <div class="md:hidden p-2.5 space-y-1.5">
+                        ${tarjetasMovil || '<p class="text-xs text-center text-[#475569] dark:text-gray-400 py-4">No hay alumnado.</p>'}
                     </div>
                 </div>
             `;
@@ -5377,7 +5491,7 @@
                                 <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
                                 <span>+ Cita</span>
                             </button>
-                            <button type="button" onclick="toggleGroupsGradesMode()" class="px-2.5 py-1.5 rounded-xl ${state.groupsGradesMode ? 'bg-violet-600 text-white border-violet-600' : 'bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800/50'} hover:opacity-90 border text-xs font-semibold flex items-center gap-1">
+                            <button type="button" id="btn-grades-toggle" onclick="toggleGroupsGradesMode()" aria-pressed="${state.groupsGradesMode ? 'true' : 'false'}" title="${state.groupsGradesMode ? 'Ocultar tabla de calificaciones' : 'Mostrar tabla de calificaciones'}" class="px-2.5 py-1.5 rounded-xl ${state.groupsGradesMode ? 'bg-violet-600 text-white border-violet-600' : 'bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800/50'} hover:opacity-90 border text-xs font-semibold flex items-center gap-1">
                                 <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
                                 <span>Calificaciones</span>
                             </button>
@@ -5588,6 +5702,50 @@
             renderStudentProfileModal();
         }
 
+        function navegarSubpestanasFicha(event, actual) {
+            const pestañas = ['logs', 'attendance', 'grades', 'families'];
+            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+            let indice = pestañas.indexOf(actual);
+            if (indice < 0) return;
+            if (event.key === 'ArrowRight') indice = (indice + 1) % pestañas.length;
+            else if (event.key === 'ArrowLeft') indice = (indice - 1 + pestañas.length) % pestañas.length;
+            else if (event.key === 'Home') indice = 0;
+            else indice = pestañas.length - 1;
+            event.preventDefault();
+            setStudentProfileTab(pestañas[indice]);
+            const destino = document.getElementById(`btn-stu-tab-${pestañas[indice]}`);
+            if (destino) destino.focus();
+        }
+
+        function actualizarControlesNuevaActividad() {
+            const periodo = document.getElementById('new-grade-period');
+            const tipo = document.getElementById('new-grade-kind');
+            const modalidad = document.getElementById('new-grade-task-mode');
+            const ayuda = document.getElementById('new-grade-mode-help');
+            if (!periodo || !tipo || !modalidad) return;
+            const esRecuperacion = ['R1', 'R2', 'R3', 'RF'].includes(periodo.value);
+            if (esRecuperacion && tipo.value !== 'exam') tipo.value = 'exam';
+            tipo.disabled = esRecuperacion;
+            modalidad.disabled = esRecuperacion || tipo.value !== 'task';
+            if (ayuda) {
+                ayuda.textContent = esRecuperacion
+                    ? 'Las recuperaciones se guardan como exámenes; no usan modalidad de tarea.'
+                    : (tipo.value === 'task'
+                        ? 'La modalidad define cómo se introduce la calificación de cada alumno.'
+                        : 'La modalidad solo se usa cuando el tipo es Tarea.');
+            }
+        }
+
+        function marcarNotaSinGuardar(control) {
+            const tarjeta = control.closest('[data-grade-activity]');
+            if (!tarjeta) return;
+            const cambiado = String(control.value) !== (control.dataset.original || '');
+            const chip = tarjeta.querySelector('[data-grade-dirty]');
+            const boton = tarjeta.querySelector('[data-grade-save]');
+            if (chip) chip.classList.toggle('hidden', !cambiado);
+            if (boton) boton.textContent = cambiado ? 'Guardar cambios' : 'Guardar';
+        }
+
         function addGradeActivityForCurrentGroup() {
             if (!state.activeStudentProfile) return;
             const { groupKey } = state.activeStudentProfile;
@@ -5653,7 +5811,9 @@
         }
 
         function deleteGradeActivity(activityId) {
-            if (!confirm('¿Eliminar esta actividad? Se borrarán también sus calificaciones.')) return;
+            const actividad = (state.gradeActivities || []).find(a => a.id === activityId);
+            const titulo = actividad && actividad.title ? actividad.title : 'esta actividad';
+            if (!confirm(`¿Eliminar «${titulo}»? Se borrarán también sus calificaciones.`)) return;
             state.gradeActivities = (state.gradeActivities || []).filter(a => a.id !== activityId);
             Object.keys(state.gradeValues || {}).forEach(studentId => {
                 if (state.gradeValues[studentId] && Object.prototype.hasOwnProperty.call(state.gradeValues[studentId], activityId)) {
@@ -5809,10 +5969,14 @@
             ['logs', 'attendance', 'grades', 'families'].forEach(t => {
                 const btn = document.getElementById(`btn-stu-tab-${t}`);
                 if (!btn) return;
-                btn.className = t === tab
+                const activa = t === tab;
+                btn.className = activa
                     ? 'flex-1 min-w-max py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all'
                     : 'flex-1 min-w-max py-1.5 px-2 rounded-lg text-[11px] font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all';
+                btn.setAttribute('aria-selected', String(activa));
+                btn.tabIndex = activa ? 0 : -1;
             });
+            if (bodyEl) bodyEl.setAttribute('aria-labelledby', `btn-stu-tab-${tab}`);
 
             if (!bodyEl) return;
 
@@ -5907,21 +6071,20 @@
                 const actividades = getGroupGradeActivities(groupKey)
                     .slice()
                     .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.title || '').localeCompare(b.title || ''));
-                const periodos = ['E1', 'E2', 'E3', 'R1', 'R2', 'R3', 'RF'];
                 const tarjetaPeriodo = (id) => {
                     const r = resultado[id];
                     if (!r) return '';
-                    const estado = r.estadoDefinitiva === 'incompleta'
-                        ? '<span class="text-[10px] text-amber-600 dark:text-amber-400">incompleta</span>'
-                        : '<span class="text-[10px] text-emerald-600 dark:text-emerald-400">ok</span>';
                     const recuperacion = r.recuperacion && r.recuperacion.valor !== null
-                        ? `<div class="text-[10px] text-[#475569] dark:text-gray-400">Recup.: <strong>${formatGradeValue(r.recuperacion.valor, config)}</strong></div>`
+                        ? `<div class="text-[10px] text-[#475569] dark:text-gray-400">Recuperación: <strong>${formatGradeValue(r.recuperacion.valor, config)}</strong></div>`
+                        : '';
+                    const recAplicada = r.recuperacionAplicada
+                        ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300">R aplicada</span>`
                         : '';
                     return `
                         <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-2.5">
-                            <div class="flex items-center justify-between gap-2 mb-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
                                 <span class="text-[11px] font-bold text-[#0F172A] dark:text-white">${escapeHTML(getPeriodLabel(id))}</span>
-                                ${estado}
+                                <div class="flex flex-wrap items-center gap-1">${recAplicada}${formatEstadoCalificaciones(r.estadoDefinitiva)}</div>
                             </div>
                             <div class="text-lg font-bold text-[#2563EB] dark:text-[#60A5FA] tabular-nums">${formatGradeValue(r.definitiva, config)}</div>
                             <div class="text-[10px] text-[#475569] dark:text-gray-400">Exámenes: ${formatGradeValue(r.mediaExamenes, config)} · Tareas: ${formatGradeValue(r.mediaTareas, config)}</div>
@@ -5936,19 +6099,20 @@
                         const entrada = getStudentGradeValue(stu.id, act.id) || {};
                         const valor = entrada.value ?? '';
                         const estado = entrada.state || 'pending';
-                        const controlNota = act.kind === 'task' && (act.taskMode || config.taskMode) === 'binary'
+                        const esBinaria = act.kind === 'task' && (act.taskMode || config.taskMode) === 'binary';
+                        const controlNota = esBinaria
                             ? `
-                                <select data-grade-state="${escapeHTML(act.id)}" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                                <select data-grade-state="${escapeHTML(act.id)}" data-original="${escapeHTML(estado)}" aria-label="Estado de ${escapeHTML(act.title)}" onchange="marcarNotaSinGuardar(this)" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
                                     <option value="pending" ${estado === 'pending' ? 'selected' : ''}>Pendiente</option>
                                     <option value="done" ${estado === 'done' ? 'selected' : ''}>Hecha</option>
                                     <option value="notDone" ${estado === 'notDone' ? 'selected' : ''}>No hecha</option>
                                 </select>
                             `
                             : `
-                                <input type="number" min="${config.scale.min}" max="${config.scale.max}" step="0.01" inputmode="decimal" data-grade-value="${escapeHTML(act.id)}" value="${escapeHTML(String(valor))}" placeholder="—" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                                <input type="number" min="${config.scale.min}" max="${config.scale.max}" step="0.01" inputmode="decimal" data-grade-value="${escapeHTML(act.id)}" data-original="${escapeHTML(String(valor))}" value="${escapeHTML(String(valor))}" aria-label="Nota de ${escapeHTML(act.title)}" placeholder="—" oninput="marcarNotaSinGuardar(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); saveStudentGradeValueFromUI(${valorJSParaAtributo(stu.id)}, ${valorJSParaAtributo(act.id)});}" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
                             `;
                         return `
-                            <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-2.5 space-y-2">
+                            <div data-grade-activity="${escapeHTML(act.id)}" class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-2.5 space-y-2">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="min-w-0">
                                         <div class="flex flex-wrap items-center gap-1.5">
@@ -5958,7 +6122,7 @@
                                         </div>
                                         <p class="text-xs font-semibold text-[#0F172A] dark:text-white mt-1 break-words">${escapeHTML(act.title)}</p>
                                     </div>
-                                    <button type="button" onclick="deleteGradeActivity(${valorJSParaAtributo(act.id)})" title="Eliminar actividad" class="text-slate-400 hover:text-red-500 p-0.5 shrink-0">
+                                    <button type="button" onclick="deleteGradeActivity(${valorJSParaAtributo(act.id)})" aria-label="Eliminar actividad: ${escapeHTML(act.title)}" title="Eliminar actividad" class="text-slate-400 hover:text-red-500 p-0.5 shrink-0 focus:outline-none focus:ring-2 focus:ring-red-500/30 rounded">
                                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                     </button>
                                 </div>
@@ -5967,11 +6131,18 @@
                                         <span class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Calificación</span>
                                         ${controlNota}
                                     </label>
-                                    <button type="button" onclick="saveStudentGradeValueFromUI(${valorJSParaAtributo(stu.id)}, ${valorJSParaAtributo(act.id)})" class="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white">Guardar</button>
+                                    <div class="flex items-center gap-1.5">
+                                        <span data-grade-dirty class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">Sin guardar</span>
+                                        <button type="button" data-grade-save onclick="saveStudentGradeValueFromUI(${valorJSParaAtributo(stu.id)}, ${valorJSParaAtributo(act.id)})" class="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-blue-500/30">Guardar</button>
+                                    </div>
                                 </div>
                             </div>
                         `;
                     }).join('');
+                const rfAplicada = Boolean(resultado.recuperacionFinalAplicada);
+                const insigniaRF = rfAplicada
+                    ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300">RF aplicada</span>'
+                    : '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-[#1A1D24] text-[#475569] dark:text-gray-300">RF no aplicada</span>';
 
                 bodyEl.innerHTML = `
                     <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-3">
@@ -5980,7 +6151,7 @@
                                 <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block">Resumen de evaluación</span>
                                 <p class="text-[11px] text-[#475569] dark:text-gray-400">Categorías: ${Math.round(config.weights.exams * 100)}% exámenes / ${Math.round(config.weights.tasks * 100)}% tareas. Redondeo: ${escapeHTML(config.rounding)} (${config.decimals} dec.).</p>
                             </div>
-                            <button type="button" onclick="openGradeConfigModal(${valorJSParaAtributo(groupKey)})" class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-[#1E222A] hover:bg-slate-300 dark:hover:bg-[#282D37] text-[11px] font-semibold text-[#0F172A] dark:text-white">Criterios del grupo</button>
+                            <button type="button" onclick="openGradeConfigModal(${valorJSParaAtributo(groupKey)})" class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-[#1E222A] hover:bg-slate-300 dark:hover:bg-[#282D37] text-[11px] font-semibold text-[#0F172A] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20">Criterios del grupo</button>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                             ${tarjetaPeriodo('E1')}
@@ -5996,9 +6167,13 @@
                                 <div class="text-[10px] text-[#475569] dark:text-gray-400">Recuperación final (RF)</div>
                                 <div class="text-lg font-bold text-[#0F172A] dark:text-white tabular-nums">${formatGradeValue(resultado.RF?.valor, config)}</div>
                             </div>
-                            <div class="bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/50 rounded-xl p-2.5">
-                                <div class="text-[10px] text-[#475569] dark:text-gray-400">Nota final definitiva</div>
-                                <div class="text-lg font-bold text-[#2563EB] dark:text-[#60A5FA] tabular-nums">${formatGradeValue(resultado.FDefinitiva, config)}</div>
+                            <div class="bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/50 rounded-xl p-2.5 ring-1 ring-blue-200/70 dark:ring-blue-800/50">
+                                <div class="flex flex-wrap items-center justify-between gap-1">
+                                    <div class="text-[10px] font-semibold text-[#1E40AF] dark:text-blue-200">Nota final definitiva</div>
+                                    ${formatEstadoCalificaciones(resultado.estadoGeneral)}
+                                </div>
+                                <div class="text-2xl font-bold text-[#2563EB] dark:text-[#60A5FA] tabular-nums mt-0.5">${formatGradeValue(resultado.FDefinitiva, config)}</div>
+                                <div class="mt-1">${insigniaRF}</div>
                             </div>
                         </div>
                         <p class="text-[11px] text-[#475569] dark:text-gray-400">RF solo mejora la nota final global; no modifica E1, E2 ni E3. Las tareas pendientes no cuentan como cero.</p>
@@ -6009,7 +6184,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <label class="block">
                                 <span class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Periodo</span>
-                                <select id="new-grade-period" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                                <select id="new-grade-period" onchange="actualizarControlesNuevaActividad()" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
                                     <option value="E1">E1 · 1.ª evaluación</option>
                                     <option value="E2">E2 · 2.ª evaluación</option>
                                     <option value="E3">E3 · 3.ª evaluación</option>
@@ -6021,7 +6196,7 @@
                             </label>
                             <label class="block">
                                 <span class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Tipo</span>
-                                <select id="new-grade-kind" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                                <select id="new-grade-kind" onchange="actualizarControlesNuevaActividad()" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed">
                                     <option value="exam">Examen</option>
                                     <option value="task">Tarea</option>
                                 </select>
@@ -6030,27 +6205,28 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <label class="block">
                                 <span class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Modalidad de tarea</span>
-                                <select id="new-grade-task-mode" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                                <select id="new-grade-task-mode" disabled class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed">
                                     <option value="binary">Hecha / no hecha</option>
                                     <option value="numeric">Numérica</option>
                                 </select>
                             </label>
                             <label class="block">
                                 <span class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Fecha (opcional)</span>
-                                <input type="date" id="new-grade-date" value="${escapeHTML(getTodayDateKey())}" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white">
+                                <input type="date" id="new-grade-date" value="${escapeHTML(getTodayDateKey())}" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
                             </label>
                         </div>
+                        <p id="new-grade-mode-help" class="text-[10px] text-[#475569] dark:text-gray-400">La modalidad solo se usa cuando el tipo es Tarea.</p>
                         <div class="flex gap-2">
-                            <input type="text" id="new-grade-title" placeholder="Ej. Examen tema 3 / Cuaderno / Recuperación E1" class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
-                            <button type="button" onclick="addGradeActivityForCurrentGroup()" class="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shrink-0">Añadir</button>
+                            <input type="text" id="new-grade-title" placeholder="Ej. Examen tema 3 / Cuaderno / Recuperación E1" class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
+                            <button type="button" onclick="addGradeActivityForCurrentGroup()" class="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shrink-0 focus:outline-none focus:ring-2 focus:ring-blue-500/30">Añadir</button>
                         </div>
-                        <p class="text-[10px] text-[#475569] dark:text-gray-400">Las recuperaciones admiten solo examen. La tarea binaria usa el margen configurado por evaluación.</p>
+                        <p class="text-[10px] text-[#475569] dark:text-gray-400">La tarea binaria usa el margen configurado por evaluación.</p>
                     </div>
 
                     <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
-                        <div class="flex items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block">Actividades y calificaciones (${actividades.length})</span>
-                            <span class="text-[10px] text-[#475569] dark:text-gray-400">Se guardan por actividad</span>
+                            <span class="text-[10px] text-[#475569] dark:text-gray-400">Cambia una nota y pulsa Guardar</span>
                         </div>
                         <div class="space-y-2">${actividadesHtml}</div>
                     </div>
@@ -6134,6 +6310,7 @@
                 `;
             }
 
+            if (tab === 'grades') actualizarControlesNuevaActividad();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
