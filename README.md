@@ -1,4 +1,4 @@
-# EduPaje (v2.17 PWA)
+# EduPaje (v2.18 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -101,6 +101,7 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 
 ## Historial de versiones
 
+- **v2.18:** Dependencias CDN fijadas por versión (Tailwind y Lucide) y caché del service worker alineada, para evitar cambios inesperados y mejorar la carga offline. Sin cambios en datos.
 - **v2.17:** Aviso visible cuando falla el guardado local (por ejemplo, por falta de espacio o almacenamiento bloqueado) y estado del último guardado correcto en Ajustes > Copia de seguridad. Sin cambios en el formato de datos.
 - **v2.16:** Mejoras de apariencia y usabilidad en calificaciones: tabla de grupo con tarjetas legibles en móvil, leyenda y estados más claros; resumen del alumno con jerarquía reforzada y aviso «Sin guardar»; selección de recuperaciones y modalidad de tareas guiada; totales de pesos visibles en los criterios; navegación por teclado, foco visible y avisos accesibles. Sin cambios en datos ni cálculos.
 - **v2.15:** Sistema de calificaciones por grupo: motor de cálculo puro, actividades de examen/tarea por evaluación, recuperaciones R1/R2/R3/RF con regla de mejor nota, tareas numéricas o binarias con margen por evaluación, criterios configurables por grupo, resumen en la ficha del alumno y tabla de calificaciones por grupo. Copias y Drive incluyen la nueva sección de calificaciones (compatibles con copias v2.0).
