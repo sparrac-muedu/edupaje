@@ -6,17 +6,20 @@ EduPaje es una PWA docente sin servidor, escrita en HTML5, CSS3 y JavaScript van
 ## Estructura
 - `index.html`: interfaz, estilos y lógica principal de la aplicación.
 - `grade-engine.js`: motor puro de cálculo de calificaciones, usado por `index.html`.
+- `backup-utils.js`: utilidades puras de copias de seguridad (validación y payloads).
+- `schedule-utils.js`: utilidades puras de horario, CSV y fechas lectivas.
+- `appointment-utils.js`: utilidades puras de citas y agenda.
 - `manifest.json`: metadatos e iconos de la PWA.
 - `sw.js`: service worker (caché offline y detección de nuevas versiones).
 - `icon.svg`, `icon-192.png`, `icon-512.png`: iconos de la aplicación.
-- `tests/`: pruebas automatizadas (actualmente del motor de calificaciones).
+- `tests/`: pruebas automatizadas de calificaciones, copias, horario y citas.
 - `README.md`: documentación de usuario e historial de versiones.
 
 ## Cómo probar
 - Sirve la carpeta con un servidor estático (por ejemplo, `python3 -m http.server 8000`) y abre `http://localhost:8000`. No abras `index.html` directamente con `file://`, porque el service worker no funciona así.
 - Tras cambios que afecten a la caché, prueba en una ventana de incógnito o borra el service worker desde las herramientas de desarrollo.
 - Antes de dar una tarea por terminada, comprueba manualmente: horario y sesión actual, agenda (calendario, eventos y citas), grupos, asistencia, ficha de alumno, exportación e importación JSON.
-- Si la tarea afecta al motor de calificaciones, ejecuta también las pruebas automatizadas: `node --test tests/grade-engine.test.cjs`.
+- Ejecuta las pruebas automatizadas: `node --test tests/*.test.cjs` (si la tarea afecta solo al motor de calificaciones, basta `node --test tests/grade-engine.test.cjs`).
 
 ## Reglas de trabajo
 - **Datos de alumnado:** nunca uses ni incluyas datos reales de alumnos en código, ejemplos, pruebas, commits ni documentación. Usa siempre datos ficticios.

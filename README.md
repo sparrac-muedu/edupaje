@@ -1,4 +1,4 @@
-# EduPaje (v2.21 PWA)
+# EduPaje (v2.23 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -90,18 +90,22 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 - `manifest.json`: Metadatos e iconos para la instalación como PWA.
 - `sw.js`: *Service Worker* encargado de la caché *offline* y la detección de nuevas versiones.
 - `backup-utils.js`: Utilidades puras de copias de seguridad (validación y construcción de payloads).
+- `schedule-utils.js`: Utilidades puras de horario, CSV y fechas lectivas.
+- `appointment-utils.js`: Utilidades puras de citas y agenda (filtros, solapes y propuesta de horarios).
 - `icon.svg`, `icon-192.png`, `icon-512.png`: Iconos de la aplicación.
-- `tests/`: Pruebas automatizadas del motor de calificaciones y de copias de seguridad.
+- `tests/`: Pruebas automatizadas de calificaciones, copias de seguridad, horario y citas.
 
 ### Pruebas
 
 - Para probar la app en local, sirve la carpeta con un servidor estático (por ejemplo, `python3 -m http.server 8000`) y abre `http://localhost:8000`.
-- Para ejecutar las pruebas del motor de calificaciones: `node --test tests/grade-engine.test.cjs`.
+- Para ejecutar todas las pruebas automatizadas: `node --test tests/*.test.cjs`.
 
 ---
 
 ## Historial de versiones
 
+- **v2.23:** Lógica pura de citas y agenda extraída a `appointment-utils.js` con 9 pruebas automatizadas nuevas (filtros, orden, solapes, huecos y formatos de fecha). Sin cambios en `localStorage`, en el formato de copias ni en la interfaz.
+- **v2.22:** Lógica de horario, importación/exportación CSV y fechas lectivas extraída a `schedule-utils.js` con 9 pruebas automatizadas nuevas. Sin cambios en `localStorage`, en el formato de copias ni en la interfaz.
 - **v2.21:** Versionado de esquema en copias JSON y Google Drive (`schemaVersion: 2`, compatible con copias anteriores sin ese campo) y rechazo claro de copias con versión futura. Se mantiene `version: '2.1'` y la estructura existente de datos.
 - **v2.20:** Copias de seguridad: lógica pura extraída a `backup-utils.js` y 10 pruebas automatizadas nuevas (validación, compatibilidad con copias antiguas, payloads y normalización de calificaciones). Sin cambios en el formato de datos.
 - **v2.19:** Refactor interno de copias de seguridad/sincronización: se unifica la construcción y aplicación de copias JSON y Google Drive para evitar duplicación. Sin cambios en el formato de datos.

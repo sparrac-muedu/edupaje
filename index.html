@@ -34,6 +34,10 @@
     <script src="./grade-engine.js"></script>
     <!-- Utilidades puras de copias de seguridad (validación/payload) -->
     <script src="./backup-utils.js"></script>
+    <!-- Utilidades puras de horario, CSV y fechas lectivas -->
+    <script src="./schedule-utils.js"></script>
+    <!-- Utilidades puras de citas y agenda -->
+    <script src="./appointment-utils.js"></script>
 
     <!-- Google Identity Services (OAuth 2.0 para Google Drive appDataFolder) -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -1311,9 +1315,7 @@
         }
 
         function buildDeterministicSlotId(day, start, indexFallback = 0) {
-            const cleanDay = String(day || 'Day').trim();
-            const cleanStart = String(start || '').replace(/[^0-9]/g, '') || String(indexFallback);
-            return `slot-${cleanDay}-${cleanStart}`;
+            return ScheduleUtils.buildDeterministicSlotId(day, start, indexFallback);
         }
 
         const DEFAULT_SETTINGS = {
@@ -1556,13 +1558,11 @@
         }
 
         function toDateKey(date) {
-            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+            return ScheduleUtils.toDateKey(date);
         }
 
         function getMondayOfDate(date) {
-            const jsDay = date.getDay();
-            const mondayOffset = jsDay === 0 ? -6 : 1 - jsDay;
-            return new Date(date.getFullYear(), date.getMonth(), date.getDate() + mondayOffset);
+            return ScheduleUtils.getMondayOfDate(date);
         }
 
         function isSchoolHoliday(date) {
@@ -1571,19 +1571,7 @@
         }
 
         function findNextSchoolDay(fromDate = new Date()) {
-            const dayLabels = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-            const start = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
-            const startMonday = getMondayOfDate(start);
-
-            for (let offset = 0; offset < 60; offset++) {
-                const candidate = new Date(start.getFullYear(), start.getMonth(), start.getDate() + offset);
-                const jsDay = candidate.getDay();
-                if (jsDay === 0 || jsDay === 6 || isSchoolHoliday(candidate)) continue;
-                const weeksDelta = Math.round((getMondayOfDate(candidate) - startMonday) / (7 * 24 * 60 * 60 * 1000));
-                return { isoDate: toDateKey(candidate), dayLabel: dayLabels[jsDay], weekOffset: weeksDelta };
-            }
-
-            return { isoDate: toDateKey(start), dayLabel: dayLabels[start.getDay()] || 'Lun', weekOffset: 0 };
+            return ScheduleUtils.findNextSchoolDay(fromDate, state.calendarEvents || []);
         }
 
         function getDateForSelectedWeekday(dayLabel) {
@@ -1824,13 +1812,11 @@
         }
 
         function timeToMinutes(timeStr) {
-            if (!timeStr) return 0;
-            const [h, m] = timeStr.split(':').map(Number);
-            return (h * 60) + (m || 0);
+            return ScheduleUtils.timeToMinutes(timeStr);
         }
 
         function minutesToTime(totalMins) {
-            return `${String(Math.floor(totalMins / 60)).padStart(2, '0')}:${String(totalMins % 60).padStart(2, '0')}`;
+            return ScheduleUtils.minutesToTime(totalMins);
         }
 
         function getCurrentMinutesAndTime() {
@@ -2550,13 +2536,7 @@
         }
 
         function exportCSV() {
-            const header = 'Dia,Inicio,Fin,Tipo,Materia,Grupo,Aula';
-            const rows = state.schedule.map(s =>
-                [s.day, s.start, s.end, s.type, s.title, s.group || '', s.room || '']
-                    .map(v => `"${String(v).replace(/"/g, '""')}"`)
-                    .join(',')
-            );
-            triggerDownload([header, ...rows].join('\n'), 'mi_horario_edupaje.csv', 'text/csv;charset=utf-8;');
+            triggerDownload(ScheduleUtils.construirCSVHorario(state.schedule), 'mi_horario_edupaje.csv', 'text/csv;charset=utf-8;');
             showToast('Horario exportado a CSV');
         }
 
@@ -2566,24 +2546,7 @@
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
-                    const lines = e.target.result.split(/\r?\n/).filter(l => l.trim().length > 0);
-                    if (lines.length < 2) throw new Error('Archivo vacío');
-                    const separator = lines[0].includes(';') ? ';' : ',';
-                    const newSchedule = [];
-                    const usedIds = new Set();
-                    for (let i = 1; i < lines.length; i++) {
-                        const cols = lines[i].split(separator).map(c => c.replace(/^"|"$/g, '').trim());
-                        if (cols.length < 5) continue;
-                        const [dayRaw, start, end, typeRaw, title, group = '', room = ''] = cols;
-                        const dayNorm = normalizeDay(dayRaw);
-                        const typeNorm = normalizeType(typeRaw);
-                        if (dayNorm && start && end && title) {
-                            let slotId = buildDeterministicSlotId(dayNorm, start, i);
-                            if (usedIds.has(slotId)) slotId = `${slotId}-${i}`;
-                            usedIds.add(slotId);
-                            newSchedule.push({ id: slotId, day: dayNorm, start, end, type: typeNorm, title, group, room });
-                        }
-                    }
+                    const newSchedule = ScheduleUtils.parseHorarioCSV(e.target.result);
                     if (newSchedule.length > 0) {
                         state.schedule = newSchedule;
                         saveToStorage();
@@ -2701,24 +2664,6 @@
                 }
             };
             reader.readAsText(file, 'UTF-8');
-        }
-
-        function normalizeDay(d) {
-            const lower = d.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-            if (lower.startsWith('lun')) return 'Lun';
-            if (lower.startsWith('mar')) return 'Mar';
-            if (lower.startsWith('mie')) return 'Mié';
-            if (lower.startsWith('jue')) return 'Jue';
-            if (lower.startsWith('vie')) return 'Vie';
-            return null;
-        }
-
-        function normalizeType(t) {
-            const lower = t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-            if (lower.includes('guard') || lower === 'g') return 'guard';
-            if (lower.includes('reun') || lower.includes('tutor') || lower.includes('dep') || lower.includes('fam') || lower === 'meeting') return 'meeting';
-            if (lower.includes('lib') || lower.includes('rec') || lower === 'free') return 'free';
-            return 'class';
         }
 
         function triggerDownload(content, filename, mimeType) {
@@ -3251,11 +3196,7 @@
         }
 
         function formatAppointmentFullDate(isoDate) {
-            if (!isoDate || isoDate.length < 10) return '';
-            const [y, m, d] = isoDate.split('-').map(Number);
-            const dt = new Date(y, m - 1, d);
-            const str = dt.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-            return str.charAt(0).toUpperCase() + str.slice(1);
+            return AppointmentUtils.formatAppointmentFullDate(isoDate);
         }
 
         function setAgendaSubView(subView, shouldRender = true) {
@@ -3357,7 +3298,7 @@
             const tabCountEl = document.getElementById('agenda-appts-tab-count');
 
             const todayIso = getTodayDateKey();
-            const pendingCount = (state.appointments || []).filter(a => !a.done || a.date >= todayIso).length;
+            const pendingCount = AppointmentUtils.contarCitasPendientes(state.appointments, todayIso);
             if (tabCountEl) tabCountEl.textContent = pendingCount;
 
             if (!listEl) return;
@@ -3374,17 +3315,7 @@
             const d = state.calendarViewDate;
             const monthPrefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 
-            let items = [...(state.appointments || [])];
-            if (filter === 'upcoming') {
-                items = items.filter(a => !a.done || a.date >= todayIso);
-            } else if (filter === 'month') {
-                items = items.filter(a => a.date && a.date.startsWith(monthPrefix));
-            }
-
-            items.sort((a, b) => {
-                if (a.date !== b.date) return a.date.localeCompare(b.date);
-                return timeToMinutes(a.start) - timeToMinutes(b.start);
-            });
+            const items = AppointmentUtils.filtrarCitas(state.appointments, filter, todayIso, monthPrefix);
 
             if (countEl) countEl.textContent = items.length;
 
@@ -4289,9 +4220,7 @@
         // MÓDULO DE CITAS CON FAMILIAS (v2.1)
         // ==========================================
         function getAppointmentsForDate(dateIso) {
-            return (state.appointments || [])
-                .filter(a => a.date === dateIso)
-                .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start));
+            return AppointmentUtils.getAppointmentsForDate(state.appointments, dateIso);
         }
 
         function createAppointmentCard(appt, isCurrent) {
@@ -4384,27 +4313,14 @@
             const session = state.schedule.find(s => s.id === state.activeOverrideId);
             if (!session) return;
             const dateIso = getDateForSelectedWeekday(session.day);
-            const slotStart = timeToMinutes(session.start);
-            const slotEnd = timeToMinutes(session.end);
-            const existingInSlot = getAppointmentsForDate(dateIso).filter(a => {
-                const aS = timeToMinutes(a.start);
-                const aE = timeToMinutes(a.end);
-                return aS < slotEnd && aE > slotStart;
-            });
-
-            let proposedStart = slotStart;
-            existingInSlot.forEach(a => {
-                const aE = timeToMinutes(a.end);
-                if (aE > proposedStart && aE < slotEnd) proposedStart = aE;
-            });
-            const proposedEnd = Math.min(proposedStart + 20, slotEnd);
+            const horario = AppointmentUtils.proponerHorarioEnFranja(session, state.appointments, dateIso);
 
             closeModal('modal-room-override');
             openAppointmentModal({
                 date: dateIso,
-                start: minutesToTime(proposedStart),
-                end: minutesToTime(proposedEnd > proposedStart ? proposedEnd : slotEnd),
-                room: session.room || 'Sala de visitas'
+                start: horario.start,
+                end: horario.end,
+                room: horario.room
             });
         }
 
@@ -4470,29 +4386,11 @@
             const editId = document.getElementById('appt-edit-id').value;
             if (!dateVal || !startVal || !endVal) { warnEl.classList.add('hidden'); return; }
 
-            const sMin = timeToMinutes(startVal);
-            const eMin = timeToMinutes(endVal);
-            const dObj = new Date(`${dateVal}T12:00:00`);
-            const dayMap = { 1: 'Lun', 2: 'Mar', 3: 'Mié', 4: 'Jue', 5: 'Vie' };
-            const weekday = dayMap[dObj.getDay()];
-
-            const warnings = [];
-            if (weekday) {
+            const warnings = AppointmentUtils.detectarSolapesCita(
+                { date: dateVal, start: startVal, end: endVal, editId },
+                state.appointments,
                 state.schedule
-                    .filter(s => s.day === weekday && (s.type === 'class' || s.type === 'guard'))
-                    .forEach(s => {
-                        if (sMin < timeToMinutes(s.end) && eMin > timeToMinutes(s.start)) {
-                            warnings.push(`Coincide con ${s.type === 'guard' ? 'guardia' : 'clase'}: ${s.title} (${s.start}–${s.end})`);
-                        }
-                    });
-            }
-            getAppointmentsForDate(dateVal)
-                .filter(a => a.id !== editId)
-                .forEach(a => {
-                    if (sMin < timeToMinutes(a.end) && eMin > timeToMinutes(a.start)) {
-                        warnings.push(`Solapa con otra cita: ${a.studentName} (${a.start}–${a.end})`);
-                    }
-                });
+            );
 
             if (warnings.length > 0) {
                 warnEl.textContent = `⚠ ${warnings.join(' · ')}`;
@@ -6440,22 +6338,11 @@
         // MÓDULO DE CAMBIO DE GRUPO DE UN ALUMNO (v2.5)
         // ==========================================
         function formatIsoDateDDMMYYYY(isoDate) {
-            if (!isoDate || String(isoDate).length < 10) return String(isoDate || '');
-            const clean = String(isoDate).slice(0, 10);
-            return `${clean.slice(8, 10)}/${clean.slice(5, 7)}/${clean.slice(0, 4)}`;
+            return AppointmentUtils.formatIsoDateDDMMYYYY(isoDate);
         }
 
         function doesAppointmentBelongToStudent(appt, stu) {
-            if (!appt || !stu) return false;
-            if (appt.studentId && stu.id && appt.studentId === stu.id) return true;
-            const stuNre = String(stu.nre || '').trim();
-            const apptNre = String(appt.studentNre || '').trim();
-            if (stuNre && apptNre) return stuNre === apptNre;
-            return Boolean(
-                appt.studentName &&
-                stu.name &&
-                appt.studentName.trim().toLowerCase() === stu.name.trim().toLowerCase()
-            );
+            return AppointmentUtils.doesAppointmentBelongToStudent(appt, stu);
         }
 
         function findDuplicateStudentInRoster(targetRoster, stu) {
