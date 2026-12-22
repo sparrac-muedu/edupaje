@@ -1,4 +1,4 @@
-# EduPaje (v2.23 PWA)
+# EduPaje (v2.24 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -92,8 +92,9 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 - `backup-utils.js`: Utilidades puras de copias de seguridad (validación y construcción de payloads).
 - `schedule-utils.js`: Utilidades puras de horario, CSV y fechas lectivas.
 - `appointment-utils.js`: Utilidades puras de citas y agenda (filtros, solapes y propuesta de horarios).
+- `student-utils.js`: Utilidades puras de alumnado, CSV Plumier y migraciones.
 - `icon.svg`, `icon-192.png`, `icon-512.png`: Iconos de la aplicación.
-- `tests/`: Pruebas automatizadas de calificaciones, copias de seguridad, horario y citas.
+- `tests/`: Pruebas automatizadas de calificaciones, copias de seguridad, horario, citas y alumnado.
 
 ### Pruebas
 
@@ -104,6 +105,7 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 
 ## Historial de versiones
 
+- **v2.24:** Lógica pura de alumnado, CSV Plumier, migraciones y exportación de listados extraída a `student-utils.js` con 12 pruebas automatizadas nuevas. Sin cambios en `localStorage`, en el formato de copias ni en la interfaz.
 - **v2.23:** Lógica pura de citas y agenda extraída a `appointment-utils.js` con 9 pruebas automatizadas nuevas (filtros, orden, solapes, huecos y formatos de fecha). Sin cambios en `localStorage`, en el formato de copias ni en la interfaz.
 - **v2.22:** Lógica de horario, importación/exportación CSV y fechas lectivas extraída a `schedule-utils.js` con 9 pruebas automatizadas nuevas. Sin cambios en `localStorage`, en el formato de copias ni en la interfaz.
 - **v2.21:** Versionado de esquema en copias JSON y Google Drive (`schemaVersion: 2`, compatible con copias anteriores sin ese campo) y rechazo claro de copias con versión futura. Se mantiene `version: '2.1'` y la estructura existente de datos.

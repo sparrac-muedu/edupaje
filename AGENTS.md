@@ -9,10 +9,11 @@ EduPaje es una PWA docente sin servidor, escrita en HTML5, CSS3 y JavaScript van
 - `backup-utils.js`: utilidades puras de copias de seguridad (validación y payloads).
 - `schedule-utils.js`: utilidades puras de horario, CSV y fechas lectivas.
 - `appointment-utils.js`: utilidades puras de citas y agenda.
+- `student-utils.js`: utilidades puras de alumnado, CSV Plumier y migraciones.
 - `manifest.json`: metadatos e iconos de la PWA.
 - `sw.js`: service worker (caché offline y detección de nuevas versiones).
 - `icon.svg`, `icon-192.png`, `icon-512.png`: iconos de la aplicación.
-- `tests/`: pruebas automatizadas de calificaciones, copias, horario y citas.
+- `tests/`: pruebas automatizadas de calificaciones, copias, horario, citas y alumnado.
 - `README.md`: documentación de usuario e historial de versiones.
 
 ## Cómo probar

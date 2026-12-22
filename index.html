@@ -38,6 +38,8 @@
     <script src="./schedule-utils.js"></script>
     <!-- Utilidades puras de citas y agenda -->
     <script src="./appointment-utils.js"></script>
+    <!-- Utilidades puras de alumnado, CSV Plumier y migraciones -->
+    <script src="./student-utils.js"></script>
 
     <!-- Google Identity Services (OAuth 2.0 para Google Drive appDataFolder) -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -2121,9 +2123,7 @@
         }
 
         function formatearFechaPlumier(isoDate) {
-            if (!isoDate || isoDate.length < 10) return '';
-            const [anio, mes, dia] = isoDate.split('-').map(Number);
-            return `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${anio}`;
+            return StudentUtils.formatearFechaPlumier(isoDate);
         }
 
         function esRecreo(session) {
@@ -2139,9 +2139,7 @@
         }
 
         function construirUrlPlumier(isoDate, numeroSesion) {
-            const base = state.settings.plumierUrl || DEFAULT_SETTINGS.plumierUrl;
-            const separador = base.includes('?') ? '&' : '?';
-            return `${base}${separador}FechaSeleccionada=${encodeURIComponent(formatearFechaPlumier(isoDate))}&sesionesSel=${encodeURIComponent(numeroSesion)}`;
+            return StudentUtils.construirUrlPlumier(isoDate, numeroSesion, state.settings.plumierUrl || DEFAULT_SETTINGS.plumierUrl);
         }
 
         function getTasksForSession(session, includeAllDatesInModal = false) {
@@ -3531,71 +3529,12 @@
             window._toastTimer = setTimeout(() => { container.innerHTML = ''; }, 3000);
         }
 
-                function migrateStudentRecord(stu) {
-            if (!stu || typeof stu !== 'object') return stu;
-            if (!stu.daily || typeof stu.daily !== 'object') stu.daily = {};
-            if (!stu.homeworkDaily || typeof stu.homeworkDaily !== 'object') stu.homeworkDaily = {};
-            if (!stu.materialsDaily || typeof stu.materialsDaily !== 'object') stu.materialsDaily = {};
-
-            Object.keys(stu.daily).forEach(dateIso => {
-                const val = stu.daily[dateIso];
-                if (val === 'D') {
-                    stu.daily[dateIso] = 'P';
-                    stu.homeworkDaily[dateIso] = true;
-                } else if (val !== 'P' && val !== 'F' && val !== 'R') {
-                    stu.daily[dateIso] = 'P';
-                }
-            });
-
-            // Normalizar entradas falsas o nulas en homeworkDaily / materialsDaily para evitar duplicados o inconsistencias
-            Object.keys(stu.homeworkDaily).forEach(dateIso => {
-                if (!stu.homeworkDaily[dateIso]) delete stu.homeworkDaily[dateIso];
-                else stu.homeworkDaily[dateIso] = true;
-            });
-            Object.keys(stu.materialsDaily).forEach(dateIso => {
-                if (!stu.materialsDaily[dateIso]) delete stu.materialsDaily[dateIso];
-                else stu.materialsDaily[dateIso] = true;
-            });
-
-            // Recalcular contadores desde los registros diarios si existen fechas registradas (idempotente y exacto)
-            const dailyDates = Object.keys(stu.daily);
-            const hwDates = Object.keys(stu.homeworkDaily);
-            const matDates = Object.keys(stu.materialsDaily);
-
-            if (dailyDates.length > 0) {
-                stu.absences = dailyDates.filter(d => stu.daily[d] === 'F').length;
-                stu.delays = dailyDates.filter(d => stu.daily[d] === 'R').length;
-            } else {
-                if (typeof stu.absences !== 'number') stu.absences = 0;
-                if (typeof stu.delays !== 'number') stu.delays = 0;
-            }
-
-            if (hwDates.length > 0 || dailyDates.length > 0) {
-                stu.homeworkFails = hwDates.length;
-            } else if (typeof stu.homeworkFails !== 'number') {
-                stu.homeworkFails = 0;
-            }
-
-            if (matDates.length > 0 || dailyDates.length > 0) {
-                stu.materialFails = matDates.length;
-            } else if (typeof stu.materialFails !== 'number') {
-                stu.materialFails = 0;
-            }
-
-            if (typeof stu.positives !== 'number') stu.positives = 0;
-            if (stu.groupHistory !== undefined && !Array.isArray(stu.groupHistory)) {
-                stu.groupHistory = [];
-            }
-            return stu;
+        function migrateStudentRecord(stu) {
+            return StudentUtils.migrateStudentRecord(stu);
         }
 
         function migrateAllRostersData(rostersObj) {
-            if (!rostersObj || typeof rostersObj !== 'object') return;
-            Object.values(rostersObj).forEach(roster => {
-                if (roster && Array.isArray(roster.students)) {
-                    roster.students.forEach(stu => migrateStudentRecord(stu));
-                }
-            });
+            return StudentUtils.migrateAllRostersData(rostersObj);
         }
 
         function obtenerConfigCalificacionesPorDefecto() {
@@ -3739,62 +3678,27 @@
         }
 
         function extractStudentSortKey(fullName) {
-            const clean = String(fullName || '').trim();
-            if (!clean) return { surnames: '', given: '' };
-            if (clean.includes(',')) {
-                const parts = clean.split(',');
-                return {
-                    surnames: parts[0].trim(),
-                    given: parts.slice(1).join(',').trim()
-                };
-            }
-            const tokens = clean.split(/\s+/);
-            if (tokens.length === 1) {
-                return { surnames: tokens[0], given: '' };
-            }
-            if (tokens.length === 2) {
-                return { surnames: tokens[1], given: tokens[0] };
-            }
-            // Formato habitual sin coma: "Nombre Apellido1 Apellido2" (o "NombreCompuesto Apellido1 Apellido2")
-            return {
-                surnames: tokens.slice(-2).join(' '),
-                given: tokens.slice(0, -2).join(' ')
-            };
+            return StudentUtils.extractStudentSortKey(fullName);
         }
 
         function compareStudentsBySurname(a, b) {
-            const keyA = extractStudentSortKey(a && a.name);
-            const keyB = extractStudentSortKey(b && b.name);
-            const cmpSurname = keyA.surnames.localeCompare(keyB.surnames, 'es', { sensitivity: 'base' });
-            if (cmpSurname !== 0) return cmpSurname;
-            const cmpGiven = keyA.given.localeCompare(keyB.given, 'es', { sensitivity: 'base' });
-            if (cmpGiven !== 0) return cmpGiven;
-            return String(a && a.name || '').localeCompare(String(b && b.name || ''), 'es', { sensitivity: 'base' });
+            return StudentUtils.compareStudentsBySurname(a, b);
         }
 
         function getSortedStudentsCopy(students) {
-            if (!Array.isArray(students)) return [];
-            return [...students].sort(compareStudentsBySurname);
+            return StudentUtils.getSortedStudentsCopy(students);
         }
 
         function getStudentAttendanceStatus(stu, dateIso) {
-            if (!stu || !stu.daily) return 'P';
-            const val = stu.daily[dateIso];
-            if (val === 'F' || val === 'R' || val === 'P') return val;
-            return 'P';
+            return StudentUtils.getStudentAttendanceStatus(stu, dateIso);
         }
 
         function getStudentHomeworkFlag(stu, dateIso) {
-            if (!stu) return false;
-            if (stu.homeworkDaily && Boolean(stu.homeworkDaily[dateIso])) return true;
-            if (stu.daily && stu.daily[dateIso] === 'D') return true;
-            return false;
+            return StudentUtils.getStudentHomeworkFlag(stu, dateIso);
         }
 
         function getStudentMaterialFlag(stu, dateIso) {
-            if (!stu) return false;
-            if (stu.materialsDaily && Boolean(stu.materialsDaily[dateIso])) return true;
-            return false;
+            return StudentUtils.getStudentMaterialFlag(stu, dateIso);
         }
 
         function updateStudentAttendanceOnly(stu, dateIso, newStatus) {
@@ -4047,22 +3951,16 @@
             showToast(copiado ? 'Lista de ausentes copiada al portapapeles' : 'No se pudo copiar la lista de ausentes');
         }
 
+        function descargarCSVAlumnos(roster, dateIso) {
+            if (!roster || roster.students.length === 0) { showToast('No hay alumnos para exportar'); return; }
+            triggerDownload(StudentUtils.construirCSVAlumnos(roster, dateIso), `alumnos_${roster.label.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`, 'text/csv;charset=utf-8;');
+            showToast('Listado del grupo exportado a CSV');
+        }
+
         function exportGroupRosterCSV() {
             if (!state.activeRosterGroupKey) return;
             const roster = state.rosters[state.activeRosterGroupKey];
-            if (!roster || roster.students.length === 0) { showToast('No hay alumnos para exportar'); return; }
-            const dateIso = state.activeRosterDateIso || getTodayDateKey();
-            const sorted = getSortedStudentsCopy(roster.students);
-            const header = 'Numero,NRE,Alumno,Asistencia_Fecha,Deberes_Fecha,Material_Fecha,Positivos,Faltas,Retrasos,SinDeberes,SinMaterial,Observaciones';
-            const rows = sorted.map((s, idx) => {
-                const att = getStudentAttendanceStatus(s, dateIso);
-                const hw = getStudentHomeworkFlag(s, dateIso) ? 'D' : 'OK';
-                const mat = getStudentMaterialFlag(s, dateIso) ? 'M' : 'OK';
-                return [idx + 1, s.nre || '', s.name, att, hw, mat, s.positives || 0, s.absences || 0, s.delays || 0, s.homeworkFails || 0, s.materialFails || 0, s.note || '']
-                    .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
-            });
-            triggerDownload([header, ...rows].join('\n'), `alumnos_${roster.label.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`, 'text/csv;charset=utf-8;');
-            showToast('Listado del grupo exportado a CSV');
+            descargarCSVAlumnos(roster, state.activeRosterDateIso || getTodayDateKey());
         }
 
         const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
@@ -4765,22 +4663,7 @@
             const groupKey = state.selectedGroupViewKey;
             if (!groupKey) return;
             const roster = state.rosters[groupKey];
-            if (!roster || roster.students.length === 0) {
-                showToast('No hay alumnos para exportar');
-                return;
-            }
-            const dateIso = state.groupsAttendanceDate || getTodayDateKey();
-            const sorted = getSortedStudentsCopy(roster.students);
-            const header = 'Numero,NRE,Alumno,Asistencia_Fecha,Deberes_Fecha,Material_Fecha,Positivos,Faltas,Retrasos,SinDeberes,SinMaterial,Observaciones';
-            const rows = sorted.map((s, idx) => {
-                const att = getStudentAttendanceStatus(s, dateIso);
-                const hw = getStudentHomeworkFlag(s, dateIso) ? 'D' : 'OK';
-                const mat = getStudentMaterialFlag(s, dateIso) ? 'M' : 'OK';
-                return [idx + 1, s.nre || '', s.name, att, hw, mat, s.positives || 0, s.absences || 0, s.delays || 0, s.homeworkFails || 0, s.materialFails || 0, s.note || '']
-                    .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
-            });
-            triggerDownload([header, ...rows].join('\n'), `alumnos_${roster.label.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`, 'text/csv;charset=utf-8;');
-            showToast('Listado del grupo exportado a CSV');
+            descargarCSVAlumnos(roster, state.groupsAttendanceDate || getTodayDateKey());
         }
 
         function addQuickGroupLogFromView() {
@@ -6189,10 +6072,7 @@
         }
 
         function getStudentInitials(name) {
-            const clean = String(name || '').replace(/,/g, ' ').trim();
-            if (!clean) return '--';
-            const parts = clean.split(/\s+/);
-            return parts.slice(0, 2).map(p => p[0]?.toUpperCase() || '').join('');
+            return StudentUtils.getStudentInitials(name);
         }
 
         function renderStudentAvatarHTML(stu, sizeClasses = 'w-7 h-7 text-[10px] rounded-full') {
@@ -6205,30 +6085,15 @@
         }
 
         function normalizePlumierBirthDate(raw) {
-            const val = String(raw || '').trim();
-            if (!val) return '';
-            if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
-            const m = val.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-            if (m) {
-                return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-            }
-            return '';
+            return StudentUtils.normalizePlumierBirthDate(raw);
         }
 
         function formatBirthDateDisplay(isoDate) {
-            if (!isoDate || isoDate.length < 10) return isoDate || '';
-            return `${isoDate.slice(8, 10)}/${isoDate.slice(5, 7)}/${isoDate.slice(0, 4)}`;
+            return StudentUtils.formatBirthDateDisplay(isoDate);
         }
 
         function calculateAgeFromIso(isoDate) {
-            if (!isoDate || isoDate.length < 10) return null;
-            const [y, m, d] = isoDate.split('-').map(Number);
-            if (!y || !m || !d) return null;
-            const today = new Date();
-            let age = today.getFullYear() - y;
-            const monthDiff = (today.getMonth() + 1) - m;
-            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < d)) age--;
-            return age >= 0 && age < 110 ? age : null;
+            return StudentUtils.calculateAgeFromIso(isoDate);
         }
 
         function handlePlumierStudentsCSV(event) {
@@ -6237,45 +6102,13 @@
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
-                    const rawText = e.target.result || '';
-                    const lines = rawText.split(/\r?\n/).filter(l => l.trim().length > 0);
-                    if (lines.length < 2) throw new Error('Archivo CSV vacío');
-
-                    const sep = lines[0].includes(';') ? ';' : ',';
-                    const headers = lines[0].split(sep).map(h =>
-                        h.replace(/^"|"$/g, '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                    );
-
-                    const idxNre = headers.findIndex(h => h === 'NRE');
-                    const idxExp = headers.findIndex(h => h.includes('EXPEDIENTE'));
-                    const idxAp1 = headers.findIndex(h => h === 'APELLIDO 1' || h === 'APELLIDO1');
-                    const idxAp2 = headers.findIndex(h => h === 'APELLIDO 2' || h === 'APELLIDO2');
-                    const idxNom = headers.findIndex(h => h === 'NOMBRE');
-                    const idxGrp = headers.findIndex(h => h === 'GRUPO');
-                    const idxNac = headers.findIndex(h => h.includes('NACIMIENTO'));
-
-                    if (idxNom === -1 || idxAp1 === -1) {
-                        throw new Error('Encabezados de Plumier no reconocidos');
-                    }
+                    const alumnos = StudentUtils.parseCSVPlumierAlumnado(e.target.result || '');
 
                     let addedCount = 0;
                     let updatedCount = 0;
                     let lastGroupKey = null;
 
-                    for (let i = 1; i < lines.length; i++) {
-                        const cols = lines[i].split(sep).map(c => c.replace(/^"|"$/g, '').trim());
-                        const nombre = cols[idxNom] || '';
-                        const ap1 = cols[idxAp1] || '';
-                        const ap2 = idxAp2 !== -1 ? (cols[idxAp2] || '') : '';
-                        if (!nombre && !ap1) continue;
-
-                        const surnames = [ap1, ap2].filter(Boolean).join(' ');
-                        const fullName = surnames ? `${surnames}, ${nombre}` : nombre;
-                        const nre = idxNre !== -1 ? (cols[idxNre] || '') : '';
-                        const expediente = idxExp !== -1 ? (cols[idxExp] || '') : '';
-                        const birthDate = idxNac !== -1 ? normalizePlumierBirthDate(cols[idxNac]) : '';
-                        const groupLabelRaw = (idxGrp !== -1 && cols[idxGrp]) ? cols[idxGrp] : '';
-
+                    alumnos.forEach(({ fullName, nre, expediente, birthDate, groupLabelRaw }) => {
                         const targetGroupLabel = groupLabelRaw || (state.selectedGroupViewKey && state.rosters[state.selectedGroupViewKey]?.label) || 'Grupo Plumier';
                         const groupKey = targetGroupLabel.toLowerCase();
                         const roster = ensureRosterBucket(groupKey, targetGroupLabel);
@@ -6311,7 +6144,7 @@
                             });
                             addedCount++;
                         }
-                    }
+                    });
 
                     Object.values(state.rosters || {}).forEach(r => {
                         if (r && Array.isArray(r.students)) {
@@ -6346,59 +6179,7 @@
         }
 
         function findDuplicateStudentInRoster(targetRoster, stu) {
-            if (!targetRoster || !Array.isArray(targetRoster.students) || !stu) return null;
-            const stuNre = String(stu.nre || '').trim().toLowerCase();
-            const stuId = String(stu.id || '').trim();
-            const stuExp = String(stu.expediente || '').trim().toLowerCase();
-            const stuBirth = String(stu.birthDate || '').trim();
-            const stuName = String(stu.name || '').trim().toLowerCase();
-
-            // 1. Preferentemente por NRE cuando esté disponible
-            if (stuNre) {
-                const byNre = targetRoster.students.find(s => String(s.nre || '').trim().toLowerCase() === stuNre);
-                if (byNre) return { reason: `Ya existe en el grupo de destino un alumno con el mismo NRE (${stu.nre}): ${byNre.name}.`, student: byNre };
-            }
-
-            // 2. Identificador interno exacto
-            if (stuId) {
-                const byId = targetRoster.students.find(s => String(s.id || '').trim() === stuId);
-                if (byId) return { reason: `Este alumno ya se encuentra registrado en el grupo de destino (${byId.name}).`, student: byId };
-            }
-
-            // 3. Expediente (si ambos lo tienen)
-            if (stuExp) {
-                const byExp = targetRoster.students.find(s => String(s.expediente || '').trim().toLowerCase() === stuExp);
-                if (byExp) return { reason: `Ya existe en el grupo de destino un alumno con el mismo número de expediente (${stu.expediente}): ${byExp.name}.`, student: byExp };
-            }
-
-            // 4. Coincidencia exacta de nombre + fecha de nacimiento (evita falsos positivos entre homónimos con distinta fecha de nacimiento)
-            if (stuName && stuBirth) {
-                const byNameAndBirth = targetRoster.students.find(s =>
-                    String(s.name || '').trim().toLowerCase() === stuName &&
-                    String(s.birthDate || '').trim() === stuBirth
-                );
-                if (byNameAndBirth) {
-                    return { reason: `Ya existe en el grupo de destino un alumno con el mismo nombre y fecha de nacimiento (${byNameAndBirth.name}).`, student: byNameAndBirth };
-                }
-            }
-
-            // 5. Si ninguno tiene NRE, expediente ni fecha de nacimiento diferenciadora, comprobar homónimo exacto sin datos que los distingan
-            if (!stuNre && !stuExp && stuName) {
-                const sameNameCandidate = targetRoster.students.find(s => {
-                    if (String(s.name || '').trim().toLowerCase() !== stuName) return false;
-                    const candNre = String(s.nre || '').trim();
-                    const candExp = String(s.expediente || '').trim();
-                    const candBirth = String(s.birthDate || '').trim();
-                    if (candNre || candExp) return false;
-                    if (stuBirth && candBirth && stuBirth !== candBirth) return false;
-                    return true;
-                });
-                if (sameNameCandidate) {
-                    return { reason: `Posible duplicado: ya existe "${sameNameCandidate.name}" en el grupo de destino sin NRE/expediente diferenciador.`, student: sameNameCandidate };
-                }
-            }
-
-            return null;
+            return StudentUtils.findDuplicateStudentInRoster(targetRoster, stu);
         }
 
         function getAvailableTargetGroupsForTransfer(excludeGroupKey) {

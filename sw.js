@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edupaje-v2.23';
+const CACHE_NAME = 'edupaje-v2.24';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const STATIC_ASSETS = [
   './backup-utils.js',
   './schedule-utils.js',
   './appointment-utils.js',
+  './student-utils.js',
   './manifest.json',
   './icon.svg',
   './icon-192.png',
