@@ -1,4 +1,4 @@
-# EduPaje (v2.26 PWA)
+# EduPaje (v2.27 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -42,6 +42,7 @@
   3. **Calificaciones:** resumen y detalle individual del alumno.
   4. **Citas Familias:** Historial completo de entrevistas vinculadas al alumno con acceso directo para revisar o editar acuerdos.
 - **Buscador y filtros:** Localiza rápidamente alumnos con faltas, notas pendientes o anotaciones recientes.
+- **Integridad de calificaciones:** Al cargar o importar una copia se descartan actividades/configs de grupos inexistentes y notas de actividades borradas; al quitar un alumno o trasladarlo se conserva su historial de notas (con confirmación antes de quitarlo).
 
 ### Privacidad y Sincronización
 
@@ -110,6 +111,7 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 
 ## Historial de versiones
 
+- **v2.27:** Integridad de calificaciones: nuevo módulo puro `grade-integrity.js` (con 8 pruebas automatizadas) que sanea referencias al cargar o importar copias (elimina actividades/configs de grupos inexistentes, deduplica IDs y limpia notas de actividades borradas, conservando el historial de alumnos quitados o trasladados). Confirmación al quitar un alumno del grupo y limpieza de actividades al eliminar un grupo vacío. Sin cambios en `localStorage` de datos ni en el formato de copias.
 - **v2.26:** Grupos rediseñado con subpestañas `Listado`, `Calificaciones` y `Diario` (estilo Agenda), con cabecera global del grupo y acciones contextuales por pestaña. La pestaña seleccionada se recuerda. Sin cambios en `localStorage` de datos ni en el formato de copias.
 - **v2.25:** Calificaciones rediseñadas a nivel de grupo (opción cuaderno por actividad): desde Grupos se crea la actividad y se abre “Poner notas” para calificar a todo el alumnado en una sola lista, con guardado conjunto (“Guardar todo”) y resumen actualizado. La ficha del alumno mantiene su detalle individual. Sin cambios en `localStorage` ni en el formato de copias.
 - **v2.24:** Lógica pura de alumnado, CSV Plumier, migraciones y exportación de listados extraída a `student-utils.js` con 12 pruebas automatizadas nuevas. Sin cambios en `localStorage`, en el formato de copias ni en la interfaz.

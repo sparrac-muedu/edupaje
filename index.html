@@ -32,6 +32,8 @@
 
     <!-- Motor de cálculo de calificaciones (funciones puras) -->
     <script src="./grade-engine.js"></script>
+    <!-- Utilidades puras de integridad de calificaciones -->
+    <script src="./grade-integrity.js"></script>
     <!-- Utilidades puras de copias de seguridad (validación/payload) -->
     <script src="./backup-utils.js"></script>
     <!-- Utilidades puras de horario, CSV y fechas lectivas -->
@@ -3671,54 +3673,15 @@
         }
 
         function migrateAllGradeData() {
-            if (!esObjetoPlano(state.gradeConfigs)) state.gradeConfigs = {};
-            if (!Array.isArray(state.gradeActivities)) state.gradeActivities = [];
-            if (!esObjetoPlano(state.gradeValues)) state.gradeValues = {};
-
-            const configsNormalizadas = {};
-            Object.keys(state.gradeConfigs).forEach(key => {
-                const normalizada = normalizarConfigCalificaciones(state.gradeConfigs[key]);
-                configsNormalizadas[String(key).toLowerCase()] = normalizada;
-            });
-            state.gradeConfigs = configsNormalizadas;
-
-            state.gradeActivities = state.gradeActivities
-                .filter(esObjetoPlano)
-                .map(act => {
-                    const periodId = String(act.periodId || '').trim().toUpperCase();
-                    const kind = act.kind === 'task' ? 'task' : 'exam';
-                    const taskMode = ['numeric', 'binary'].includes(act.taskMode) ? act.taskMode : undefined;
-                    return {
-                        id: String(act.id || generarIdUnico()),
-                        groupKey: String(act.groupKey || '').trim().toLowerCase(),
-                        subject: esTextoSimple(act.subject) ? act.subject.trim() : '',
-                        periodId,
-                        kind,
-                        taskMode,
-                        title: esTextoSimple(act.title) ? act.title : '',
-                        date: esFechaISOValida(act.date) ? act.date : '',
-                        weight: (esNumeroSeguro(act.weight) && act.weight > 0) ? act.weight : 1
-                    };
-                })
-                .filter(act => act.groupKey && act.periodId && act.title !== undefined);
-
-            const valoresLimpios = {};
-            Object.keys(state.gradeValues).forEach(studentId => {
-                const mapa = state.gradeValues[studentId];
-                if (!esObjetoPlano(mapa)) return;
-                const limpio = {};
-                Object.keys(mapa).forEach(activityId => {
-                    const entrada = mapa[activityId];
-                    if (!esObjetoPlano(entrada)) return;
-                    const nueva = {};
-                    if (esNumeroSeguro(entrada.value)) nueva.value = entrada.value;
-                    if (['done', 'notDone', 'pending'].includes(entrada.state)) nueva.state = entrada.state;
-                    if (esTextoSimple(entrada.updatedAt)) nueva.updatedAt = entrada.updatedAt;
-                    if (Object.keys(nueva).length > 0) limpio[activityId] = nueva;
-                });
-                if (Object.keys(limpio).length > 0) valoresLimpios[studentId] = limpio;
-            });
-            state.gradeValues = valoresLimpios;
+            const grupoKeysValidos = getAllTeachingGroups().map(g => g.key);
+            const saneado = GradeIntegrity.saneizarDatosCalificaciones({
+                gradeConfigs: state.gradeConfigs,
+                gradeActivities: state.gradeActivities,
+                gradeValues: state.gradeValues
+            }, grupoKeysValidos, { generarId: generarIdUnico });
+            state.gradeConfigs = saneado.gradeConfigs;
+            state.gradeActivities = saneado.gradeActivities;
+            state.gradeValues = saneado.gradeValues;
 
             Object.keys(state.rosters || {}).forEach(groupKey => ensureGradeConfigForGroup(groupKey));
         }
@@ -4020,6 +3983,9 @@
             if (!state.activeRosterGroupKey) return;
             const roster = state.rosters[state.activeRosterGroupKey];
             if (!roster) return;
+            const alumno = roster.students.find(s => s.id === studentId);
+            if (!alumno) return;
+            if (!confirm(`¿Quitar a «${alumno.name}» del grupo? Se conservará su historial de calificaciones.`)) return;
             roster.students = roster.students.filter(s => s.id !== studentId);
             if (state.editingNoteStudentId === studentId) closeStudentNoteEditor();
             saveToStorage();
@@ -4586,6 +4552,14 @@
             const target = groups.find(g => g.key === groupKey);
             if (!target || target.fromSchedule || target.students.length > 0) return;
             delete state.rosters[groupKey];
+            const limpio = GradeIntegrity.limpiarActividadesPorGrupo({
+                gradeConfigs: state.gradeConfigs,
+                gradeActivities: state.gradeActivities,
+                gradeValues: state.gradeValues
+            }, groupKey);
+            state.gradeConfigs = limpio.gradeConfigs;
+            state.gradeActivities = limpio.gradeActivities;
+            state.gradeValues = limpio.gradeValues;
             if (state.selectedGroupViewKey === groupKey) state.selectedGroupViewKey = null;
             saveToStorage();
             renderGroupsView();
@@ -4724,6 +4698,9 @@
         function removeViewStudentFromRoster(studentId) {
             const groupKey = state.selectedGroupViewKey;
             if (!groupKey || !state.rosters[groupKey]) return;
+            const alumno = state.rosters[groupKey].students.find(s => s.id === studentId);
+            if (!alumno) return;
+            if (!confirm(`¿Quitar a «${alumno.name}» del grupo? Se conservará su historial de calificaciones.`)) return;
             state.rosters[groupKey].students = state.rosters[groupKey].students.filter(s => s.id !== studentId);
             if (state.editingViewNoteStudentId === studentId) state.editingViewNoteStudentId = null;
             saveToStorage();
