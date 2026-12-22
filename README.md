@@ -1,4 +1,4 @@
-# EduPaje (v2.19 PWA)
+# EduPaje (v2.21 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -89,8 +89,9 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 - `grade-engine.js`: Motor puro de cálculo de calificaciones, usado por `index.html`.
 - `manifest.json`: Metadatos e iconos para la instalación como PWA.
 - `sw.js`: *Service Worker* encargado de la caché *offline* y la detección de nuevas versiones.
+- `backup-utils.js`: Utilidades puras de copias de seguridad (validación y construcción de payloads).
 - `icon.svg`, `icon-192.png`, `icon-512.png`: Iconos de la aplicación.
-- `tests/`: Pruebas automatizadas (actualmente del motor de calificaciones).
+- `tests/`: Pruebas automatizadas del motor de calificaciones y de copias de seguridad.
 
 ### Pruebas
 
@@ -101,6 +102,8 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 
 ## Historial de versiones
 
+- **v2.21:** Versionado de esquema en copias JSON y Google Drive (`schemaVersion: 2`, compatible con copias anteriores sin ese campo) y rechazo claro de copias con versión futura. Se mantiene `version: '2.1'` y la estructura existente de datos.
+- **v2.20:** Copias de seguridad: lógica pura extraída a `backup-utils.js` y 10 pruebas automatizadas nuevas (validación, compatibilidad con copias antiguas, payloads y normalización de calificaciones). Sin cambios en el formato de datos.
 - **v2.19:** Refactor interno de copias de seguridad/sincronización: se unifica la construcción y aplicación de copias JSON y Google Drive para evitar duplicación. Sin cambios en el formato de datos.
 - **v2.18:** Dependencias CDN fijadas por versión (Tailwind y Lucide) y caché del service worker alineada, para evitar cambios inesperados y mejorar la carga offline. Sin cambios en datos.
 - **v2.17:** Aviso visible cuando falla el guardado local (por ejemplo, por falta de espacio o almacenamiento bloqueado) y estado del último guardado correcto en Ajustes > Copia de seguridad. Sin cambios en el formato de datos.

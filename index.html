@@ -32,6 +32,8 @@
 
     <!-- Motor de cálculo de calificaciones (funciones puras) -->
     <script src="./grade-engine.js"></script>
+    <!-- Utilidades puras de copias de seguridad (validación/payload) -->
+    <script src="./backup-utils.js"></script>
 
     <!-- Google Identity Services (OAuth 2.0 para Google Drive appDataFolder) -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -1620,220 +1622,38 @@
             }
         }
 
+        const BackupUtilsRef = (typeof BackupUtils !== 'undefined') ? BackupUtils : null;
         function esObjetoPlano(valor) {
-            return valor !== null && typeof valor === 'object' && !Array.isArray(valor);
+            return BackupUtilsRef ? BackupUtilsRef.esObjetoPlano(valor) : (typeof valor === 'object' && valor !== null && !Array.isArray(valor));
         }
-
-        function esTextoSimple(valor) {
-            return typeof valor === 'string';
+        function esTextoSimple(valor) { return BackupUtilsRef ? BackupUtilsRef.esTextoSimple(valor) : typeof valor === 'string'; }
+        function esNumeroSeguro(valor) { return typeof valor === 'number' && Number.isFinite(valor); }
+        function esFechaISOValida(valor) { return esTextoSimple(valor) && /^\d{4}-\d{2}-\d{2}$/.test(valor); }
+        function prepararCopiaParaValidar(datos) {
+            if (BackupUtilsRef) return BackupUtilsRef.prepararCopiaParaValidar(datos);
+            return { datos, motivo: esObjetoPlano(datos) ? '' : 'el archivo no contiene un objeto JSON' };
         }
-
-        function esHoraValida(valor) {
-            return esTextoSimple(valor) && /^([01]\d|2[0-3]):[0-5]\d$/.test(valor);
-        }
-
-        function esFechaISOValida(valor) {
-            return esTextoSimple(valor) && /^\d{4}-\d{2}-\d{2}$/.test(valor);
-        }
-
-        function esFranjaValida(franja) {
-            return esObjetoPlano(franja)
-                && esTextoSimple(franja.id) && franja.id.trim() !== ''
-                && Object.prototype.hasOwnProperty.call(DAY_NAMES_FULL, franja.day)
-                && esHoraValida(franja.start) && esHoraValida(franja.end)
-                && timeToMinutes(franja.end) > timeToMinutes(franja.start)
-                && esTextoSimple(franja.type) && esTextoSimple(franja.title)
-                && esTextoSimple(franja.group) && esTextoSimple(franja.room);
-        }
-
-        function esTareaValida(tarea) {
-            return esObjetoPlano(tarea)
-                && esTextoSimple(tarea.id) && tarea.id.trim() !== ''
-                && esTextoSimple(tarea.text)
-                && typeof tarea.done === 'boolean'
-                && ['slot', 'date', 'group'].includes(tarea.scope)
-                && (tarea.targetDate === null || esFechaISOValida(tarea.targetDate));
-        }
-
-        function esEntradaLogValida(entrada) {
-            return esObjetoPlano(entrada)
-                && esTextoSimple(entrada.id) && entrada.id.trim() !== ''
-                && esTextoSimple(entrada.text)
-                && esFechaISOValida(entrada.date)
-                && esTextoSimple(entrada.day)
-                && esHoraValida(entrada.start);
-        }
-
-        function esAlumnoValido(alumno) {
-            return esObjetoPlano(alumno)
-                && esTextoSimple(alumno.id) && alumno.id.trim() !== ''
-                && esTextoSimple(alumno.name) && alumno.name.trim() !== ''
-                && (alumno.daily === undefined || esObjetoPlano(alumno.daily))
-                && (alumno.homeworkDaily === undefined || esObjetoPlano(alumno.homeworkDaily))
-                && (alumno.materialsDaily === undefined || esObjetoPlano(alumno.materialsDaily))
-                && (alumno.logs === undefined || Array.isArray(alumno.logs))
-                && (alumno.groupHistory === undefined || Array.isArray(alumno.groupHistory));
-        }
-
-        function esGrupoValido(grupo) {
-            return esObjetoPlano(grupo)
-                && (grupo.label === undefined || esTextoSimple(grupo.label))
-                && Array.isArray(grupo.students)
-                && grupo.students.every(esAlumnoValido);
-        }
-
-        function esCitaValida(cita) {
-            return esObjetoPlano(cita)
-                && esTextoSimple(cita.id) && cita.id.trim() !== ''
-                && esFechaISOValida(cita.date)
-                && esHoraValida(cita.start) && esHoraValida(cita.end)
-                && timeToMinutes(cita.end) > timeToMinutes(cita.start)
-                && ['studentName', 'group', 'studentId', 'studentNre', 'attendee', 'room', 'topic', 'notes']
-                    .every(campo => cita[campo] === undefined || esTextoSimple(cita[campo]))
-                && (cita.done === undefined || typeof cita.done === 'boolean');
-        }
-
-        function esEventoCalendarioValido(evento) {
-            return esObjetoPlano(evento)
-                && esFechaISOValida(evento.date)
-                && esTextoSimple(evento.type) && esTextoSimple(evento.title);
-        }
-
-        function esScheduleValido(valor) {
-            return Array.isArray(valor) && valor.every(esFranjaValida);
-        }
-
-        function esMapaTareasValido(valor) {
-            return esObjetoPlano(valor) && Object.values(valor)
-                .every(lista => Array.isArray(lista) && lista.every(esTareaValida));
-        }
-
-        function esConfigCalificacionesValida(config) {
-            if (!esObjetoPlano(config)) return false;
-            if (config.id !== undefined && !esTextoSimple(config.id)) return false;
-            if (config.scale !== undefined) {
-                if (!esObjetoPlano(config.scale) || !esNumeroSeguro(config.scale.min) || !esNumeroSeguro(config.scale.max)) return false;
-                if (config.scale.max <= config.scale.min) return false;
-            }
-            if (config.decimals !== undefined && (!Number.isInteger(config.decimals) || config.decimals < 0 || config.decimals > 4)) return false;
-            if (config.rounding !== undefined && !['halfUp', 'halfEven', 'floor', 'ceil'].includes(config.rounding)) return false;
-            if (config.taskMode !== undefined && !['numeric', 'binary'].includes(config.taskMode)) return false;
-            if (config.weights !== undefined) {
-                if (!esObjetoPlano(config.weights)) return false;
-                if (config.weights.exams !== undefined && (!esNumeroSeguro(config.weights.exams) || config.weights.exams < 0)) return false;
-                if (config.weights.tasks !== undefined && (!esNumeroSeguro(config.weights.tasks) || config.weights.tasks < 0)) return false;
-                if (config.weights.periods !== undefined && !esObjetoPlano(config.weights.periods)) return false;
-            }
-            if (config.taskForgiveness !== undefined && !esObjetoPlano(config.taskForgiveness)) return false;
-            if (config.recoveryRules !== undefined && !esObjetoPlano(config.recoveryRules)) return false;
-            return true;
-        }
-
-        function esMapaConfigsCalificacionesValido(valor) {
-            return esObjetoPlano(valor) && Object.values(valor).every(esConfigCalificacionesValida);
-        }
-
-        function esActividadCalificacionValida(actividad) {
-            return esObjetoPlano(actividad)
-                && esTextoSimple(actividad.id) && actividad.id.trim() !== ''
-                && esTextoSimple(actividad.groupKey) && actividad.groupKey.trim() !== ''
-                && esTextoSimple(actividad.periodId) && actividad.periodId.trim() !== ''
-                && ['exam', 'task'].includes(actividad.kind)
-                && (actividad.taskMode === undefined || ['numeric', 'binary'].includes(actividad.taskMode))
-                && esTextoSimple(actividad.title)
-                && (actividad.date === undefined || actividad.date === '' || esFechaISOValida(actividad.date))
-                && (actividad.weight === undefined || (esNumeroSeguro(actividad.weight) && actividad.weight > 0))
-                && (actividad.subject === undefined || esTextoSimple(actividad.subject));
-        }
-
-        function esListaActividadesCalificacionValida(valor) {
-            return Array.isArray(valor) && valor.every(esActividadCalificacionValida);
-        }
-
-        function esValorCalificacionValido(valor) {
-            if (!esObjetoPlano(valor)) return false;
-            if (valor.value !== undefined && valor.value !== null && !esNumeroSeguro(valor.value)) return false;
-            if (valor.state !== undefined && !['done', 'notDone', 'pending'].includes(valor.state)) return false;
-            if (valor.updatedAt !== undefined && !esTextoSimple(valor.updatedAt)) return false;
-            return true;
-        }
-
-        function esMapaValoresCalificacionValido(valor) {
-            if (!esObjetoPlano(valor)) return false;
-            return Object.values(valor).every(mapaAlumno => esObjetoPlano(mapaAlumno)
-                && Object.values(mapaAlumno).every(esValorCalificacionValido));
-        }
-
-        function esMapaLogsValido(valor) {
-            return esObjetoPlano(valor) && Object.values(valor)
-                .every(lista => Array.isArray(lista) && lista.every(esEntradaLogValida));
-        }
-
-        function esMapaGruposValido(valor) {
-            return esObjetoPlano(valor) && Object.values(valor).every(esGrupoValido);
-        }
-
-        function esListaCitasValida(valor) {
-            return Array.isArray(valor) && valor.every(esCitaValida);
-        }
-
-        function esListaEventosValida(valor) {
-            return Array.isArray(valor) && valor.every(esEventoCalendarioValido);
-        }
-
-        function esMapaDeListas(valor, validadorItem) {
-            return esObjetoPlano(valor) && Object.values(valor)
-                .every(lista => Array.isArray(lista) && lista.every(validadorItem));
-        }
-
-        function esScheduleCargable(valor) {
-            return Array.isArray(valor) && valor.every(esObjetoPlano);
-        }
-
-        function esMapaGruposCargable(valor) {
-            return esObjetoPlano(valor) && Object.values(valor)
-                .every(grupo => esObjetoPlano(grupo) && Array.isArray(grupo.students));
-        }
-
-        function esListaActividadesCargable(valor) {
-            return Array.isArray(valor) && valor.every(esObjetoPlano);
-        }
-
-        function esMapaValoresCalificacionCargable(valor) {
-            if (!esObjetoPlano(valor)) return false;
-            return Object.values(valor).every(mapaAlumno => esObjetoPlano(mapaAlumno));
-        }
-
-        function esNumeroSeguro(valor) {
-            return typeof valor === 'number' && Number.isFinite(valor);
-        }
-
         function validarCopiaSeguridad(datos) {
-            if (!esObjetoPlano(datos)) return 'el archivo no contiene un objeto JSON';
-            const secciones = [
-                ['schedule', esScheduleValido, 'el horario no es válido'],
-                ['tasks', esMapaTareasValido, 'los recordatorios no son válidos'],
-                ['sessionLogs', esMapaLogsValido, 'el diario de sesiones no es válido'],
-                ['rosters', esMapaGruposValido, 'los grupos y el alumnado no son válidos'],
-                ['appointments', esListaCitasValida, 'las citas no son válidas'],
-                ['calendarEvents', esListaEventosValida, 'el calendario no es válido']
-            ];
-            for (const [clave, validador, motivo] of secciones) {
-                if (!Object.prototype.hasOwnProperty.call(datos, clave)) return `falta la sección ${clave}`;
-                if (!validador(datos[clave])) return motivo;
-            }
-            if (datos.settings !== undefined && !esObjetoPlano(datos.settings)) return 'las preferencias no son válidas';
-            const opcionales = [
-                ['gradeConfigs', esMapaConfigsCalificacionesValido, 'la configuración de calificaciones no es válida'],
-                ['gradeActivities', esListaActividadesCalificacionValida, 'las actividades de evaluación no son válidas'],
-                ['gradeValues', esMapaValoresCalificacionValido, 'las calificaciones no son válidas']
-            ];
-            for (const [clave, validador, motivo] of opcionales) {
-                if (Object.prototype.hasOwnProperty.call(datos, clave) && !validador(datos[clave])) return motivo;
-            }
-            return '';
+            return BackupUtilsRef ? BackupUtilsRef.validarCopiaSeguridad(datos) : 'no se pudo validar la copia';
         }
-
+        function describirCopiaSeguridad(datos) {
+            return BackupUtilsRef ? BackupUtilsRef.describirCopiaSeguridad(datos) : 'copia';
+        }
+        function normalizarSeccionesCalificaciones(datos) {
+            return BackupUtilsRef ? BackupUtilsRef.normalizarSeccionesCalificaciones(datos) : {
+                gradeConfigs: esMapaConfigsCalificacionesValido(datos && datos.gradeConfigs) ? datos.gradeConfigs : {},
+                gradeActivities: esListaActividadesCalificacionValida(datos && datos.gradeActivities) ? datos.gradeActivities : [],
+                gradeValues: esMapaValoresCalificacionValido(datos && datos.gradeValues) ? datos.gradeValues : {}
+            };
+        }
+        function esScheduleCargable(valor) { return BackupUtilsRef ? BackupUtilsRef.esScheduleCargable(valor) : Array.isArray(valor); }
+        function esMapaGruposCargable(valor) { return BackupUtilsRef ? BackupUtilsRef.esMapaGruposCargable(valor) : esObjetoPlano(valor); }
+        function esListaActividadesCargable(valor) { return BackupUtilsRef ? BackupUtilsRef.esListaActividadesCargable(valor) : Array.isArray(valor); }
+        function esMapaValoresCalificacionCargable(valor) { return BackupUtilsRef ? BackupUtilsRef.esMapaValoresCalificacionCargable(valor) : esObjetoPlano(valor); }
+        function esMapaDeListas(valor, validadorItem) { return BackupUtilsRef ? BackupUtilsRef.esMapaDeListas(valor, validadorItem) : (esObjetoPlano(valor) && Object.values(valor).every(lista => Array.isArray(lista) && lista.every(validadorItem))); }
+        function esMapaConfigsCalificacionesValido(valor) { return BackupUtilsRef ? BackupUtilsRef.esMapaConfigsCalificacionesValido(valor) : esObjetoPlano(valor); }
+        function esListaActividadesCalificacionValida(valor) { return BackupUtilsRef ? BackupUtilsRef.esListaActividadesCalificacionValida(valor) : Array.isArray(valor); }
+        function esMapaValoresCalificacionValido(valor) { return BackupUtilsRef ? BackupUtilsRef.esMapaValoresCalificacionValido(valor) : esObjetoPlano(valor); }
         function leerClaveStorage(clave, validador, valorPorDefecto, etiqueta) {
             try {
                 const raw = localStorage.getItem(clave);
@@ -2796,6 +2616,7 @@
         }
 
         function construirPayloadExportacion() {
+            if (BackupUtilsRef) return BackupUtilsRef.construirPayloadExportacion({ ...obtenerDatosCopia(), settings: state.settings });
             return {
                 app: 'EduPaje',
                 version: '2.1',
@@ -2806,6 +2627,7 @@
         }
 
         function construirPayloadSincronizacionDrive() {
+            if (BackupUtilsRef) return BackupUtilsRef.construirPayloadSincronizacionDrive({ ...obtenerDatosCopia(), settings: state.settings });
             return {
                 app: 'EduPaje',
                 version: '2.1',
@@ -2819,15 +2641,6 @@
             };
         }
 
-        function describirCopiaSeguridad(datos) {
-            return [
-                `${datos.schedule.length} franjas`,
-                `${Object.keys(datos.rosters).length} grupos`,
-                `${datos.appointments.length} citas`,
-                `${datos.calendarEvents.length} eventos`
-            ].join(', ');
-        }
-
         function aplicarDatosCopia(datos) {
             state.schedule = datos.schedule;
             state.tasks = datos.tasks;
@@ -2836,9 +2649,10 @@
             migrateAllRostersData(state.rosters);
             state.appointments = datos.appointments;
             state.calendarEvents = datos.calendarEvents;
-            state.gradeConfigs = esMapaConfigsCalificacionesValido(datos.gradeConfigs) ? datos.gradeConfigs : {};
-            state.gradeActivities = esListaActividadesCalificacionValida(datos.gradeActivities) ? datos.gradeActivities : [];
-            state.gradeValues = esMapaValoresCalificacionValido(datos.gradeValues) ? datos.gradeValues : {};
+            const cal = normalizarSeccionesCalificaciones(datos);
+            state.gradeConfigs = cal.gradeConfigs;
+            state.gradeActivities = cal.gradeActivities;
+            state.gradeValues = cal.gradeValues;
             migrateAllGradeData();
         }
 
@@ -2860,8 +2674,10 @@
                     } catch (parseError) {
                         throw new Error('el JSON está corrupto');
                     }
-                    const motivo = validarCopiaSeguridad(datos);
+                    const preparada = prepararCopiaParaValidar(datos);
+                    const motivo = preparada.motivo || validarCopiaSeguridad(preparada.datos);
                     if (motivo) throw new Error(motivo);
+                    datos = preparada.datos;
                     const resumen = describirCopiaSeguridad(datos);
                     if (!confirm(`La copia contiene ${resumen}. Al restaurar se sustituirán horario, tareas, diarios, grupos, citas, calendario y calificaciones actuales. ¿Continuar?`)) {
                         showToast('Importación cancelada; no se han modificado los datos');
@@ -4431,12 +4247,14 @@
                     headers: { Authorization: `Bearer ${state.googleAccessToken}` }
                 });
                 if (!res.ok) throw new Error(`Error descargando (${res.status})`);
-                const data = await res.json();
-                const motivo = validarCopiaSeguridad(data);
+                const dataOriginal = await res.json();
+                const preparada = prepararCopiaParaValidar(dataOriginal);
+                const motivo = preparada.motivo || validarCopiaSeguridad(preparada.datos);
                 if (motivo) {
                     showToast(`Descarga rechazada: ${motivo}`);
                     return;
                 }
+                const data = preparada.datos;
                 const resumen = describirCopiaSeguridad(data);
                 const fechaCopia = data.syncedAt ? ` (copia del ${String(data.syncedAt).slice(0, 10)})` : '';
                 if (!confirm(`La copia de Google Drive contiene ${resumen}${fechaCopia}. Al restaurar se sustituirán horario, tareas, diarios, grupos, citas, calendario y calificaciones actuales. ¿Continuar?`)) {
