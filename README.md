@@ -1,4 +1,4 @@
-# EduPaje (v2.24 PWA)
+# EduPaje (v2.26 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -30,12 +30,17 @@
 
 ### Grupos y Seguimiento de Alumnado
 
-- **Vista dedicada por grupo:** Selector rápido entre tus distintos grupos docentes.
+- **Vista dedicada por grupo:** Selector rápido entre grupos y cabecera global del grupo siempre visible.
+- **Subpestañas por grupo (como en Agenda):** `Listado`, `Calificaciones` y `Diario`, con contadores y recordando la pestaña seleccionada al cambiar de grupo.
+  - **Listado:** control diario (fecha, P/F/R/D/M), buscador/filtros y acciones de alumnado (CSV Plumier, fotos ZIP, pegar lista, `+ Cita`, copiar ausentes, exportar CSV).
+  - **Calificaciones:** actividades del grupo, “Poner notas” para todo el alumnado y resumen por evaluación/nota final.
+  - **Diario:** diario del grupo y recordatorios pendientes del grupo.
 - **Control de asistencia y participación:** Registro ágil diario con estados (`P` Presente, `F` Falta, `R` Retraso, `D` Sin deberes) y contador de positivos (`+1`).
-- **Ficha individual de alumno:** Accesible pulsando sobre el nombre en *Grupos* o en el pase de lista rápido, con métricas acumuladas, botón directo `+ Citar familia` y tres pestañas internas:
+- **Ficha individual de alumno:** Accesible pulsando sobre el nombre en *Grupos* o en el pase de lista rápido, con métricas acumuladas, botón directo `+ Citar familia` y pestañas internas:
   1. **Bitácora y Datos:** Observación fija visible en lista, datos de contacto familiar y entradas cronológicas categorizadas (*Seguimiento*, *Académico*, *Incidencia* o *Familia*).
   2. **Asistencia:** Desglose por fechas exactas de todas las faltas, retrasos y días sin deberes.
-  3. **Citas Familias:** Historial completo de entrevistas vinculadas al alumno con acceso directo para revisar o editar acuerdos.
+  3. **Calificaciones:** resumen y detalle individual del alumno.
+  4. **Citas Familias:** Historial completo de entrevistas vinculadas al alumno con acceso directo para revisar o editar acuerdos.
 - **Buscador y filtros:** Localiza rápidamente alumnos con faltas, notas pendientes o anotaciones recientes.
 
 ### Privacidad y Sincronización
@@ -105,6 +110,8 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 
 ## Historial de versiones
 
+- **v2.26:** Grupos rediseñado con subpestañas `Listado`, `Calificaciones` y `Diario` (estilo Agenda), con cabecera global del grupo y acciones contextuales por pestaña. La pestaña seleccionada se recuerda. Sin cambios en `localStorage` de datos ni en el formato de copias.
+- **v2.25:** Calificaciones rediseñadas a nivel de grupo (opción cuaderno por actividad): desde Grupos se crea la actividad y se abre “Poner notas” para calificar a todo el alumnado en una sola lista, con guardado conjunto (“Guardar todo”) y resumen actualizado. La ficha del alumno mantiene su detalle individual. Sin cambios en `localStorage` ni en el formato de copias.
 - **v2.24:** Lógica pura de alumnado, CSV Plumier, migraciones y exportación de listados extraída a `student-utils.js` con 12 pruebas automatizadas nuevas. Sin cambios en `localStorage`, en el formato de copias ni en la interfaz.
 - **v2.23:** Lógica pura de citas y agenda extraída a `appointment-utils.js` con 9 pruebas automatizadas nuevas (filtros, orden, solapes, huecos y formatos de fecha). Sin cambios en `localStorage`, en el formato de copias ni en la interfaz.
 - **v2.22:** Lógica de horario, importación/exportación CSV y fechas lectivas extraída a `schedule-utils.js` con 9 pruebas automatizadas nuevas. Sin cambios en `localStorage`, en el formato de copias ni en la interfaz.

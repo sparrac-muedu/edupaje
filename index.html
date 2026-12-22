@@ -1208,6 +1208,95 @@
         </div>
     </div>
 
+    <!-- MODAL 11B: NUEVA ACTIVIDAD EVALUABLE (A NIVEL DE GRUPO) -->
+    <div id="modal-grade-activity" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] w-full max-w-lg rounded-2xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-start justify-between gap-2 mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-[#0F172A] dark:text-white">Nueva actividad del grupo</h3>
+                    <p id="grade-activity-group-label" class="text-xs text-[#475569] dark:text-gray-400">Grupo</p>
+                </div>
+                <button onclick="closeModal('modal-grade-activity')" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white bg-slate-100 dark:bg-[#1A1D24]">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="grade-activity-form" onsubmit="saveGroupGradeActivityFromModal(event)" class="space-y-3">
+                <input type="hidden" id="grp-grade-group-key">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <label class="block">
+                        <span class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Periodo</span>
+                        <select id="grp-grade-period" onchange="actualizarControlesNuevaActividadGrupo()" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
+                            <option value="E1">E1 · 1.ª evaluación</option>
+                            <option value="E2">E2 · 2.ª evaluación</option>
+                            <option value="E3">E3 · 3.ª evaluación</option>
+                            <option value="R1">R1 · Recuperación 1.ª</option>
+                            <option value="R2">R2 · Recuperación 2.ª</option>
+                            <option value="R3">R3 · Recuperación 3.ª</option>
+                            <option value="RF">RF · Recuperación final</option>
+                        </select>
+                    </label>
+                    <label class="block">
+                        <span class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Tipo</span>
+                        <select id="grp-grade-kind" onchange="actualizarControlesNuevaActividadGrupo()" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <option value="exam">Examen</option>
+                            <option value="task">Tarea</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <label class="block">
+                        <span class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Modalidad de tarea</span>
+                        <select id="grp-grade-task-mode" disabled class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <option value="binary">Hecha / no hecha</option>
+                            <option value="numeric">Numérica</option>
+                        </select>
+                    </label>
+                    <label class="block">
+                        <span class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Fecha (opcional)</span>
+                        <input type="date" id="grp-grade-date" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
+                    </label>
+                </div>
+                <p id="grp-grade-mode-help" class="text-[10px] text-[#475569] dark:text-gray-400">La modalidad solo se usa cuando el tipo es Tarea.</p>
+                <label class="block">
+                    <span class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Título de la actividad</span>
+                    <input type="text" id="grp-grade-title" required placeholder="Ej. Examen tema 3 / Cuaderno / Recuperación E1" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
+                </label>
+                <p class="text-[10px] text-[#475569] dark:text-gray-400">La tarea binaria usa el margen configurado por evaluación.</p>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modal-grade-activity')" class="px-3 py-2 rounded-lg text-xs font-medium text-[#475569] dark:text-gray-400">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white">Crear actividad</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 11C: PONER NOTAS DE UNA ACTIVIDAD (TODO EL GRUPO) -->
+    <div id="modal-grade-entry" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] w-full max-w-2xl rounded-2xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col">
+            <div class="flex items-start justify-between gap-2 mb-3 shrink-0">
+                <div class="min-w-0">
+                    <h3 class="text-base font-bold text-[#0F172A] dark:text-white">Poner notas</h3>
+                    <p id="grade-entry-subtitle" class="text-xs text-[#475569] dark:text-gray-400 truncate">Actividad · Grupo</p>
+                </div>
+                <button onclick="closeModal('modal-grade-entry')" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white bg-slate-100 dark:bg-[#1A1D24] shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="grade-entry-meta" class="mb-3 shrink-0"></div>
+            <div id="grade-entry-body" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-3 border-t border-[#E2E8F0] dark:border-[#1E222A] shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="grade-entry-dirty" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">Cambios sin guardar</span>
+                    <span id="grade-entry-count" class="text-[11px] text-[#475569] dark:text-gray-400"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeModal('modal-grade-entry')" class="px-3 py-2 rounded-lg text-xs font-medium text-[#475569] dark:text-gray-400">Cerrar</button>
+                    <button type="button" onclick="saveAllGradeEntries()" class="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white">Guardar todo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL 10: CAMBIAR DE GRUPO DE UN ALUMNO -->
     <div id="modal-student-transfer" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
         <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] w-full max-w-md rounded-2xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
@@ -1417,6 +1506,7 @@
             calendarSelectedDate: '',
             appointmentListFilter: 'upcoming',
             activeStudentProfile: null,
+            activeGradeEntry: null,
             studentProfileTab: 'logs',
             isDemoMode: false,
             demoMinutes: 637,
@@ -1432,7 +1522,7 @@
             groupsSearchQuery: '',
             groupsFilterMode: 'all',
             editingViewNoteStudentId: null,
-            groupsGradesMode: false,
+            groupsSubView: 'list',
             notifiedSessions: {},
             deferredInstallPrompt: null,
             waitingServiceWorker: null
@@ -1702,6 +1792,7 @@
             const temaGuardado = leerTextoStorage('aulahub_theme', 'el tema');
             if (temaGuardado) state.settings.theme = temaGuardado;
             state.settings.sidebarCollapsed = state.settings.sidebarCollapsed === true;
+            state.groupsSubView = ['list', 'grades', 'diary'].includes(state.settings.groupsSubView) ? state.settings.groupsSubView : (state.groupsSubView || 'list');
             if (state.settings.plumierUrl === 'https://plumierxxi.murciaeduca.es/') state.settings.plumierUrl = DEFAULT_SETTINGS.plumierUrl;
             if (state.settings.redarUrl === 'https://redar.murciaeduca.es/') state.settings.redarUrl = DEFAULT_SETTINGS.redarUrl;
         }
@@ -1733,6 +1824,7 @@
 
         function saveToStorage() {
             try {
+                state.settings.groupsSubView = ['list', 'grades', 'diary'].includes(state.groupsSubView) ? state.groupsSubView : 'list';
                 localStorage.setItem('aulahub_schedule', JSON.stringify(state.schedule));
                 localStorage.setItem('aulahub_settings', JSON.stringify(state.settings));
                 localStorage.setItem('aulahub_overrides', JSON.stringify(state.overrides));
@@ -4712,8 +4804,11 @@
             showToast('Recordatorio añadido al grupo');
         }
 
-        function toggleGroupsGradesMode() {
-            state.groupsGradesMode = !state.groupsGradesMode;
+        function setGroupsSubView(view) {
+            const next = ['list', 'grades', 'diary'].includes(view) ? view : 'list';
+            state.groupsSubView = next;
+            if (state.settings && typeof state.settings === 'object') state.settings.groupsSubView = next;
+            saveToStorage();
             renderGroupsView();
         }
 
@@ -4801,18 +4896,89 @@
             return labels[periodId] || periodId;
         }
 
+        function contarNotasPuestasActividad(activityId, studentIds) {
+            const ids = Array.isArray(studentIds) ? studentIds : [];
+            return ids.reduce((acc, sid) => {
+                const entrada = getStudentGradeValue(sid, activityId);
+                if (!entrada) return acc;
+                const tieneNumero = entrada.value !== null && entrada.value !== undefined && entrada.value !== '';
+                const tieneEstado = entrada.state && entrada.state !== 'pending';
+                return acc + ((tieneNumero || tieneEstado) ? 1 : 0);
+            }, 0);
+        }
+
         function renderGradesTableForGroup(groupKey, students) {
             const config = getGradeConfigForGroup(groupKey);
             const activities = getGroupGradeActivities(groupKey);
-            if (activities.length === 0) {
-                return `
-                    <div class="bg-violet-50/60 dark:bg-violet-950/20 border border-violet-200 dark:border-violet-800/50 rounded-xl p-4 space-y-2">
-                        <p class="text-xs font-semibold text-violet-800 dark:text-violet-300">No hay actividades de evaluación en este grupo.</p>
-                        <p class="text-[11px] text-[#475569] dark:text-gray-400">Abre la ficha de un alumno y usa la pestaña <strong>Calificaciones</strong> para crear exámenes o tareas. Los criterios del grupo (pesos, margen y redondeo) se configuran con el botón <strong>Criterios</strong>.</p>
+            const listaAlumnos = Array.isArray(students) ? students : [];
+            const studentIds = listaAlumnos.map(s => s.id);
+
+            const actividadesOrdenadas = activities.slice().sort((a, b) => {
+                const ordenPeriodo = { E1: 1, R1: 2, E2: 3, R2: 4, E3: 5, R3: 6, RF: 7 };
+                const pa = ordenPeriodo[a.periodId] || 99;
+                const pb = ordenPeriodo[b.periodId] || 99;
+                if (pa !== pb) return pa - pb;
+                const da = a.date || '';
+                const db = b.date || '';
+                if (da !== db) return da.localeCompare(db);
+                return (a.title || '').localeCompare(b.title || '', 'es');
+            });
+
+            const listaActividadesHtml = actividadesOrdenadas.length === 0
+                ? `
+                    <div class="bg-violet-50/60 dark:bg-violet-950/20 border border-violet-200 dark:border-violet-800/50 rounded-xl p-4 space-y-3">
+                        <div>
+                            <p class="text-xs font-semibold text-violet-800 dark:text-violet-300">No hay actividades de evaluación en este grupo.</p>
+                            <p class="text-[11px] text-[#475569] dark:text-gray-400 mt-1">Crea la primera actividad y luego podrás poner las notas de todo el alumnado desde aquí.</p>
+                        </div>
+                        <button type="button" onclick="openGroupGradeActivityModal(${valorJSParaAtributo(groupKey)})" class="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white inline-flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Nueva actividad</span>
+                        </button>
+                    </div>
+                `
+                : `
+                    <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block">Actividades del grupo</span>
+                                <p class="text-[10px] text-[#475569] dark:text-gray-400">Pulsa una actividad para poner o revisar las notas de todo el alumnado.</p>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            ${actividadesOrdenadas.map(act => {
+                                const puestas = contarNotasPuestasActividad(act.id, studentIds);
+                                const total = studentIds.length;
+                                const completa = total > 0 && puestas >= total;
+                                const badgeClase = completa
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                                    : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
+                                const tipoClase = act.kind === 'exam' ? 'bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA]' : 'bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300';
+                                return `
+                                    <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-2.5 py-2 flex items-center gap-2">
+                                        <button type="button" onclick="openGradeEntryModal(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(act.id)})" class="flex-1 min-w-0 text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 rounded-lg">
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${tipoClase}">${act.kind === 'exam' ? 'Examen' : 'Tarea'}</span>
+                                                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-[#1A1D24] text-[#475569] dark:text-gray-300">${escapeHTML(getPeriodLabel(act.periodId))}</span>
+                                                ${act.date ? `<span class="text-[10px] text-[#475569] dark:text-gray-400">${escapeHTML(formatViewingDate(act.date))}</span>` : ''}
+                                                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${badgeClase}">${puestas}/${total} notas</span>
+                                            </div>
+                                            <p class="text-xs font-semibold text-[#0F172A] dark:text-white mt-1 truncate">${escapeHTML(act.title || 'Actividad')}</p>
+                                        </button>
+                                        <div class="flex items-center gap-1 shrink-0">
+                                            <button type="button" onclick="openGradeEntryModal(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(act.id)})" class="px-2.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] text-[11px] font-semibold hover:bg-blue-100 dark:hover:bg-blue-900/60">Poner notas</button>
+                                            <button type="button" onclick="deleteGradeActivity(${valorJSParaAtributo(act.id)})" aria-label="Eliminar actividad: ${escapeHTML(act.title || 'Actividad')}" title="Eliminar actividad" class="text-slate-400 hover:text-red-500 p-1.5 shrink-0 focus:outline-none focus:ring-2 focus:ring-red-500/30 rounded">
+                                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
                     </div>
                 `;
-            }
-            const filas = (students || []).map((stu, index) => {
+
+            const filas = listaAlumnos.map((stu, index) => {
                 const resultado = calcularResultadosAlumno(groupKey, stu.id) || {};
                 const fmt = (valor) => formatGradeValue(valor, config);
                 return {
@@ -4864,6 +5030,7 @@
                     </div>
                 </div>
             `).join('');
+
             return `
                 <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl overflow-hidden">
                     <div class="px-4 py-3 border-b border-[#E2E8F0] dark:border-[#1E222A] flex flex-wrap items-center justify-between gap-2">
@@ -4871,29 +5038,47 @@
                             <h4 class="text-sm font-bold text-[#0F172A] dark:text-white">Calificaciones del grupo</h4>
                             <p class="text-[11px] text-[#475569] dark:text-gray-400">Exámenes ${Math.round(config.weights.exams * 100)}% · Tareas ${Math.round(config.weights.tasks * 100)}% · Margen ${config.taskForgiveness.E1}/${config.taskForgiveness.E2}/${config.taskForgiveness.E3}</p>
                         </div>
-                        <span class="text-[10px] text-[#475569] dark:text-gray-400">${activities.length} actividades</span>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[10px] text-[#475569] dark:text-gray-400 mr-1">${activities.length} actividades</span>
+                            <button type="button" onclick="openGradeConfigModal(${valorJSParaAtributo(groupKey)})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#1A1D24] hover:bg-slate-200 dark:hover:bg-[#20242E] border border-[#E2E8F0] dark:border-[#262B36] text-[11px] font-semibold text-[#0F172A] dark:text-white flex items-center gap-1">
+                                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                                <span>Criterios</span>
+                            </button>
+                            <button type="button" onclick="openGroupGradeActivityModal(${valorJSParaAtributo(groupKey)})" class="px-2.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-[11px] font-semibold text-white flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Nueva actividad</span>
+                            </button>
+                        </div>
                     </div>
-                    <p class="px-4 pb-3 text-[10px] text-[#475569] dark:text-gray-400">E1/E2/E3: definitivas por evaluación · F calc.: final calculada · RF: recuperación final · F def.: nota final definitiva.</p>
-                    <div class="hidden md:block overflow-x-auto">
-                        <table class="w-full min-w-[620px] text-left">
-                            <caption class="sr-only">Calificaciones del grupo ${escapeHTML(state.rosters[groupKey]?.label || groupKey)}</caption>
-                            <thead class="bg-[#F8FAFC] dark:bg-[#090A0C]">
-                                <tr>
-                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 sticky left-0 bg-[#F8FAFC] dark:bg-[#090A0C]">Alumno/a</th>
-                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">E1 def.</th>
-                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">E2 def.</th>
-                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">E3 def.</th>
-                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">F calc.</th>
-                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">RF</th>
-                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">F def.</th>
-                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">Estado</th>
-                                </tr>
-                            </thead>
-                            <tbody>${filasTabla || '<tr><td colspan="8" class="px-3 py-4 text-xs text-center text-[#475569] dark:text-gray-400">No hay alumnado.</td></tr>'}</tbody>
-                        </table>
-                    </div>
-                    <div class="md:hidden p-2.5 space-y-1.5">
-                        ${tarjetasMovil || '<p class="text-xs text-center text-[#475569] dark:text-gray-400 py-4">No hay alumnado.</p>'}
+                    <div class="p-3 sm:p-4 space-y-3">
+                        ${listaActividadesHtml}
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200">Resumen del alumnado</span>
+                                <span class="text-[10px] text-[#475569] dark:text-gray-400">E1/E2/E3: definitivas · F calc. · RF · F def.</span>
+                            </div>
+                            <div class="hidden md:block overflow-x-auto border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl">
+                                <table class="w-full min-w-[620px] text-left">
+                                    <caption class="sr-only">Calificaciones del grupo ${escapeHTML(state.rosters[groupKey]?.label || groupKey)}</caption>
+                                    <thead class="bg-[#F8FAFC] dark:bg-[#090A0C]">
+                                        <tr>
+                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 sticky left-0 bg-[#F8FAFC] dark:bg-[#090A0C]">Alumno/a</th>
+                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">E1 def.</th>
+                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">E2 def.</th>
+                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">E3 def.</th>
+                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">F calc.</th>
+                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">RF</th>
+                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">F def.</th>
+                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${filasTabla || '<tr><td colspan="8" class="px-3 py-4 text-xs text-center text-[#475569] dark:text-gray-400">No hay alumnado.</td></tr>'}</tbody>
+                                </table>
+                            </div>
+                            <div class="md:hidden space-y-1.5">
+                                ${tarjetasMovil || '<p class="text-xs text-center text-[#475569] dark:text-gray-400 py-4">No hay alumnado.</p>'}
+                            </div>
+                        </div>
                     </div>
                 </div>
             `;
@@ -5067,21 +5252,38 @@
                         `;
                     }).join(''));
 
-            panelEl.innerHTML = `
-                <!-- FICHA RESUMEN DEL GRUPO + BITÁCORA Y RECORDATORIOS -->
-                <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5">
-                    <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <h3 class="text-base font-bold text-[#0F172A] dark:text-white">${escapeHTML(currentGroup.label)}</h3>
-                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA]">${students.length} alum.</span>
-                                ${(!currentGroup.fromSchedule && students.length === 0) ? `
-                                    <button type="button" onclick="deleteEmptyCustomGroup(${valorJSParaAtributo(currentGroup.key)})" class="text-[11px] text-rose-600 dark:text-rose-400 hover:underline">Eliminar grupo</button>
-                                ` : ''}
-                            </div>
-                            <p class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">${escapeHTML(metaParts) || 'Grupo personalizado'}</p>
-                        </div>
+            const subView = ['list', 'grades', 'diary'].includes(state.groupsSubView) ? state.groupsSubView : 'list';
+            state.groupsSubView = subView;
+            const activitiesCount = getGroupGradeActivities(currentGroup.key).length;
+            const pendingTasksCount = groupTasks.length;
 
+            const subBtn = (id, label, icon, count, countKind) => {
+                const active = subView === id;
+                let badge = '';
+                if (count !== null && count !== undefined) {
+                    const inactiveBadge = countKind === 'grades'
+                        ? 'bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300'
+                        : 'bg-blue-100 dark:bg-blue-950 text-[#2563EB] dark:text-[#60A5FA]';
+                    badge = `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${active ? 'bg-white/20 text-white' : inactiveBadge}">${count}</span>`;
+                }
+                return `
+                    <button type="button" onclick="setGroupsSubView('${id}')" id="btn-groups-sub-${id}" class="${active
+                        ? 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-[#2563EB] text-white transition-all flex items-center justify-center gap-1.5 shadow-2xs'
+                        : 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5'}">
+                        <i data-lucide="${icon}" class="w-3.5 h-3.5"></i>
+                        <span>${label}</span>
+                        ${badge}
+                    </button>
+                `;
+            };
+
+            const panelList = `
+                <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-[#0F172A] dark:text-white">Listado y control diario</h3>
+                            <p class="text-[11px] text-[#475569] dark:text-gray-400 mt-0.5">Pasa lista, registra incidencias y gestiona el alumnado del grupo.</p>
+                        </div>
                         <div class="flex flex-wrap items-center gap-1.5">
                             <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white flex items-center gap-1.5 shadow-2xs">
                                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
@@ -5101,17 +5303,9 @@
                                 <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
                                 <span>+ Cita</span>
                             </button>
-                            <button type="button" id="btn-grades-toggle" onclick="toggleGroupsGradesMode()" aria-pressed="${state.groupsGradesMode ? 'true' : 'false'}" title="${state.groupsGradesMode ? 'Ocultar tabla de calificaciones' : 'Mostrar tabla de calificaciones'}" class="px-2.5 py-1.5 rounded-xl ${state.groupsGradesMode ? 'bg-violet-600 text-white border-violet-600' : 'bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800/50'} hover:opacity-90 border text-xs font-semibold flex items-center gap-1">
-                                <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
-                                <span>Calificaciones</span>
-                            </button>
                             <button type="button" onclick="copyViewAbsences()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/50 text-xs font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-1">
                                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                                 <span>Ausentes</span>
-                            </button>
-                            <button type="button" onclick="openGradeConfigModal(${valorJSParaAtributo(currentGroup.key)})" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-[#181B22] hover:bg-slate-200 dark:hover:bg-[#20242E] border border-[#E2E8F0] dark:border-[#262B36] text-xs font-semibold text-[#0F172A] dark:text-white flex items-center gap-1" title="Criterios de evaluación del grupo">
-                                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-                                <span>Criterios</span>
                             </button>
                             <button type="button" onclick="exportViewGroupCSV()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/50 text-xs font-semibold text-[#16A34A] dark:text-[#22C55E] flex items-center gap-1">
                                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -5120,7 +5314,6 @@
                         </div>
                     </div>
 
-                    <!-- PANEL DE IMPORTACIÓN MASIVA DESDE PLUMIER XXI -->
                     <div id="view-roster-import-panel" class="${students.length === 0 ? '' : 'hidden'} bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
                         <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block">Pega los nombres del grupo (uno por línea, desde Plumier XXI)</span>
                         <textarea id="view-roster-bulk-textarea" rows="4" placeholder="1. García López, María&#10;2. Martínez Ruiz, Alejandro&#10;3. Pérez Sánchez, Lucía" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg p-2.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]"></textarea>
@@ -5130,53 +5323,6 @@
                         </div>
                     </div>
 
-                    <!-- BITÁCORA Y RECORDATORIOS RÁPIDOS DEL GRUPO -->
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1">
-                        <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
-                                    <i data-lucide="book-marked" class="w-3.5 h-3.5 text-[#16A34A] dark:text-[#22C55E]"></i>
-                                    Diario del grupo
-                                </span>
-                                ${latestLog ? `<span class="text-[10px] font-semibold text-[#16A34A] dark:text-[#22C55E]">Última: ${escapeHTML(formatShortLogDate(latestLog.date))}</span>` : ''}
-                            </div>
-                            ${latestLog
-                                ? `<p class="text-xs text-[#0F172A] dark:text-gray-200 bg-white dark:bg-[#121418] border border-emerald-200/80 dark:border-emerald-800/50 rounded-lg px-2.5 py-1.5">${escapeHTML(latestLog.text)}</p>`
-                                : `<p class="text-[11px] text-[#475569] dark:text-gray-500 italic">Sin anotaciones recientes en el diario.</p>`
-                            }
-                            <div class="flex gap-1.5">
-                                <input type="text" id="view-group-log-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addQuickGroupLogFromView();}" placeholder="Anotar avance de hoy..." class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-emerald-600">
-                                <button type="button" onclick="addQuickGroupLogFromView()" class="px-2.5 py-1.5 rounded-lg bg-[#16A34A] hover:bg-emerald-700 text-xs font-semibold text-white shrink-0">Anotar</button>
-                            </div>
-                        </div>
-
-                        <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
-                            <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
-                                <i data-lucide="check-square" class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#3B82F6]"></i>
-                                Recordatorios del grupo (${groupTasks.length})
-                            </span>
-                            ${groupTasks.length > 0 ? `
-                                <div class="flex flex-wrap gap-1.5">
-                                    ${groupTasks.map(t => `
-                                        <button type="button" onclick="toggleSessionTask(${valorJSParaAtributo(taskBucketKey)}, ${valorJSParaAtributo(t.id)})" title="Pulsa para completar" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] border border-blue-200 dark:border-blue-800/60 hover:line-through">
-                                            <i data-lucide="square" class="w-3 h-3 shrink-0"></i>
-                                            <span class="truncate max-w-[200px]">${escapeHTML(t.text)}</span>
-                                        </button>
-                                    `).join('')}
-                                </div>
-                            ` : `<p class="text-[11px] text-[#475569] dark:text-gray-500 italic">No hay recordatorios pendientes para este grupo.</p>`}
-                            <div class="flex gap-1.5">
-                                <input type="text" id="view-group-task-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addQuickGroupTaskFromView();}" placeholder="Nuevo recordatorio para el grupo..." class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
-                                <button type="button" onclick="addQuickGroupTaskFromView()" class="px-2.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shrink-0">Añadir</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                ${state.groupsGradesMode ? renderGradesTableForGroup(currentGroup.key, getSortedStudentsCopy(currentGroup.students)) : ''}
-
-                <!-- LISTADO DE ALUMNADO Y CONTROL DIARIO -->
-                <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <label for="groups-attendance-date" class="text-xs font-bold text-[#0F172A] dark:text-white">Control diario:</label>
@@ -5226,6 +5372,83 @@
                         ${studentsRowsHtml}
                     </div>
                 </div>
+            `;
+
+            const panelGrades = renderGradesTableForGroup(currentGroup.key, getSortedStudentsCopy(currentGroup.students));
+
+            const panelDiary = `
+                <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-[#0F172A] dark:text-white">Diario y recordatorios</h3>
+                        <p class="text-[11px] text-[#475569] dark:text-gray-400 mt-0.5">Anota el avance del grupo y guarda recordatorios pendientes.</p>
+                    </div>
+                    <div class="grid grid-cols-1 gap-3">
+                        <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
+                                    <i data-lucide="book-marked" class="w-3.5 h-3.5 text-[#16A34A] dark:text-[#22C55E]"></i>
+                                    Diario del grupo
+                                </span>
+                                ${latestLog ? `<span class="text-[10px] font-semibold text-[#16A34A] dark:text-[#22C55E]">Última: ${escapeHTML(formatShortLogDate(latestLog.date))}</span>` : ''}
+                            </div>
+                            ${latestLog
+                                ? `<p class="text-xs text-[#0F172A] dark:text-gray-200 bg-white dark:bg-[#121418] border border-emerald-200/80 dark:border-emerald-800/50 rounded-lg px-2.5 py-1.5">${escapeHTML(latestLog.text)}</p>`
+                                : `<p class="text-[11px] text-[#475569] dark:text-gray-500 italic">Sin anotaciones recientes en el diario.</p>`
+                            }
+                            <div class="flex gap-1.5">
+                                <input type="text" id="view-group-log-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addQuickGroupLogFromView();}" placeholder="Anotar avance de hoy..." class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-emerald-600">
+                                <button type="button" onclick="addQuickGroupLogFromView()" class="px-2.5 py-1.5 rounded-lg bg-[#16A34A] hover:bg-emerald-700 text-xs font-semibold text-white shrink-0">Anotar</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
+                            <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
+                                <i data-lucide="check-square" class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#3B82F6]"></i>
+                                Recordatorios del grupo (${groupTasks.length})
+                            </span>
+                            ${groupTasks.length > 0 ? `
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${groupTasks.map(t => `
+                                        <button type="button" onclick="toggleSessionTask(${valorJSParaAtributo(taskBucketKey)}, ${valorJSParaAtributo(t.id)})" title="Pulsa para completar" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] border border-blue-200 dark:border-blue-800/60 hover:line-through">
+                                            <i data-lucide="square" class="w-3 h-3 shrink-0"></i>
+                                            <span class="truncate max-w-[200px]">${escapeHTML(t.text)}</span>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            ` : `<p class="text-[11px] text-[#475569] dark:text-gray-500 italic">No hay recordatorios pendientes para este grupo.</p>`}
+                            <div class="flex gap-1.5">
+                                <input type="text" id="view-group-task-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addQuickGroupTaskFromView();}" placeholder="Nuevo recordatorio para el grupo..." class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                                <button type="button" onclick="addQuickGroupTaskFromView()" class="px-2.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shrink-0">Añadir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const activePanel = subView === 'grades' ? panelGrades : (subView === 'diary' ? panelDiary : panelList);
+
+            panelEl.innerHTML = `
+                <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="text-base font-bold text-[#0F172A] dark:text-white">${escapeHTML(currentGroup.label)}</h3>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA]">${students.length} alum.</span>
+                                ${(!currentGroup.fromSchedule && students.length === 0) ? `
+                                    <button type="button" onclick="deleteEmptyCustomGroup(${valorJSParaAtributo(currentGroup.key)})" class="text-[11px] text-rose-600 dark:text-rose-400 hover:underline">Eliminar grupo</button>
+                                ` : ''}
+                            </div>
+                            <p class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">${escapeHTML(metaParts) || 'Grupo personalizado'}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-1">
+                        ${subBtn('list', 'Listado', 'users', null, null)}
+                        ${subBtn('grades', 'Calificaciones', 'graduation-cap', activitiesCount, 'grades')}
+                        ${subBtn('diary', 'Diario', 'book-marked', pendingTasksCount, 'diary')}
+                    </div>
+                </div>
+
+                ${activePanel}
             `;
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
@@ -5346,6 +5569,240 @@
             }
         }
 
+        function actualizarControlesNuevaActividadGrupo() {
+            const periodo = document.getElementById('grp-grade-period');
+            const tipo = document.getElementById('grp-grade-kind');
+            const modalidad = document.getElementById('grp-grade-task-mode');
+            const ayuda = document.getElementById('grp-grade-mode-help');
+            if (!periodo || !tipo || !modalidad) return;
+            const esRecuperacion = ['R1', 'R2', 'R3', 'RF'].includes(periodo.value);
+            if (esRecuperacion && tipo.value !== 'exam') tipo.value = 'exam';
+            tipo.disabled = esRecuperacion;
+            modalidad.disabled = esRecuperacion || tipo.value !== 'task';
+            if (ayuda) {
+                ayuda.textContent = esRecuperacion
+                    ? 'Las recuperaciones se guardan como exámenes; no usan modalidad de tarea.'
+                    : (tipo.value === 'task'
+                        ? 'La modalidad define cómo se introduce la calificación de cada alumno.'
+                        : 'La modalidad solo se usa cuando el tipo es Tarea.');
+            }
+        }
+
+        function openGroupGradeActivityModal(groupKey) {
+            const key = String(groupKey || '').toLowerCase();
+            if (!state.rosters[key]) {
+                showToast('No se encontró el grupo');
+                return;
+            }
+            const label = document.getElementById('grade-activity-group-label');
+            if (label) label.textContent = state.rosters[key].label || key;
+            const keyInput = document.getElementById('grp-grade-group-key');
+            if (keyInput) keyInput.value = key;
+            const form = document.getElementById('grade-activity-form');
+            if (form) form.reset();
+            const dateInput = document.getElementById('grp-grade-date');
+            if (dateInput) dateInput.value = getTodayDateKey();
+            actualizarControlesNuevaActividadGrupo();
+            openModal('modal-grade-activity');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function saveGroupGradeActivityFromModal(event) {
+            event.preventDefault();
+            const key = (document.getElementById('grp-grade-group-key')?.value || '').trim().toLowerCase();
+            if (!key || !state.rosters[key]) {
+                showToast('No se encontró el grupo');
+                return;
+            }
+            const periodId = document.getElementById('grp-grade-period')?.value || 'E1';
+            const kind = document.getElementById('grp-grade-kind')?.value || 'exam';
+            const taskMode = document.getElementById('grp-grade-task-mode')?.value || 'binary';
+            const date = document.getElementById('grp-grade-date')?.value || '';
+            const title = (document.getElementById('grp-grade-title')?.value || '').trim();
+            if (!title) { showToast('Escribe un título para la actividad'); return; }
+            const isRecovery = ['R1', 'R2', 'R3', 'RF'].includes(periodId);
+            if (isRecovery && kind !== 'exam') {
+                showToast('Las recuperaciones solo admiten examen');
+                return;
+            }
+            if (!Array.isArray(state.gradeActivities)) state.gradeActivities = [];
+            state.gradeActivities.push({
+                id: generarIdUnico(),
+                groupKey: key,
+                subject: '',
+                periodId,
+                kind: isRecovery ? 'exam' : kind,
+                taskMode: kind === 'task' ? taskMode : undefined,
+                title,
+                date: esFechaISOValida(date) ? date : '',
+                weight: 1
+            });
+            saveToStorage();
+            closeModal('modal-grade-activity');
+            renderGroupsView();
+            if (state.activeStudentProfile) renderStudentProfileModal();
+            showToast('Actividad añadida');
+        }
+
+        function openGradeEntryModal(groupKey, activityId) {
+            const key = String(groupKey || '').toLowerCase();
+            const actividad = (state.gradeActivities || []).find(a => a.id === activityId && a.groupKey === key);
+            if (!actividad || !state.rosters[key]) {
+                showToast('No se encontró la actividad');
+                return;
+            }
+            state.activeGradeEntry = { groupKey: key, activityId };
+            renderGradeEntryModal();
+            openModal('modal-grade-entry');
+        }
+
+        function marcarNotaGrupoSinGuardar(control) {
+            const fila = control.closest('[data-grade-entry-student]');
+            if (!fila) return;
+            const cambiado = String(control.value) !== (control.dataset.original || '');
+            const chip = fila.querySelector('[data-grade-entry-dirty]');
+            if (chip) chip.classList.toggle('hidden', !cambiado);
+            actualizarEstadoGuardadoNotasGrupo();
+        }
+
+        function actualizarEstadoGuardadoNotasGrupo() {
+            const dirty = Array.from(document.querySelectorAll('#grade-entry-body [data-grade-entry-control]'))
+                .filter(el => String(el.value) !== (el.dataset.original || ''));
+            const chip = document.getElementById('grade-entry-dirty');
+            const count = document.getElementById('grade-entry-count');
+            if (chip) chip.classList.toggle('hidden', dirty.length === 0);
+            if (count) count.textContent = dirty.length > 0 ? `${dirty.length} cambio${dirty.length === 1 ? '' : 's'} pendiente${dirty.length === 1 ? '' : 's'}` : 'Sin cambios pendientes';
+        }
+
+        function renderGradeEntryModal() {
+            if (!state.activeGradeEntry) return;
+            const { groupKey, activityId } = state.activeGradeEntry;
+            const actividad = (state.gradeActivities || []).find(a => a.id === activityId && a.groupKey === groupKey);
+            const roster = state.rosters[groupKey];
+            if (!actividad || !roster) {
+                state.activeGradeEntry = null;
+                closeModal('modal-grade-entry');
+                return;
+            }
+            const config = getGradeConfigForGroup(groupKey);
+            const estudiantes = getSortedStudentsCopy(roster.students || []);
+            const esBinaria = actividad.kind === 'task' && (actividad.taskMode || config.taskMode) === 'binary';
+            const subtitle = document.getElementById('grade-entry-subtitle');
+            if (subtitle) subtitle.textContent = `${actividad.title || 'Actividad'} · ${roster.label || groupKey}`;
+            const meta = document.getElementById('grade-entry-meta');
+            if (meta) {
+                const tipoClase = actividad.kind === 'exam' ? 'bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA]' : 'bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300';
+                meta.innerHTML = `
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${tipoClase}">${actividad.kind === 'exam' ? 'Examen' : 'Tarea'}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-[#1A1D24] text-[#475569] dark:text-gray-300">${escapeHTML(getPeriodLabel(actividad.periodId))}</span>
+                        ${actividad.date ? `<span class="text-[10px] text-[#475569] dark:text-gray-400">${escapeHTML(formatViewingDate(actividad.date))}</span>` : ''}
+                        <span class="text-[10px] text-[#475569] dark:text-gray-400">${estudiantes.length} alumnos</span>
+                    </div>
+                `;
+            }
+            const body = document.getElementById('grade-entry-body');
+            if (!body) return;
+            if (estudiantes.length === 0) {
+                body.innerHTML = `<p class="text-xs text-center text-[#475569] dark:text-gray-400 py-6">No hay alumnado en este grupo.</p>`;
+                actualizarEstadoGuardadoNotasGrupo();
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+                return;
+            }
+
+            body.innerHTML = estudiantes.map((stu, index) => {
+                const entrada = getStudentGradeValue(stu.id, activityId) || {};
+                const valor = entrada.value ?? '';
+                const estado = entrada.state || 'pending';
+                const control = esBinaria
+                    ? `
+                        <select data-grade-entry-control="1" data-student-id="${escapeHTML(String(stu.id))}" data-original="${escapeHTML(estado)}" aria-label="Calificación de ${escapeHTML(stu.name || 'Alumno')}" onchange="marcarNotaGrupoSinGuardar(this)" class="w-full sm:w-44 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
+                            <option value="pending" ${estado === 'pending' ? 'selected' : ''}>Pendiente</option>
+                            <option value="done" ${estado === 'done' ? 'selected' : ''}>Hecha</option>
+                            <option value="notDone" ${estado === 'notDone' ? 'selected' : ''}>No hecha</option>
+                        </select>
+                    `
+                    : `
+                        <input type="number" min="${config.scale.min}" max="${config.scale.max}" step="0.01" inputmode="decimal" data-grade-entry-control="1" data-student-id="${escapeHTML(String(stu.id))}" data-original="${escapeHTML(String(valor))}" value="${escapeHTML(String(valor))}" aria-label="Nota de ${escapeHTML(stu.name || 'Alumno')}" placeholder="—" oninput="marcarNotaGrupoSinGuardar(this)" class="w-full sm:w-32 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
+                    `;
+                return `
+                    <div data-grade-entry-student="${escapeHTML(String(stu.id))}" class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3 py-2.5 flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-[11px] font-mono text-slate-400 dark:text-gray-500 w-5 shrink-0 text-right">${index + 1}.</span>
+                                <span class="text-xs font-semibold text-[#0F172A] dark:text-white truncate">${escapeHTML(stu.name || 'Alumno sin nombre')}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 pl-7 sm:pl-0">
+                            ${control}
+                            <span data-grade-entry-dirty class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 whitespace-nowrap">Sin guardar</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            actualizarEstadoGuardadoNotasGrupo();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function saveAllGradeEntries() {
+            if (!state.activeGradeEntry) return;
+            const { groupKey, activityId } = state.activeGradeEntry;
+            const actividad = (state.gradeActivities || []).find(a => a.id === activityId && a.groupKey === groupKey);
+            if (!actividad) {
+                showToast('No se encontró la actividad');
+                return;
+            }
+            const config = getGradeConfigForGroup(groupKey);
+            const esBinaria = actividad.kind === 'task' && (actividad.taskMode || config.taskMode) === 'binary';
+            const controles = Array.from(document.querySelectorAll('#grade-entry-body [data-grade-entry-control]'));
+            const cambios = controles.filter(el => String(el.value) !== (el.dataset.original || ''));
+            if (cambios.length === 0) {
+                showToast('No hay cambios que guardar');
+                return;
+            }
+
+            // Validar primero para no mutar el estado si hay algún valor inválido.
+            const parsed = [];
+            for (const control of cambios) {
+                const studentId = control.dataset.studentId;
+                if (!studentId) continue;
+                if (esBinaria) {
+                    parsed.push({ studentId, kind: 'binary', state: control.value || 'pending' });
+                } else {
+                    const raw = String(control.value ?? '').trim();
+                    if (raw === '') {
+                        parsed.push({ studentId, kind: 'numeric', empty: true });
+                    } else {
+                        const numero = Number(raw.replace(',', '.'));
+                        if (!Number.isFinite(numero) || numero < config.scale.min || numero > config.scale.max) {
+                            showToast(`La nota debe estar entre ${config.scale.min} y ${config.scale.max} (${raw})`);
+                            control.focus();
+                            return;
+                        }
+                        parsed.push({ studentId, kind: 'numeric', value: numero });
+                    }
+                }
+            }
+
+            parsed.forEach(item => {
+                if (item.kind === 'binary') {
+                    setStudentGradeValue(item.studentId, activityId, { state: item.state, value: null });
+                } else if (item.empty) {
+                    setStudentGradeValue(item.studentId, activityId, { value: null, state: undefined });
+                } else {
+                    setStudentGradeValue(item.studentId, activityId, { value: item.value, state: undefined });
+                }
+            });
+
+            saveToStorage();
+            renderGradeEntryModal();
+            renderGroupsView();
+            if (state.activeStudentProfile) renderStudentProfileModal();
+            const guardados = parsed.length;
+            showToast(guardados === 1 ? '1 calificación guardada' : `${guardados} calificaciones guardadas`);
+        }
+
         function marcarNotaSinGuardar(control) {
             const tarjeta = control.closest('[data-grade-activity]');
             if (!tarjeta) return;
@@ -5432,6 +5889,10 @@
                 }
             });
             saveToStorage();
+            if (state.activeGradeEntry && state.activeGradeEntry.activityId === activityId) {
+                state.activeGradeEntry = null;
+                closeModal('modal-grade-entry');
+            }
             renderStudentProfileModal();
             renderGroupsView();
             showToast('Actividad eliminada');
