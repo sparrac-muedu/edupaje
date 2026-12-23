@@ -1,4 +1,4 @@
-# EduPaje (v2.27 PWA)
+# EduPaje (v2.30 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -33,10 +33,10 @@
 - **Vista dedicada por grupo:** Selector rápido entre grupos y cabecera global del grupo siempre visible.
 - **Subpestañas por grupo (como en Agenda):** `Listado`, `Calificaciones` y `Diario`, con contadores y recordando la pestaña seleccionada al cambiar de grupo.
   - **Listado:** control diario (fecha, P/F/R/D/M), buscador/filtros y acciones de alumnado (CSV Plumier, fotos ZIP, pegar lista, `+ Cita`, copiar ausentes, exportar CSV).
-  - **Calificaciones:** actividades del grupo, “Poner notas” para todo el alumnado y resumen por evaluación/nota final.
+  - **Calificaciones:** actividades del grupo, edición de actividades (título/fecha/evaluación sin perder notas), “Poner notas” para todo el alumnado y resumen por evaluación/nota final.
   - **Diario:** diario del grupo y recordatorios pendientes del grupo.
 - **Control de asistencia y participación:** Registro ágil diario con estados (`P` Presente, `F` Falta, `R` Retraso, `D` Sin deberes) y contador de positivos (`+1`).
-- **Ficha individual de alumno:** Accesible pulsando sobre el nombre en *Grupos* o en el pase de lista rápido, con métricas acumuladas, botón directo `+ Citar familia` y pestañas internas:
+- **Ficha individual de alumno:** Accesible pulsando sobre el nombre en *Grupos* o en el pase de lista rápido, con métricas acumuladas, indicador `🎂` cuando cumple años hoy, botón directo `+ Citar familia` y pestañas internas:
   1. **Bitácora y Datos:** Observación fija visible en lista, datos de contacto familiar y entradas cronológicas categorizadas (*Seguimiento*, *Académico*, *Incidencia* o *Familia*).
   2. **Asistencia:** Desglose por fechas exactas de todas las faltas, retrasos y días sin deberes.
   3. **Calificaciones:** resumen y detalle individual del alumno.
@@ -111,6 +111,9 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 
 ## Historial de versiones
 
+- **v2.30:** Arreglo de visualización del listado de alumnos del modal de Jornada en tablets (640–1023px): la fila se apila como en Grupos para que nombre y controles no queden comprimidos. Sin cambios en `localStorage` ni en el formato de copias.
+- **v2.29:** Edición de actividades de calificación desde Grupos (título, fecha y evaluación, conservando las notas ya puestas). El tipo/modalidad no se cambia al editar para evitar incoherencias con las notas. Sin cambios en `localStorage` ni en el formato de copias.
+- **v2.28:** Indicador `🎂` en el listado de Grupos y en el pase de lista rápido cuando un alumno cumple años hoy (según la fecha de nacimiento de la ficha). Sin cambios en `localStorage` ni en el formato de copias.
 - **v2.27:** Integridad de calificaciones: nuevo módulo puro `grade-integrity.js` (con 8 pruebas automatizadas) que sanea referencias al cargar o importar copias (elimina actividades/configs de grupos inexistentes, deduplica IDs y limpia notas de actividades borradas, conservando el historial de alumnos quitados o trasladados). Confirmación al quitar un alumno del grupo y limpieza de actividades al eliminar un grupo vacío. Sin cambios en `localStorage` de datos ni en el formato de copias.
 - **v2.26:** Grupos rediseñado con subpestañas `Listado`, `Calificaciones` y `Diario` (estilo Agenda), con cabecera global del grupo y acciones contextuales por pestaña. La pestaña seleccionada se recuerda. Sin cambios en `localStorage` de datos ni en el formato de copias.
 - **v2.25:** Calificaciones rediseñadas a nivel de grupo (opción cuaderno por actividad): desde Grupos se crea la actividad y se abre “Poner notas” para calificar a todo el alumnado en una sola lista, con guardado conjunto (“Guardar todo”) y resumen actualizado. La ficha del alumno mantiene su detalle individual. Sin cambios en `localStorage` ni en el formato de copias.
