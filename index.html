@@ -1520,6 +1520,7 @@
             agendaSubView: 'calendar',
             eventsListFilter: 'upcoming',
             calendarSelectedDate: '',
+            editingCalendarEventIndex: null,
             appointmentListFilter: 'upcoming',
             activeStudentProfile: null,
             activeGradeEntry: null,
@@ -2747,6 +2748,7 @@
             migrateAllRostersData(state.rosters);
             state.appointments = datos.appointments;
             state.calendarEvents = datos.calendarEvents;
+            state.editingCalendarEventIndex = null;
             const cal = normalizarSeccionesCalificaciones(datos);
             state.gradeConfigs = cal.gradeConfigs;
             state.gradeActivities = cal.gradeActivities;
@@ -3021,7 +3023,8 @@
             const isCurrentWeek = (state.weekOffset || 0) === 0;
             const isViewingToday = isCurrentWeek && viewingDateIso === todayIso;
             const isSelectedDayToday = state.isDemoMode ? true : isViewingToday;
-            const viewedCalEvent = (state.calendarEvents || []).find(ev => ev.date === viewingDateIso);
+            const viewedDayEvents = (state.calendarEvents || []).filter(ev => ev.date === viewingDateIso);
+            const viewedCalEvent = viewedDayEvents[0];
             const viewedHoliday = viewedCalEvent && viewedCalEvent.type === 'holiday' ? viewedCalEvent : null;
 
             if (viewedHoliday) {
@@ -3047,7 +3050,7 @@
                 infoBanner.innerHTML = `
                     <div class="flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
                         <i data-lucide="sparkles" class="w-4 h-4 text-amber-500 shrink-0"></i>
-                        <span>Hoy en calendario: ${escapeHTML(viewedCalEvent.title)}</span>
+                        <span>Hoy en calendario: ${escapeHTML(viewedDayEvents.map(ev => ev.title).join(' · '))}</span>
                     </div>
                 `;
                 container.appendChild(infoBanner);
@@ -3382,13 +3385,13 @@
             if (tabCountEl) tabCountEl.textContent = upcomingCount;
 
             if (!eventsListEl) return;
-            let items = [...(state.calendarEvents || [])];
+            let items = (state.calendarEvents || []).map((ev, indice) => ({ ev, indice }));
             if (filter === 'upcoming') {
-                items = items.filter(e => e.date >= todayIso);
+                items = items.filter(item => item.ev.date >= todayIso);
             } else if (filter === 'month') {
-                items = items.filter(e => e.date && e.date.startsWith(monthPrefix));
+                items = items.filter(item => item.ev.date && item.ev.date.startsWith(monthPrefix));
             }
-            items.sort((a, b) => a.date.localeCompare(b.date));
+            items.sort((a, b) => a.ev.date.localeCompare(b.ev.date));
 
             if (items.length === 0) {
                 eventsListEl.innerHTML = `<p class="text-xs text-center text-[#475569] dark:text-gray-500 py-4 bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl">Sin festivos ni eventos señalados en esta vista.</p>`;
@@ -3396,7 +3399,7 @@
             }
 
             const typeLabels = { holiday: 'No lectivo', eval: 'Evaluación', event: 'Evento' };
-            eventsListEl.innerHTML = items.map(ev => {
+            eventsListEl.innerHTML = items.map(({ ev, indice }) => {
                 const badgeColor = ev.type === 'holiday' ? 'bg-rose-500' : (ev.type === 'eval' ? 'bg-amber-500' : 'bg-[#2563EB]');
                 const pillStyle = ev.type === 'holiday'
                     ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
@@ -3415,7 +3418,7 @@
                                 <div class="text-xs text-[#475569] dark:text-gray-300 truncate mt-0.5">${escapeHTML(ev.title)}</div>
                             </div>
                         </div>
-                        <button type="button" onclick="deleteCalendarEvent(${valorJSParaAtributo(ev.date)})" title="Eliminar fecha" class="p-1.5 text-slate-400 hover:text-red-500 shrink-0">
+                        <button type="button" onclick="deleteCalendarEvent(${indice})" title="Eliminar fecha" class="p-1.5 text-slate-400 hover:text-red-500 shrink-0">
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
@@ -3489,14 +3492,17 @@
             const summaryEl = document.getElementById('calendar-selected-day-summary');
             if (!summaryEl) return;
             const iso = state.calendarSelectedDate || getTodayDateKey();
-            const ev = (state.calendarEvents || []).find(e => e.date === iso);
+            const dayEvents = (state.calendarEvents || [])
+                .map((ev, indice) => ({ ev, indice }))
+                .filter(item => item.ev.date === iso);
             const dayAppts = getAppointmentsForDate(iso);
 
-            const evHtml = ev
-                ? `<div class="flex items-center justify-between gap-2 text-xs bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5">
+            const evHtml = dayEvents.length > 0
+                ? `<div class="space-y-1">${dayEvents.map(({ ev, indice }) => `
+                    <div class="flex items-center justify-between gap-2 text-xs bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5">
                         <span class="font-semibold text-[#0F172A] dark:text-white truncate">📌 ${escapeHTML(ev.title)}</span>
-                        <button type="button" onclick="setAgendaSubView('events')" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] shrink-0 hover:underline">Editar</button>
-                   </div>`
+                        <button type="button" onclick="editarEventoCalendario(${indice})" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] shrink-0 hover:underline">Editar</button>
+                    </div>`).join('')}</div>`
                 : `<p class="text-[11px] text-[#475569] dark:text-gray-500 italic">Sin eventos escolares marcados este día.</p>`;
 
             const apptsHtml = dayAppts.length > 0
@@ -3511,7 +3517,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <span class="text-xs font-bold text-[#0F172A] dark:text-white">${escapeHTML(formatAppointmentFullDate(iso))}</span>
                     <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="document.getElementById('cal-event-date').value=${valorJSParaAtributo(iso)}; setAgendaSubView('events');" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] text-[11px] font-semibold hover:opacity-90">+ Evento</button>
+                        <button type="button" onclick="prepararNuevoEventoCalendario(${valorJSParaAtributo(iso)})" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] text-[11px] font-semibold hover:opacity-90">+ Evento</button>
                         <button type="button" onclick="openAppointmentModal({ date: ${valorJSParaAtributo(iso)} })" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold">+ Cita</button>
                     </div>
                 </div>
@@ -3544,7 +3550,9 @@
                 const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                 const weekDay = new Date(year, month, day).getDay();
                 const isWeekend = weekDay === 0 || weekDay === 6;
-                const ev = state.calendarEvents.find(e => e.date === iso);
+                const dayEvents = state.calendarEvents.filter(e => e.date === iso);
+                const ev = dayEvents.find(e => e.type === 'holiday') || dayEvents.find(e => e.type === 'eval') || dayEvents[0];
+                const indiceEvento = ev ? state.calendarEvents.indexOf(ev) : null;
                 const dayAppts = getAppointmentsForDate(iso);
 
                 let cellStyle = isWeekend
@@ -3558,13 +3566,14 @@
                 if (iso === selectedIso) cellStyle += ' ring-2 ring-[#2563EB]';
                 else if (iso === todayIso) cellStyle += ' ring-1 ring-emerald-500';
 
-                const tooltipParts = [ev ? ev.title : '', dayAppts.length > 0 ? `${dayAppts.length} cita(s) familia` : ''].filter(Boolean);
+                const tooltipParts = [dayEvents.map(e => e.title).join(' · '), dayAppts.length > 0 ? `${dayAppts.length} cita(s) familia` : ''].filter(Boolean);
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = `h-9 rounded-lg border text-xs flex flex-col items-center justify-center relative transition-all hover:opacity-80 ${cellStyle}`;
                 btn.title = tooltipParts.join(' · ') || iso;
                 btn.onclick = () => {
                     state.calendarSelectedDate = iso;
+                    state.editingCalendarEventIndex = indiceEvento;
                     document.getElementById('cal-event-date').value = iso;
                     document.getElementById('cal-event-title').value = ev ? ev.title : '';
                     if (ev) document.getElementById('cal-event-type').value = ev.type;
@@ -3583,14 +3592,43 @@
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
+        function prepararNuevoEventoCalendario(iso) {
+            state.editingCalendarEventIndex = null;
+            const dateInput = document.getElementById('cal-event-date');
+            const titleInput = document.getElementById('cal-event-title');
+            if (dateInput && iso) dateInput.value = iso;
+            if (titleInput) titleInput.value = '';
+            setAgendaSubView('events');
+        }
+
+        function editarEventoCalendario(indice) {
+            const ev = (state.calendarEvents || [])[indice];
+            if (!ev) return;
+            state.calendarSelectedDate = ev.date;
+            state.editingCalendarEventIndex = indice;
+            const dateInput = document.getElementById('cal-event-date');
+            const typeInput = document.getElementById('cal-event-type');
+            const titleInput = document.getElementById('cal-event-title');
+            if (dateInput) dateInput.value = ev.date;
+            if (typeInput) typeInput.value = ev.type;
+            if (titleInput) titleInput.value = ev.title;
+            setAgendaSubView('events');
+        }
+
         function saveCalendarEvent(e) {
             e.preventDefault();
             const date = document.getElementById('cal-event-date').value;
             const type = document.getElementById('cal-event-type').value;
             const title = document.getElementById('cal-event-title').value.trim();
             if (!date || !title) return;
-            state.calendarEvents = state.calendarEvents.filter(ev => ev.date !== date);
-            state.calendarEvents.push({ date, type, title });
+            const indiceEdicion = state.editingCalendarEventIndex;
+            const eventoEditado = Number.isInteger(indiceEdicion) ? state.calendarEvents[indiceEdicion] : null;
+            if (eventoEditado && eventoEditado.date === date) {
+                state.calendarEvents[indiceEdicion] = { date, type, title };
+            } else {
+                state.calendarEvents.push({ date, type, title });
+            }
+            state.editingCalendarEventIndex = null;
             saveToStorage();
             document.getElementById('cal-event-title').value = '';
             renderCalendarModal();
@@ -3598,8 +3636,11 @@
             showToast('Fecha guardada en el calendario');
         }
 
-        function deleteCalendarEvent(date) {
-            state.calendarEvents = state.calendarEvents.filter(ev => ev.date !== date);
+        function deleteCalendarEvent(indice) {
+            if (!Number.isInteger(indice) || indice < 0 || indice >= (state.calendarEvents || []).length) return;
+            state.calendarEvents.splice(indice, 1);
+            if (state.editingCalendarEventIndex === indice) state.editingCalendarEventIndex = null;
+            else if (Number.isInteger(state.editingCalendarEventIndex) && state.editingCalendarEventIndex > indice) state.editingCalendarEventIndex -= 1;
             saveToStorage();
             renderCalendarModal();
             updateUI(true);
@@ -3607,6 +3648,7 @@
         }
 
         function loadDefaultSchoolCalendar() {
+            state.editingCalendarEventIndex = null;
             state.calendarEvents = [...DEFAULT_SCHOOL_CALENDAR];
             saveToStorage();
             renderCalendarModal();
