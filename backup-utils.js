@@ -308,6 +308,7 @@
             settings: {
                 plumierUrl: ajustes.plumierUrl,
                 redarUrl: ajustes.redarUrl,
+                classroomUrl: ajustes.classroomUrl,
                 theme: ajustes.theme
             }
         };

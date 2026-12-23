@@ -107,6 +107,7 @@ test('construye payload de Drive con solo ajustes de sync', () => {
     assert.deepEqual(payload.settings, {
         plumierUrl: 'https://x',
         redarUrl: 'https://y',
+        classroomUrl: undefined,
         theme: 'dark'
     });
     assert.equal(payload.exportedAt, undefined);

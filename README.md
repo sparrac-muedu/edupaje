@@ -1,4 +1,4 @@
-# EduPaje (v2.37 PWA)
+# EduPaje (v2.38 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -111,6 +111,7 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 
 ## Historial de versiones
 
+- **v2.38:** Nuevo acceso directo a Google Classroom (URL configurable en Ajustes, botón en escritorio y móvil). En días no lectivos (festivo del calendario o fin de semana) se bloquea la apertura de Plumier/Redar y el enlace profundo de asistencia de la sesión, mostrando aviso; el resto de acciones (diario, lista, tareas, citas) sigue disponible.
 - **v2.37:** Lucide y JSZip se sirven localmente desde `vendor/` y se precachean en el service worker (mejor funcionamiento offline). JSZip y Google Identity Services se cargan bajo demanda (ZIP de fotos / conexión con Drive) en lugar de al arrancar. La tipografía pasa a la pila de fuentes del sistema (se eliminan Google Fonts). Tailwind sigue cargándose por CDN.
 - **v2.36:** Campo opcional «Detalles» (`notes`) en los eventos escolares, visible en el listado de Eventos, el resumen del día y el tooltip del calendario. Aditivo y compatible: los eventos y copias anteriores sin `notes` siguen funcionando sin migración.
 - **v2.35:** Los eventos escolares se crean, editan y eliminan en un modal individual (al estilo de las citas), accesible desde la celda del calendario, el resumen del día y el listado de Eventos. Sin cambios en `localStorage` ni en el formato de copias.
