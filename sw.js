@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edupaje-v2.36';
+const CACHE_NAME = 'edupaje-v2.37';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,8 @@ const STATIC_ASSETS = [
   './schedule-utils.js',
   './appointment-utils.js',
   './student-utils.js',
+  './vendor/lucide-1.94.0.min.js',
+  './vendor/jszip-3.10.1.min.js',
   './manifest.json',
   './icon.svg',
   './icon-192.png',
@@ -15,11 +17,7 @@ const STATIC_ASSETS = [
 ];
 
 const CACHEABLE_CDN_HOSTS = [
-  'cdn.tailwindcss.com',
-  'fonts.googleapis.com',
-  'fonts.gstatic.com',
-  'unpkg.com',
-  'cdn.jsdelivr.net'
+  'cdn.tailwindcss.com'
 ];
 
 self.addEventListener('install', (event) => {
@@ -27,9 +25,7 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME).then(async (cache) => {
       await cache.addAll(STATIC_ASSETS);
       const externalUrls = [
-        'https://cdn.tailwindcss.com/3.4.17',
-        'https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js',
-        'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'
+        'https://cdn.tailwindcss.com/3.4.17'
       ];
       await Promise.allSettled(
         externalUrls.map(async (url) => {

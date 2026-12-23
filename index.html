@@ -18,17 +18,9 @@
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js"></script>
-
-    <!-- JSZip para importar fotos directamente desde el ZIP de Plumier XXI -->
-    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <!-- Lucide Icons (local) -->
+    <script src="./vendor/lucide-1.94.0.min.js"></script>
 
     <!-- Motor de cálculo de calificaciones (funciones puras) -->
     <script src="./grade-engine.js"></script>
@@ -43,16 +35,13 @@
     <!-- Utilidades puras de alumnado, CSV Plumier y migraciones -->
     <script src="./student-utils.js"></script>
 
-    <!-- Google Identity Services (OAuth 2.0 para Google Drive appDataFolder) -->
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
-
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
                     },
                     colors: {
                         bgMain: '#090A0C',
@@ -70,7 +59,7 @@
 
     <style>
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             -webkit-tap-highlight-color: transparent;
             overscroll-behavior-y: contain;
             transition: background-color 0.2s ease, color 0.2s ease;
@@ -4206,6 +4195,21 @@
             showToast(copiado ? 'Lista de ausentes copiada al portapapeles' : 'No se pudo copiar la lista de ausentes');
         }
 
+        let jsZipLoadPromise = null;
+        function ensureJSZipLoaded() {
+            if (typeof JSZip !== 'undefined') return Promise.resolve();
+            if (jsZipLoadPromise) return jsZipLoadPromise;
+            jsZipLoadPromise = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = './vendor/jszip-3.10.1.min.js';
+                script.async = true;
+                script.onload = () => resolve();
+                script.onerror = () => { jsZipLoadPromise = null; reject(new Error('No se pudo cargar JSZip')); };
+                document.head.appendChild(script);
+            });
+            return jsZipLoadPromise;
+        }
+
         function descargarCSVAlumnos(roster, dateIso) {
             if (!roster || roster.students.length === 0) { showToast('No hay alumnos para exportar'); return; }
             triggerDownload(StudentUtils.construirCSVAlumnos(roster, dateIso), `alumnos_${roster.label.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`, 'text/csv;charset=utf-8;');
@@ -4261,12 +4265,34 @@
             }
         }
 
-        function connectGoogleDrive() {
+        let gisLoadPromise = null;
+        function ensureGoogleIdentityLoaded() {
+            if (typeof google !== 'undefined' && google.accounts && google.accounts.oauth2) return Promise.resolve();
+            if (gisLoadPromise) return gisLoadPromise;
+            gisLoadPromise = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'https://accounts.google.com/gsi/client';
+                script.async = true;
+                script.defer = true;
+                script.onload = () => resolve();
+                script.onerror = () => { gisLoadPromise = null; reject(new Error('No se pudo cargar Google Identity Services')); };
+                document.head.appendChild(script);
+            });
+            return gisLoadPromise;
+        }
+
+        async function connectGoogleDrive() {
             const input = document.getElementById('setting-google-client-id');
             const clientId = (input && input.value.trim()) ? input.value.trim() : (state.settings.googleClientId || '');
             if (!clientId) { showToast('Pega primero tu Google Client ID en el campo superior'); if (input) input.focus(); return; }
             if (clientId !== state.settings.googleClientId) { state.settings.googleClientId = clientId; saveToStorage(); }
-            if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) { showToast('Cargando librería de Google... Inténtalo de nuevo en un segundo'); return; }
+            try {
+                await ensureGoogleIdentityLoaded();
+            } catch (err) {
+                showToast('No se pudo cargar la librería de Google (revisa la conexión)');
+                return;
+            }
+            if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) { showToast('La librería de Google no está disponible ahora mismo'); return; }
             try {
                 state.googleTokenClient = google.accounts.oauth2.initTokenClient({
                     client_id: clientId,
@@ -6720,8 +6746,10 @@
         async function handlePlumierPhotosZip(event) {
             const file = event.target.files[0];
             if (!file) return;
-            if (typeof JSZip === 'undefined') {
-                showToast('Librería ZIP no disponible sin conexión inicial');
+            try {
+                await ensureJSZipLoaded();
+            } catch (err) {
+                showToast('No se pudo cargar la librería ZIP (revisa la conexión la primera vez)');
                 event.target.value = '';
                 return;
             }

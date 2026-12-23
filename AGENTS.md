@@ -12,6 +12,7 @@ EduPaje es una PWA docente sin servidor, escrita en HTML5, CSS3 y JavaScript van
 - `student-utils.js`: utilidades puras de alumnado, CSV Plumier y migraciones.
 - `manifest.json`: metadatos e iconos de la PWA.
 - `sw.js`: service worker (caché offline y detección de nuevas versiones).
+- `vendor/`: dependencias externas vendorizadas (p. ej. Lucide, JSZip) servidas y cacheadas localmente.
 - `icon.svg`, `icon-192.png`, `icon-512.png`: iconos de la aplicación.
 - `tests/`: pruebas automatizadas de calificaciones, copias, horario, citas y alumnado.
 - `README.md`: documentación de usuario e historial de versiones.
@@ -26,7 +27,7 @@ EduPaje es una PWA docente sin servidor, escrita en HTML5, CSS3 y JavaScript van
 - **Datos de alumnado:** nunca uses ni incluyas datos reales de alumnos en código, ejemplos, pruebas, commits ni documentación. Usa siempre datos ficticios.
 - **Formato de datos:** no cambies la estructura de lo guardado en `localStorage` ni de los JSON exportados sin proponerlo antes y esperar confirmación. Si cambia, hay que contemplar la migración de datos existentes.
 - **Service worker:** cada cambio que afecte a archivos servidos debe subir el número de versión de la caché en `sw.js`.
-- **Dependencias:** no añadas nuevas librerías/dependencias externas ni herramientas de compilación sin confirmación. La app ya usa recursos externos por CDN (Tailwind, Google Fonts, Lucide, JSZip y Google Identity Services); si se añade o elimina una dependencia servida o cacheada, actualiza también `sw.js`.
+- **Dependencias:** no añadas nuevas librerías/dependencias externas ni herramientas de compilación sin confirmación. La app usa Tailwind por CDN y Google Identity Services (cargado bajo demanda al conectar con Drive); Lucide y JSZip se sirven localmente desde `vendor/` y se precachean en el SW. La tipografía usa la pila del sistema. Si se añade o elimina una dependencia servida o cacheada, actualiza también `sw.js`.
 - **Cambios pequeños:** modifica solo lo necesario para la tarea. No reformatees ni reorganices código ajeno a ella.
 - **Credenciales:** no escribas claves de API, IDs de cliente ni tokens en el código. Si la sincronización con Google Drive los necesita, deben quedar fuera del repositorio.
 - **Documentación:** si una tarea cambia el comportamiento visible, actualiza el README y añade una entrada en el historial de versiones.
