@@ -9,3 +9,5 @@ demo-data/*
 !demo-data/generate.mjs
 !demo-data/verify.test.cjs
 !demo-data/README.md
+!demo-data/photos/
+!demo-data/photos/*.jpg

@@ -19,30 +19,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
 
-      - name: Instalar ImageMagick
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y imagemagick
-          # Compatibilidad: el generador invoca `magick` (IM7); en algunos sistemas
-          # el binario se llama `convert`/`magick-im6.q16`. Creamos alias si falta.
-          if ! command -v magick >/dev/null 2>&1; then
-            if command -v magick-im6.q16 >/dev/null 2>&1; then
-              sudo ln -s "$(command -v magick-im6.q16)" /usr/local/bin/magick
-            elif command -v convert >/dev/null 2>&1; then
-              sudo ln -s "$(command -v convert)" /usr/local/bin/magick
-            else
-              echo "No se encontró ImageMagick (magick/convert)" >&2
-              exit 1
-            fi
-          fi
-          magick -version | head -n 1
+      # Las fotos recortadas se versionan en demo-data/photos/ con SHA256
+      # verificado, así que no se necesita red ni ImageMagick en el runner.
 
       - name: Generar datos de demo
         run: node demo-data/generate.mjs
