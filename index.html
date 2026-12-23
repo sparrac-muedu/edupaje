@@ -3779,10 +3779,6 @@
             return null;
         }
 
-        function extractStudentSortKey(fullName) {
-            return StudentUtils.extractStudentSortKey(fullName);
-        }
-
         function compareStudentsBySurname(a, b) {
             return StudentUtils.compareStudentsBySurname(a, b);
         }
@@ -3877,14 +3873,34 @@
             else panel.classList.toggle('hidden');
         }
 
+        function crearAlumnoVacio(name) {
+            return {
+                id: `stu-${generarIdUnico()}`,
+                name,
+                positives: 0,
+                absences: 0,
+                delays: 0,
+                homeworkFails: 0,
+                materialFails: 0,
+                note: '',
+                daily: {},
+                homeworkDaily: {},
+                materialsDaily: {}
+            };
+        }
+
+        function parsearNombresAlumnos(texto) {
+            return String(texto || '').split(/\r?\n/).map(line => line.replace(/^\s*\d+[\.\-\)\s]+/, '').trim()).filter(Boolean);
+        }
+
         function importStudentsFromText() {
             if (!state.activeRosterGroupKey) return;
             const textarea = document.getElementById('roster-bulk-textarea');
-            const lines = textarea.value.split(/\r?\n/).map(line => line.replace(/^\s*\d+[\.\-\)\s]+/, '').trim()).filter(Boolean);
+            const lines = parsearNombresAlumnos(textarea.value);
             if (lines.length === 0) { showToast('Pega al menos un nombre de alumno'); return; }
             const roster = state.rosters[state.activeRosterGroupKey];
             lines.forEach(name => {
-                roster.students.push({ id: `stu-${generarIdUnico()}`, name, positives: 0, absences: 0, delays: 0, homeworkFails: 0, materialFails: 0, note: '', daily: {}, homeworkDaily: {}, materialsDaily: {} });
+                roster.students.push(crearAlumnoVacio(name));
             });
             roster.students.sort(compareStudentsBySurname);
             textarea.value = '';
@@ -4089,19 +4105,25 @@
             updateUI(true);
         }
 
-        async function copyTodayAbsences() {
-            if (!state.activeRosterGroupKey) return;
-            const roster = state.rosters[state.activeRosterGroupKey];
-            if (!roster) return;
-            const dateIso = state.activeRosterDateIso || getTodayDateKey();
+        function construirTextoAusentes(roster, dateIso) {
+            if (!roster) return '';
             const sorted = getSortedStudentsCopy(roster.students);
             const absents = sorted.filter(s => getStudentAttendanceStatus(s, dateIso) === 'F').map(s => s.name);
             const delays = sorted.filter(s => getStudentAttendanceStatus(s, dateIso) === 'R').map(s => s.name);
-            if (absents.length === 0 && delays.length === 0) { showToast('No hay faltas ni retrasos marcados en esta sesión'); return; }
+            if (absents.length === 0 && delays.length === 0) return '';
             const parts = [];
             if (absents.length > 0) parts.push(`Faltas (${roster.label} · ${formatShortLogDate(dateIso)}): ${absents.join('; ')}`);
             if (delays.length > 0) parts.push(`Retrasos: ${delays.join('; ')}`);
-            const copiado = await copiarAlPortapapeles(parts.join(' | '));
+            return parts.join(' | ');
+        }
+
+        async function copyTodayAbsences() {
+            if (!state.activeRosterGroupKey) return;
+            const roster = state.rosters[state.activeRosterGroupKey];
+            const dateIso = state.activeRosterDateIso || getTodayDateKey();
+            const texto = construirTextoAusentes(roster, dateIso);
+            if (!texto) { showToast('No hay faltas ni retrasos marcados en esta sesión'); return; }
+            const copiado = await copiarAlPortapapeles(texto);
             showToast(copiado ? 'Lista de ausentes copiada al portapapeles' : 'No se pudo copiar la lista de ausentes');
         }
 
@@ -4701,7 +4723,7 @@
             if (!groupKey) return;
             const textarea = document.getElementById('view-roster-bulk-textarea');
             if (!textarea) return;
-            const lines = textarea.value.split(/\r?\n/).map(line => line.replace(/^\s*\d+[\.\-\)\s]+/, '').trim()).filter(Boolean);
+            const lines = parsearNombresAlumnos(textarea.value);
             if (lines.length === 0) {
                 showToast('Pega al menos un nombre de alumno');
                 return;
@@ -4710,19 +4732,7 @@
             const gInfo = groups.find(g => g.key === groupKey);
             const roster = ensureRosterBucket(groupKey, gInfo ? gInfo.label : groupKey);
             lines.forEach(name => {
-                roster.students.push({
-                    id: `stu-${generarIdUnico()}`,
-                    name,
-                    positives: 0,
-                    absences: 0,
-                    delays: 0,
-                    homeworkFails: 0,
-                    materialFails: 0,
-                    note: '',
-                    daily: {},
-                    homeworkDaily: {},
-                    materialsDaily: {}
-                });
+                roster.students.push(crearAlumnoVacio(name));
             });
             roster.students.sort(compareStudentsBySurname);
             textarea.value = '';
@@ -4819,19 +4829,13 @@
             const groupKey = state.selectedGroupViewKey;
             if (!groupKey) return;
             const roster = state.rosters[groupKey];
-            if (!roster) return;
             const dateIso = state.groupsAttendanceDate || getTodayDateKey();
-            const sorted = getSortedStudentsCopy(roster.students);
-            const absents = sorted.filter(s => getStudentAttendanceStatus(s, dateIso) === 'F').map(s => s.name);
-            const delays = sorted.filter(s => getStudentAttendanceStatus(s, dateIso) === 'R').map(s => s.name);
-            if (absents.length === 0 && delays.length === 0) {
+            const texto = construirTextoAusentes(roster, dateIso);
+            if (!texto) {
                 showToast('No hay faltas ni retrasos marcados en esta fecha');
                 return;
             }
-            const parts = [];
-            if (absents.length > 0) parts.push(`Faltas (${roster.label} · ${formatShortLogDate(dateIso)}): ${absents.join('; ')}`);
-            if (delays.length > 0) parts.push(`Retrasos: ${delays.join('; ')}`);
-            const copiado = await copiarAlPortapapeles(parts.join(' | '));
+            const copiado = await copiarAlPortapapeles(texto);
             showToast(copiado ? 'Lista de ausentes copiada al portapapeles' : 'No se pudo copiar la lista de ausentes');
         }
 

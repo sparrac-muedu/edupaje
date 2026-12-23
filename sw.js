@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edupaje-v2.31';
+const CACHE_NAME = 'edupaje-v2.33';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -28,7 +28,8 @@ self.addEventListener('install', (event) => {
       await cache.addAll(STATIC_ASSETS);
       const externalUrls = [
         'https://cdn.tailwindcss.com/3.4.17',
-        'https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js'
+        'https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js',
+        'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'
       ];
       await Promise.allSettled(
         externalUrls.map(async (url) => {
