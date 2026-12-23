@@ -156,3 +156,24 @@ test('los payloads incluyen schemaVersion actual sin alterar version 2.1', () =>
     assert.equal(drivePayload.version, '2.1');
     assert.equal(drivePayload.schemaVersion, BackupUtils.SCHEMA_VERSION_ACTUAL);
 });
+
+test('acepta notas opcionales en eventos y rechaza notas que no sean texto', () => {
+    const copia = copiaValida();
+    copia.calendarEvents = [
+        { date: '2026-12-25', type: 'holiday', title: 'Navidad' },
+        { date: '2026-12-25', type: 'event', title: 'Claustro', notes: 'Aula 2A · traer documentación' }
+    ];
+    assert.equal(BackupUtils.validarCopiaSeguridad(copia), '');
+
+    copia.calendarEvents[1].notes = { detalle: 'no válido' };
+    assert.equal(BackupUtils.validarCopiaSeguridad(copia), 'el calendario no es válido');
+});
+
+test('los payloads conservan las notas de los eventos', () => {
+    const estado = copiaValida();
+    estado.calendarEvents[0].notes = 'Sin clase por festivo';
+    const exportPayload = BackupUtils.construirPayloadExportacion(estado, '2026-12-21T10:00:00.000Z');
+    const drivePayload = BackupUtils.construirPayloadSincronizacionDrive(estado, '2026-12-21T10:00:00.000Z');
+    assert.equal(exportPayload.calendarEvents[0].notes, 'Sin clase por festivo');
+    assert.equal(drivePayload.calendarEvents[0].notes, 'Sin clase por festivo');
+});

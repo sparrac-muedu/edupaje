@@ -1102,6 +1102,11 @@
                     <input type="text" id="cal-event-title" required placeholder="Ej. Puente Inmaculada / 1.ª Evaluación" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
                 </div>
 
+                <div>
+                    <label class="block text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">Detalles (opcional)</label>
+                    <textarea id="cal-event-notes" rows="2" placeholder="Aulas, materiales, contexto..." class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg p-2.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]"></textarea>
+                </div>
+
                 <div class="flex items-center justify-between gap-2 pt-3 border-t border-[#E2E8F0] dark:border-[#1E222A]">
                     <button type="button" id="btn-delete-cal-event" onclick="deleteCurrentCalendarEvent()" class="hidden px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-100">
                         Eliminar
@@ -3442,6 +3447,7 @@
                                     <span class="px-1.5 py-0.2 rounded text-[10px] font-semibold ${pillStyle}">${typeLabels[ev.type] || 'Evento'}</span>
                                 </div>
                                 <div class="text-xs text-[#475569] dark:text-gray-300 truncate mt-0.5">${escapeHTML(ev.title)}</div>
+                                ${ev.notes ? `<div class="text-[11px] text-[#64748B] dark:text-gray-400 truncate mt-0.5">${escapeHTML(ev.notes)}</div>` : ''}
                             </div>
                         </div>
                         <button type="button" onclick="event.stopPropagation(); deleteCalendarEvent(${indice})" title="Eliminar fecha" class="p-1.5 text-slate-400 hover:text-red-500 shrink-0">
@@ -3526,7 +3532,10 @@
             const evHtml = dayEvents.length > 0
                 ? `<div class="space-y-1">${dayEvents.map(({ ev, indice }) => `
                     <div class="flex items-center justify-between gap-2 text-xs bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5">
-                        <span class="font-semibold text-[#0F172A] dark:text-white truncate">📌 ${escapeHTML(ev.title)}</span>
+                        <div class="min-w-0 flex-1">
+                            <div class="font-semibold text-[#0F172A] dark:text-white truncate">📌 ${escapeHTML(ev.title)}</div>
+                            ${ev.notes ? `<div class="text-[11px] text-[#64748B] dark:text-gray-400 truncate mt-0.5">${escapeHTML(ev.notes)}</div>` : ''}
+                        </div>
                         <button type="button" onclick="openCalendarEventModal({ indice: ${indice} })" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] shrink-0 hover:underline">Editar</button>
                     </div>`).join('')}</div>`
                 : `<p class="text-[11px] text-[#475569] dark:text-gray-500 italic">Sin eventos escolares marcados este día.</p>`;
@@ -3592,7 +3601,8 @@
                 if (iso === selectedIso) cellStyle += ' ring-2 ring-[#2563EB]';
                 else if (iso === todayIso) cellStyle += ' ring-1 ring-emerald-500';
 
-                const tooltipParts = [dayEvents.map(e => e.title).join(' · '), dayAppts.length > 0 ? `${dayAppts.length} cita(s) familia` : ''].filter(Boolean);
+                const tooltipEventos = dayEvents.map(e => [e.title, e.notes].filter(Boolean).join(' · ')).join(' · ');
+                const tooltipParts = [tooltipEventos, dayAppts.length > 0 ? `${dayAppts.length} cita(s) familia` : ''].filter(Boolean);
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = `h-9 rounded-lg border text-xs flex flex-col items-center justify-center relative transition-all hover:opacity-80 ${cellStyle}`;
@@ -3623,12 +3633,14 @@
             const dateInput = document.getElementById('cal-event-date');
             const typeInput = document.getElementById('cal-event-type');
             const titleInput = document.getElementById('cal-event-title');
+            const notesInput = document.getElementById('cal-event-notes');
             const indexInput = document.getElementById('cal-event-edit-index');
             const titleEl = document.getElementById('cal-event-modal-title');
             const deleteBtn = document.getElementById('btn-delete-cal-event');
             if (dateInput) dateInput.value = fecha;
             if (typeInput) typeInput.value = ev ? ev.type : 'event';
             if (titleInput) titleInput.value = ev ? ev.title : '';
+            if (notesInput) notesInput.value = ev && ev.notes ? ev.notes : '';
             if (indexInput) indexInput.value = ev ? String(indice) : '';
             if (titleEl) titleEl.textContent = ev ? 'Editar evento' : 'Nuevo evento';
             if (deleteBtn) deleteBtn.classList.toggle('hidden', !ev);
@@ -3640,14 +3652,16 @@
             const date = document.getElementById('cal-event-date').value;
             const type = document.getElementById('cal-event-type').value;
             const title = document.getElementById('cal-event-title').value.trim();
+            const notes = document.getElementById('cal-event-notes').value.trim();
             if (!date || !title) return;
             const raw = document.getElementById('cal-event-edit-index').value;
             const indiceEdicion = raw === '' ? null : Number(raw);
             const eventoEditado = Number.isInteger(indiceEdicion) ? state.calendarEvents[indiceEdicion] : null;
+            const datosEvento = { date, type, title, ...(notes ? { notes } : {}) };
             if (eventoEditado && eventoEditado.date === date) {
-                state.calendarEvents[indiceEdicion] = { date, type, title };
+                state.calendarEvents[indiceEdicion] = datosEvento;
             } else {
-                state.calendarEvents.push({ date, type, title });
+                state.calendarEvents.push(datosEvento);
             }
             closeModal('modal-calendar-event');
             saveToStorage();

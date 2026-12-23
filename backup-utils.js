@@ -98,7 +98,8 @@
     function esEventoCalendarioValido(evento) {
         return esObjetoPlano(evento)
             && esFechaISOValida(evento.date)
-            && esTextoSimple(evento.type) && esTextoSimple(evento.title);
+            && esTextoSimple(evento.type) && esTextoSimple(evento.title)
+            && (evento.notes === undefined || esTextoSimple(evento.notes));
     }
 
     function esScheduleValido(valor) {
