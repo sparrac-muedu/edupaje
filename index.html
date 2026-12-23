@@ -418,37 +418,18 @@
 
                     <!-- SUB-VISTA 2: EVENTOS Y FECHAS SEÑALADAS -->
                     <div id="agenda-panel-events" class="hidden bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-2">
                             <div>
                                 <h2 class="text-base font-bold text-[#0F172A] dark:text-white">Eventos y Fechas del Curso</h2>
                                 <p class="text-xs text-[#475569] dark:text-gray-400">Festivos, sesiones de evaluación, claustros y actividades</p>
                             </div>
-                            <button type="button" onclick="loadDefaultSchoolCalendar()" class="text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline">
-                                Cargar festivos curso
-                            </button>
+                            <div class="flex items-center gap-3 shrink-0">
+                                <button type="button" onclick="loadDefaultSchoolCalendar()" class="text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline">
+                                    Cargar festivos curso
+                                </button>
+                                <button type="button" onclick="openCalendarEventModal()" class="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-[11px] font-semibold shrink-0">+ Evento</button>
+                            </div>
                         </div>
-
-                        <form onsubmit="saveCalendarEvent(event)" class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
-                            <span class="text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6] block">Marcar fecha en el calendario</span>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Fecha</label>
-                                    <input type="date" id="cal-event-date" required class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white">
-                                </div>
-                                <div>
-                                    <label class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Categoría</label>
-                                    <select id="cal-event-type" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1.5 text-xs text-[#0F172A] dark:text-white">
-                                        <option value="holiday">Día no lectivo / Festivo</option>
-                                        <option value="eval">Evaluación / Entrega notas</option>
-                                        <option value="event">Claustro / Actividad</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="flex gap-2">
-                                <input type="text" id="cal-event-title" required placeholder="Ej. Puente Inmaculada / 1.ª Evaluación" class="flex-1 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-white">
-                                <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shrink-0">Guardar</button>
-                            </div>
-                        </form>
 
                         <div class="flex items-center gap-1.5">
                             <button type="button" onclick="setEventsListFilter('upcoming')" id="btn-events-filter-upcoming" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all">Próximos</button>
@@ -469,7 +450,7 @@
                                 </h2>
                                 <p class="text-xs text-[#475569] dark:text-gray-400">Pulsa una cita para editarla o registrar acuerdos</p>
                             </div>
-                            <button type="button" onclick="openAppointmentModal({ date: state.calendarSelectedDate || document.getElementById('cal-event-date')?.value || getTodayDateKey() })" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors">
+                            <button type="button" onclick="openAppointmentModal({ date: state.calendarSelectedDate || getTodayDateKey() })" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors">
                                 <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                                 <span>+ Nueva cita</span>
                             </button>
@@ -1085,6 +1066,55 @@
         </div>
     </div>
 
+    <!-- MODAL 8B: EVENTO INDIVIDUAL DEL CALENDARIO -->
+    <div id="modal-calendar-event" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] w-full max-w-md rounded-2xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 id="cal-event-modal-title" class="text-base font-bold text-[#0F172A] dark:text-white">Nuevo evento</h3>
+                    <p class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">Festivos, evaluaciones, claustros y actividades</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-calendar-event')" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white bg-slate-100 dark:bg-[#1A1D24]">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveCalendarEvent(event)" class="space-y-3">
+                <input type="hidden" id="cal-event-edit-index" value="">
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">Fecha</label>
+                        <input type="date" id="cal-event-date" required class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">Categoría</label>
+                        <select id="cal-event-type" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                            <option value="holiday">Día no lectivo / Festivo</option>
+                            <option value="eval">Evaluación / Entrega notas</option>
+                            <option value="event">Claustro / Actividad</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">Descripción</label>
+                    <input type="text" id="cal-event-title" required placeholder="Ej. Puente Inmaculada / 1.ª Evaluación" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-3 border-t border-[#E2E8F0] dark:border-[#1E222A]">
+                    <button type="button" id="btn-delete-cal-event" onclick="deleteCurrentCalendarEvent()" class="hidden px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-100">
+                        Eliminar
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeModal('modal-calendar-event')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-[#475569] dark:text-gray-400">Cancelar</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-xs font-bold text-white shadow-xs">Guardar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- MODAL 9: FICHA INDIVIDUAL DE ALUMNO -->
     <div id="modal-student-profile" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
         <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] w-full max-w-lg rounded-2xl p-5 max-h-[92vh] flex flex-col shadow-2xl">
@@ -1520,7 +1550,6 @@
             agendaSubView: 'calendar',
             eventsListFilter: 'upcoming',
             calendarSelectedDate: '',
-            editingCalendarEventIndex: null,
             appointmentListFilter: 'upcoming',
             activeStudentProfile: null,
             activeGradeEntry: null,
@@ -2748,7 +2777,6 @@
             migrateAllRostersData(state.rosters);
             state.appointments = datos.appointments;
             state.calendarEvents = datos.calendarEvents;
-            state.editingCalendarEventIndex = null;
             const cal = normalizarSeccionesCalificaciones(datos);
             state.gradeConfigs = cal.gradeConfigs;
             state.gradeActivities = cal.gradeActivities;
@@ -2904,8 +2932,6 @@
                 weekGridContainer.classList.add('grid');
             } else if (view === 'calendar') {
                 if (dayControlsBar) dayControlsBar.classList.add('hidden');
-                const dateInput = document.getElementById('cal-event-date');
-                if (dateInput && !dateInput.value) dateInput.value = getTodayDateKey();
                 if (!state.calendarSelectedDate) state.calendarSelectedDate = getTodayDateKey();
                 calApptsContainer.classList.remove('hidden');
                 calApptsContainer.classList.add('flex');
@@ -3407,7 +3433,7 @@
                         ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
                         : 'bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA]');
                 return `
-                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A]">
+                    <div onclick="openCalendarEventModal({ indice: ${indice} })" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] cursor-pointer hover:border-[#2563EB]">
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
                             <span class="w-2 h-2 rounded-full ${badgeColor} shrink-0"></span>
                             <div class="min-w-0 flex-1">
@@ -3418,7 +3444,7 @@
                                 <div class="text-xs text-[#475569] dark:text-gray-300 truncate mt-0.5">${escapeHTML(ev.title)}</div>
                             </div>
                         </div>
-                        <button type="button" onclick="deleteCalendarEvent(${indice})" title="Eliminar fecha" class="p-1.5 text-slate-400 hover:text-red-500 shrink-0">
+                        <button type="button" onclick="event.stopPropagation(); deleteCalendarEvent(${indice})" title="Eliminar fecha" class="p-1.5 text-slate-400 hover:text-red-500 shrink-0">
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
@@ -3501,7 +3527,7 @@
                 ? `<div class="space-y-1">${dayEvents.map(({ ev, indice }) => `
                     <div class="flex items-center justify-between gap-2 text-xs bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5">
                         <span class="font-semibold text-[#0F172A] dark:text-white truncate">📌 ${escapeHTML(ev.title)}</span>
-                        <button type="button" onclick="editarEventoCalendario(${indice})" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] shrink-0 hover:underline">Editar</button>
+                        <button type="button" onclick="openCalendarEventModal({ indice: ${indice} })" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] shrink-0 hover:underline">Editar</button>
                     </div>`).join('')}</div>`
                 : `<p class="text-[11px] text-[#475569] dark:text-gray-500 italic">Sin eventos escolares marcados este día.</p>`;
 
@@ -3517,7 +3543,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <span class="text-xs font-bold text-[#0F172A] dark:text-white">${escapeHTML(formatAppointmentFullDate(iso))}</span>
                     <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="prepararNuevoEventoCalendario(${valorJSParaAtributo(iso)})" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] text-[11px] font-semibold hover:opacity-90">+ Evento</button>
+                        <button type="button" onclick="openCalendarEventModal({ date: ${valorJSParaAtributo(iso)} })" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] text-[11px] font-semibold hover:opacity-90">+ Evento</button>
                         <button type="button" onclick="openAppointmentModal({ date: ${valorJSParaAtributo(iso)} })" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold">+ Cita</button>
                     </div>
                 </div>
@@ -3573,11 +3599,9 @@
                 btn.title = tooltipParts.join(' · ') || iso;
                 btn.onclick = () => {
                     state.calendarSelectedDate = iso;
-                    state.editingCalendarEventIndex = indiceEvento;
-                    document.getElementById('cal-event-date').value = iso;
-                    document.getElementById('cal-event-title').value = ev ? ev.title : '';
-                    if (ev) document.getElementById('cal-event-type').value = ev.type;
                     renderCalendarModal();
+                    if (indiceEvento === null) openCalendarEventModal({ date: iso });
+                    else openCalendarEventModal({ indice: indiceEvento });
                 };
                 btn.innerHTML = `
                     <span>${day}</span>
@@ -3592,27 +3616,23 @@
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
-        function prepararNuevoEventoCalendario(iso) {
-            state.editingCalendarEventIndex = null;
-            const dateInput = document.getElementById('cal-event-date');
-            const titleInput = document.getElementById('cal-event-title');
-            if (dateInput && iso) dateInput.value = iso;
-            if (titleInput) titleInput.value = '';
-            setAgendaSubView('events');
-        }
-
-        function editarEventoCalendario(indice) {
-            const ev = (state.calendarEvents || [])[indice];
-            if (!ev) return;
-            state.calendarSelectedDate = ev.date;
-            state.editingCalendarEventIndex = indice;
+        function openCalendarEventModal(options = {}) {
+            const indice = Number.isInteger(options.indice) ? options.indice : null;
+            const ev = indice !== null ? (state.calendarEvents || [])[indice] : null;
+            const fecha = ev ? ev.date : (options.date || state.calendarSelectedDate || getTodayDateKey());
             const dateInput = document.getElementById('cal-event-date');
             const typeInput = document.getElementById('cal-event-type');
             const titleInput = document.getElementById('cal-event-title');
-            if (dateInput) dateInput.value = ev.date;
-            if (typeInput) typeInput.value = ev.type;
-            if (titleInput) titleInput.value = ev.title;
-            setAgendaSubView('events');
+            const indexInput = document.getElementById('cal-event-edit-index');
+            const titleEl = document.getElementById('cal-event-modal-title');
+            const deleteBtn = document.getElementById('btn-delete-cal-event');
+            if (dateInput) dateInput.value = fecha;
+            if (typeInput) typeInput.value = ev ? ev.type : 'event';
+            if (titleInput) titleInput.value = ev ? ev.title : '';
+            if (indexInput) indexInput.value = ev ? String(indice) : '';
+            if (titleEl) titleEl.textContent = ev ? 'Editar evento' : 'Nuevo evento';
+            if (deleteBtn) deleteBtn.classList.toggle('hidden', !ev);
+            openModal('modal-calendar-event');
         }
 
         function saveCalendarEvent(e) {
@@ -3621,16 +3641,16 @@
             const type = document.getElementById('cal-event-type').value;
             const title = document.getElementById('cal-event-title').value.trim();
             if (!date || !title) return;
-            const indiceEdicion = state.editingCalendarEventIndex;
+            const raw = document.getElementById('cal-event-edit-index').value;
+            const indiceEdicion = raw === '' ? null : Number(raw);
             const eventoEditado = Number.isInteger(indiceEdicion) ? state.calendarEvents[indiceEdicion] : null;
             if (eventoEditado && eventoEditado.date === date) {
                 state.calendarEvents[indiceEdicion] = { date, type, title };
             } else {
                 state.calendarEvents.push({ date, type, title });
             }
-            state.editingCalendarEventIndex = null;
+            closeModal('modal-calendar-event');
             saveToStorage();
-            document.getElementById('cal-event-title').value = '';
             renderCalendarModal();
             updateUI(true);
             showToast('Fecha guardada en el calendario');
@@ -3639,16 +3659,19 @@
         function deleteCalendarEvent(indice) {
             if (!Number.isInteger(indice) || indice < 0 || indice >= (state.calendarEvents || []).length) return;
             state.calendarEvents.splice(indice, 1);
-            if (state.editingCalendarEventIndex === indice) state.editingCalendarEventIndex = null;
-            else if (Number.isInteger(state.editingCalendarEventIndex) && state.editingCalendarEventIndex > indice) state.editingCalendarEventIndex -= 1;
+            closeModal('modal-calendar-event');
             saveToStorage();
             renderCalendarModal();
             updateUI(true);
             showToast('Fecha eliminada');
         }
 
+        function deleteCurrentCalendarEvent() {
+            const raw = document.getElementById('cal-event-edit-index').value;
+            deleteCalendarEvent(raw === '' ? null : Number(raw));
+        }
+
         function loadDefaultSchoolCalendar() {
-            state.editingCalendarEventIndex = null;
             state.calendarEvents = [...DEFAULT_SCHOOL_CALENDAR];
             saveToStorage();
             renderCalendarModal();
