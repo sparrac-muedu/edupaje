@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edupaje-v2.30';
+const CACHE_NAME = 'edupaje-v2.31';
 const STATIC_ASSETS = [
   './',
   './index.html',

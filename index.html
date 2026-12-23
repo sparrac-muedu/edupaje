@@ -940,6 +940,18 @@
                 </button>
             </div>
 
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2 shrink-0">
+                <div class="relative flex-1">
+                    <input type="text" id="roster-search-input" value="" oninput="setRosterSearchQuery(this.value)" placeholder="Buscar alumno/a, NRE o nota..." class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3 py-1.5 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                </div>
+                <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                    <button type="button" id="btn-roster-filter-all" onclick="setRosterFilterMode('all')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 bg-[#0F172A] dark:bg-[#23272F] text-white">Todos</button>
+                    <button type="button" id="btn-roster-filter-incidents" onclick="setRosterFilterMode('incidents')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 text-[#475569] dark:text-gray-400">Incidencias</button>
+                    <button type="button" id="btn-roster-filter-notes" onclick="setRosterFilterMode('notes')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 text-[#475569] dark:text-gray-400">Con nota</button>
+                    <button type="button" id="btn-roster-filter-positives" onclick="setRosterFilterMode('positives')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 text-[#475569] dark:text-gray-400">Positivos</button>
+                </div>
+            </div>
+
             <div id="roster-import-panel" class="hidden bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 mb-3 space-y-2 shrink-0">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200">Pega los nombres (uno por línea, desde Plumier XXI)</span>
@@ -1517,10 +1529,13 @@
             demoMinutes: 637,
             lastSaveOk: true,
             lastSavedAt: null,
+            lastExportAt: null,
             localSaveErrorNotified: false,
             activeOverrideId: null,
             activeRosterGroupKey: null,
             activeRosterDateIso: '',
+            rosterSearchQuery: '',
+            rosterFilterMode: 'all',
             editingNoteStudentId: null,
             selectedGroupViewKey: null,
             groupsAttendanceDate: '',
@@ -1798,6 +1813,8 @@
             if (temaGuardado) state.settings.theme = temaGuardado;
             state.settings.sidebarCollapsed = state.settings.sidebarCollapsed === true;
             state.groupsSubView = ['list', 'grades', 'diary'].includes(state.settings.groupsSubView) ? state.settings.groupsSubView : (state.groupsSubView || 'list');
+            const lastExportAt = leerTextoStorage('edupaje_last_export_at', 'la fecha de última copia');
+            state.lastExportAt = lastExportAt || null;
             if (state.settings.plumierUrl === 'https://plumierxxi.murciaeduca.es/') state.settings.plumierUrl = DEFAULT_SETTINGS.plumierUrl;
             if (state.settings.redarUrl === 'https://redar.murciaeduca.es/') state.settings.redarUrl = DEFAULT_SETTINGS.redarUrl;
         }
@@ -1809,21 +1826,44 @@
             return fecha.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
         }
 
+        function formatearFechaHoraCopia(fechaIso) {
+            if (!fechaIso) return 'nunca';
+            const fecha = new Date(fechaIso);
+            if (Number.isNaN(fecha.getTime())) return 'nunca';
+            const hoy = getTodayDateKey();
+            const iso = fecha.toISOString().slice(0, 10);
+            const hora = fecha.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            if (iso === hoy) return `hoy ${hora}`;
+            const [y, m, d] = iso.split('-');
+            return `${d}/${m}/${y} ${hora}`;
+        }
+
+        function marcarUltimaCopiaExportada() {
+            state.lastExportAt = new Date().toISOString();
+            try {
+                localStorage.setItem('edupaje_last_export_at', state.lastExportAt);
+            } catch (e) {
+                // No bloquear la exportación si falla solo la marca local
+            }
+            updateSaveStatusUI();
+        }
+
         function updateSaveStatusUI() {
             const el = document.getElementById('local-save-status');
             if (!el) return;
+            const copiaTxt = `Última copia: ${formatearFechaHoraCopia(state.lastExportAt)}.`;
             if (state.lastSaveOk === false) {
                 const hora = state.lastSavedAt ? ` (último guardado correcto: ${formatearHoraGuardado(state.lastSavedAt)})` : '';
-                el.textContent = `Error al guardar${hora}. Los últimos cambios pueden no haberse guardado en este dispositivo.`;
+                el.textContent = `Error al guardar${hora}. Los últimos cambios pueden no haberse guardado en este dispositivo. ${copiaTxt}`;
                 el.className = 'text-[10px] leading-relaxed text-red-700 dark:text-red-300';
                 return;
             }
             if (state.lastSavedAt) {
-                el.textContent = `Guardado local: correcto (${formatearHoraGuardado(state.lastSavedAt)}).`;
+                el.textContent = `Guardado local: correcto (${formatearHoraGuardado(state.lastSavedAt)}). ${copiaTxt}`;
                 el.className = 'text-[10px] leading-relaxed text-emerald-700 dark:text-emerald-300';
                 return;
             }
-            el.textContent = 'Guardado local: pendiente de confirmar en este dispositivo.';
+            el.textContent = `Guardado local: pendiente de confirmar en este dispositivo. ${copiaTxt}`;
             el.className = 'text-[10px] leading-relaxed text-[#475569] dark:text-gray-400';
         }
 
@@ -2717,6 +2757,7 @@
         function exportBackupJSON() {
             const payload = construirPayloadExportacion();
             triggerDownload(JSON.stringify(payload, null, 2), `edupaje_backup_${getTodayDateKey()}.json`, 'application/json');
+            marcarUltimaCopiaExportada();
             showToast('Copia de seguridad JSON descargada');
         }
 
@@ -3815,11 +3856,15 @@
             if (!state.rosters[key]) state.rosters[key] = { label, students: [] };
             state.activeRosterGroupKey = key;
             state.activeRosterDateIso = getDateForSelectedWeekday(session.day);
+            state.rosterSearchQuery = '';
+            state.rosterFilterMode = 'all';
             closeStudentNoteEditor();
             document.getElementById('roster-modal-title').textContent = `Alumnos · ${label}`;
             document.getElementById('roster-modal-subtitle').textContent = `${session.title} · ${session.day} ${session.start}`;
             document.getElementById('roster-date-indicator').textContent = `Sesión ${formatShortLogDate(state.activeRosterDateIso)}`;
             document.getElementById('roster-bulk-textarea').value = '';
+            const searchInput = document.getElementById('roster-search-input');
+            if (searchInput) searchInput.value = '';
             toggleRosterImportPanel(state.rosters[key].students.length === 0);
             renderRosterStudentsList();
             openModal('modal-roster');
@@ -3857,12 +3902,53 @@
             const roster = state.rosters[state.activeRosterGroupKey];
             const students = roster ? getSortedStudentsCopy(roster.students) : [];
             const dateIso = state.activeRosterDateIso || getTodayDateKey();
+            const query = (state.rosterSearchQuery || '').trim().toLowerCase();
+            const filterMode = state.rosterFilterMode || 'all';
+            const filteredStudents = students.filter(stu => {
+                const name = String(stu.name || '').toLowerCase();
+                const nre = String(stu.nre || '').toLowerCase();
+                const note = String(stu.note || '').toLowerCase();
+                const matchesQuery = !query || name.includes(query) || nre.includes(query) || note.includes(query);
+                if (!matchesQuery) return false;
+                const status = getStudentAttendanceStatus(stu, dateIso);
+                const hasHomeworkFail = getStudentHomeworkFlag(stu, dateIso);
+                const hasMaterialFail = getStudentMaterialFlag(stu, dateIso);
+                const hasIncident = status === 'F' || status === 'R' || hasHomeworkFail || hasMaterialFail || (stu.absences || 0) > 0 || (stu.delays || 0) > 0 || (stu.homeworkFails || 0) > 0 || (stu.materialFails || 0) > 0;
+                const hasNote = Boolean((stu.note || '').trim()) || (Array.isArray(stu.logs) && stu.logs.length > 0);
+                const hasPositives = (stu.positives || 0) > 0;
+                if (filterMode === 'incidents' && !hasIncident) return false;
+                if (filterMode === 'notes' && !hasNote) return false;
+                if (filterMode === 'positives' && !hasPositives) return false;
+                return true;
+            });
+
+            const searchInput = document.getElementById('roster-search-input');
+            if (searchInput && searchInput.value !== (state.rosterSearchQuery || '')) searchInput.value = state.rosterSearchQuery || '';
+            const rosterFilterButtons = [
+                { id: 'btn-roster-filter-all', mode: 'all', label: `Todos (${students.length})` },
+                { id: 'btn-roster-filter-incidents', mode: 'incidents', label: 'Incidencias' },
+                { id: 'btn-roster-filter-notes', mode: 'notes', label: 'Con nota' },
+                { id: 'btn-roster-filter-positives', mode: 'positives', label: 'Positivos' }
+            ];
+            rosterFilterButtons.forEach(btn => {
+                const el = document.getElementById(btn.id);
+                if (!el) return;
+                const active = filterMode === btn.mode;
+                el.textContent = btn.label;
+                el.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${active ? 'bg-[#0F172A] dark:bg-[#23272F] text-white' : 'text-[#475569] dark:text-gray-400'}`;
+            });
+
             if (countBadge) countBadge.textContent = `${students.length} alum.`;
             if (students.length === 0) {
                 listEl.innerHTML = `<p class="text-xs text-center text-[#475569] dark:text-gray-400 py-6">Aún no has cargado alumnos en este grupo. Pega el listado arriba para empezar.</p>`;
                 return;
             }
-            listEl.innerHTML = students.map((stu, idx) => {
+            if (filteredStudents.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-center text-[#475569] dark:text-gray-400 py-6">Ningún alumno coincide con el filtro actual.</p>`;
+                return;
+            }
+            listEl.innerHTML = filteredStudents.map((stu) => {
+                const idx = students.indexOf(stu);
                 const status = getStudentAttendanceStatus(stu, dateIso);
                 const hasHomeworkFail = getStudentHomeworkFlag(stu, dateIso);
                 const hasMaterialFail = getStudentMaterialFlag(stu, dateIso);
@@ -3882,7 +3968,7 @@
                                 ${renderStudentAvatarHTML(stu, 'w-6 h-6 text-[9px] rounded-full')}
                                 <span class="text-xs font-semibold text-[#0F172A] dark:text-white hover:text-[#2563EB] dark:hover:text-[#60A5FA] truncate flex-1 min-w-0">${escapeHTML(stu.name || 'Alumno sin nombre')}</span>
                                 ${cumpleHoy ? `<span title="${escapeHTML(cumpleTitulo)}" aria-label="${escapeHTML(cumpleTitulo)}" class="shrink-0 text-[11px] leading-none">🎂</span>` : ''}
-                                <span title="${escapeHTML(statsTooltip)}" class="text-[9px] font-mono text-[#475569] dark:text-gray-400 shrink-0 hidden sm:inline">(${escapeHTML(ptsLabel)} · F:${stu.absences || 0} · D:${stu.homeworkFails || 0} · M:${stu.materialFails || 0})</span>
+                                <span title="${escapeHTML(statsTooltip)}" class="text-[9px] font-mono text-[#475569] dark:text-gray-400 shrink-0 hidden lg:inline">(${escapeHTML(ptsLabel)} · F:${stu.absences || 0} · D:${stu.homeworkFails || 0} · M:${stu.materialFails || 0})</span>
                             </div>
                             <div class="roster-acciones flex items-center justify-between sm:justify-end gap-1 shrink-0 pl-5 sm:pl-0">
                                 <div class="flex items-center gap-1 sm:gap-0.5">
@@ -4127,6 +4213,7 @@
                 });
                 if (!res.ok) throw new Error(`Error subiendo (${res.status})`);
                 state.googleLastSync = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+                marcarUltimaCopiaExportada();
                 updateGoogleDriveUI();
                 if (!silent) showToast('Datos subidos a Google Drive correctamente');
             } catch (err) {
@@ -4574,6 +4661,16 @@
             saveToStorage();
             renderGroupsView();
             showToast('Grupo vacío eliminado');
+        }
+
+        function setRosterSearchQuery(val) {
+            state.rosterSearchQuery = val;
+            renderRosterStudentsList();
+        }
+
+        function setRosterFilterMode(mode) {
+            state.rosterFilterMode = mode;
+            renderRosterStudentsList();
         }
 
         function setGroupsAttendanceDate(isoDate) {
