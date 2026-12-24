@@ -20,14 +20,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # Con workflow_dispatch + tag se genera el contenido de ese tag, no de la rama por defecto.
+          # Vacío (dispatch sin tag o release event) => comportamiento por defecto (rama/ref del evento).
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
 
       - name: Configurar Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '24'
-
-      # Las fotos recortadas se versionan en demo-data/photos/ con SHA256
-      # verificado, así que no se necesita red ni ImageMagick en el runner.
 
       - name: Generar datos de demo
         run: node demo-data/generate.mjs
@@ -38,19 +39,41 @@ jobs:
       - name: Empaquetar bundle
         run: |
           (cd demo-data && zip -9 -j ../edupaje-demo-data.zip backup.json photos.zip README.md)
+          unzip -l edupaje-demo-data.zip
           ls -lh demo-data/backup.json demo-data/photos.zip edupaje-demo-data.zip
+
+      - name: Registrar checksums
+        working-directory: demo-data
+        run: |
+          {
+            echo '### SHA256'
+            echo '```'
+            sha256sum ../edupaje-demo-data.zip backup.json photos.zip README.md
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Adjuntar assets a la release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        shell: bash
         run: |
-          TAG="${{ github.event.release.tag_name }}"
-          if [ -z "$TAG" ]; then TAG="${{ inputs.tag }}"; fi
-          if [ -z "$TAG" ]; then TAG="$(gh release view --json tagName --jq .tagName)"; fi
+          set -euo pipefail
+          TAG="${RELEASE_TAG:-${INPUT_TAG:-}}"
+          if [ -z "$TAG" ]; then
+            TAG="$(gh release view --json tagName --jq .tagName)"
+          fi
           echo "Adjuntando assets a la release: $TAG"
-          gh release upload "$TAG" \
-            demo-data/backup.json \
-            demo-data/photos.zip \
-            demo-data/README.md \
-            edupaje-demo-data.zip \
-            --clobber
+
+          # Un único asset: el bundle ya contiene backup.json, photos.zip y README.md
+          gh release upload "$TAG" edupaje-demo-data.zip --clobber
+
+          # Limpieza del formato anterior (subida en tres ficheros sueltos).
+          # Se hace después del upload para no dejar la release vacía si este falla.
+          for old in backup.json photos.zip README.md; do
+            gh release delete-asset "$TAG" "$old" --yes >/dev/null 2>&1 || true
+          done
+
+          echo "Assets en la release:"
+          gh release view "$TAG" --json assets --jq '.assets[].name'

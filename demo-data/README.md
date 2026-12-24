@@ -31,12 +31,6 @@ node --test tests/*.test.cjs
 
 El primer comando reutiliza las fotos versionadas en `demo-data/photos/` tras comprobar su `fotoSha256`, por lo que no necesita red ni ImageMagick. Solo si falta o ha cambiado alguna foto intenta regenerarla: descarga el retrato original desde la URL fijada (si no está en `demo-data/.cache-fuentes/`), verifica su SHA256 y recorta a 400×400 con ImageMagick. Si no hay red y falta el archivo en la caché, el generador **se detiene** en lugar de inventar imágenes.
 
-## Sustituciones y criterio de selección
-
-- **Hipatia → Sophie Germain → Laura Bassi (`9000014`):** Hipatia no tiene retrato realizado del natural. Se propuso Sophie Germain, pero en Wikimedia Commons solo hay retratos conmemorativos póstumos (el de Berthe Chégaray es de 1896, 65 años después de su muerte) o de autor/fecha desconocidos. Se ha sustituido finalmente por **Laura Bassi**, científica y matemática del siglo XVIII, con retrato pintado del natural por Carlo Vandi (c. 1750).
-- **Christopher Marlowe → Voltaire (`9000004`):** no existe retrato autentificado del natural de Marlowe; los que circulan son posteriores o atribuidos. Se sustituye por Voltaire, con retrato de la época según Maurice Quentin de La Tour (1736).
-- Algunos retratos del grupo de Letras son **atribuidos o copias de época** (Cervantes atribuido a Juan de Jáuregui, Shakespeare atribuido a John Taylor, Quevedo copia de Velázquez); se ha priorizado en todos los casos la imagen más cercana al natural y marcada `Public domain` en Commons. No se ha usado ninguna imagen con licencia CC BY-SA.
-
 ## Procedencia y licencias de las imágenes
 
 Todas las fuentes son archivos de [Wikimedia Commons](https://commons.wikimedia.org/) cuya ficha indica **Public domain** (dominio público). Se enlaza la miniatura exacta descargada y se registra el SHA256 del binario fuente para garantizar la reproducibilidad.

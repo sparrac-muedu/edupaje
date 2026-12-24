@@ -1,4 +1,4 @@
-# EduPaje (v2.38 PWA)
+# EduPaje (v2.44 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -101,16 +101,39 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 - `student-utils.js`: Utilidades puras de alumnado, CSV Plumier y migraciones.
 - `icon.svg`, `icon-192.png`, `icon-512.png`: Iconos de la aplicación.
 - `tests/`: Pruebas automatizadas de calificaciones, copias de seguridad, horario, citas y alumnado.
+- `vendor/`: dependencias servidas localmente (Lucide, JSZip).
+- `demo-data/`: generador del conjunto de datos de demo (`generate.mjs`), fotos
+  versionadas con SHA256 y pruebas de verificación (`verify.test.cjs`).
+- `.github/workflow/demo-data-release.yml`: workflow que empaqueta y adjunta el bundle de demo a
+  cada release publicada.
+- `.github/social-preview/`: fuente Typst de la tarjeta social.
 
 ### Pruebas
 
 - Para probar la app en local, sirve la carpeta con un servidor estático (por ejemplo, `python3 -m http.server 8000`) y abre `http://localhost:8000`.
 - Para ejecutar todas las pruebas automatizadas: `node --test tests/*.test.cjs`.
 
+### Datos de demo
+
+Cada release publica un único archivo, `edupaje-demo-data.zip`, con un conjunto de
+datos de ejemplo para probar EduPaje sin tocar datos reales:
+
+- **Descarga:** `https://github.com/sparrac-muedu/edupaje/releases/latest/download/edupaje-demo-data.zip`
+- **Contenido:** `backup.json` (copia importable desde *Ajustes → Copia de seguridad*),
+  `photos.zip` y `README.md` con el detalle del conjunto.
+- **Uso:** descomprime el zip e importa `backup.json` como cualquier copia; EduPaje
+  pide confirmación antes de sobrescribir los datos actuales.
+
+El bundle se regenera en cada release con `node demo-data/generate.mjs`, se valida
+con `node --test demo-data/verify.test.cjs` y sus SHA256 se publican en el resumen
+de la ejecución del workflow. Los ficheros no se adjuntan sueltos: van siempre
+dentro del zip.
+
 ---
 
 ## Historial de versiones
 
+- **v2.44:** Sin cambios en la interfaz ni en el funcionamiento. El número de versión pasa a definirse una sola vez (`APP_VERSION` en `index.html`, pintada al arrancar en Ajustes) y una prueba (`tests/version.test.cjs`) impide que se desincronice de este README y de `sw.js`. Los datos de demo se publican como un único asset por release (`edupaje-demo-data.zip`), documentado en el README. Sin cambios en `localStorage` ni en el formato de copias.
 - **v2.43:** Se distinguen la carga de identidad del alumnado («Cargar alumnado» en la cabecera de *Grupos y Alumnado*, con nota aclaratoria) y el volcado de informes: el botón «CSV» del Listado pasa a ser el desplegable «Exportar ▾» con *Listado del día (CSV)*, *Historial de todas las fechas (CSV)* (una fila por alumno y fecha registrada, sin acumulados por fila; no aplica la restricción de «Solo listado») y *Datos del grupo (JSON)* (solo el grupo activo, sin fotos ni reimportación todavía). Sin cambios en `localStorage` ni en el formato de copias completas.
 - **v2.42:** El contador del reloj muestra «Lectivo: En N días» (con la fecha del próximo día lectivo en el tooltip) siempre que no hay sesión activa ni próxima, incluido cuando se consulta una fecha distinta de hoy, en lugar de «—». Se mantienen «Quedan X min» y «Siguiente en X min».
 - **v2.41:** Etiqueta del acceso institucional a Google Classroom homogeneizada como «Google Classroom · Aula virtual», siguiendo el patrón de Plumier XXI y Redar.

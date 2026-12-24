@@ -941,7 +941,7 @@
                     <button onclick="resetToDefaultData()" class="text-[11px] text-red-600 dark:text-red-400 hover:underline">
                         Restaurar horario de ejemplo
                     </button>
-                    <span class="text-[11px] text-[#475569] dark:text-gray-500">EduPaje v2.15 PWA</span>
+                    <span id="app-version-label" class="text-[11px] text-[#475569] dark:text-gray-500">EduPaje v? PWA</span>
                 </div>
             </div>
         </div>
@@ -1491,6 +1491,13 @@
     </div>
 
     <script>
+        const APP_VERSION = '2.44';
+        
+        function paintAppVersion() {
+            const label = document.getElementById('app-version-label');
+            if (label) label.textContent = `EduPaje v${APP_VERSION} PWA`;
+        }
+        
         function escapeHTML(str) {
             if (str === null || str === undefined) return '';
             return String(str)
@@ -1665,6 +1672,7 @@
             syncRealTimeDayIfNeeded(true);
             updateRealDateText();
             updateUI(true);
+            paintAppVersion();
 
             window.addEventListener('resize', () => {
                 if (window.innerWidth < 768 && state.layoutView === 'week') {
@@ -6682,8 +6690,7 @@
                     }).join('');
 
                 bodyEl.innerHTML = `
-                    <!-- GESTIÓN DE GRUPO E HISTORIAL DE GRUPOS -->
-                    ${renderStudentGroupHistorySection(stu, groupKey, roster)}
+                    <!-- GESTIÓN DE GRUPO -->
 
                     <!-- DATOS PLUMIER, OBSERVACIÓN FIJA Y CONTACTO FAMILIAR -->
                     <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2.5">
@@ -6737,6 +6744,8 @@
                             ${logsHtml}
                         </div>
                     </div>
+                    <!-- HISTORIAL DE GRUPOS -->
+                    ${renderStudentGroupHistorySection(stu, groupKey, roster)}
                 `;
             } else if (tab === 'grades') {
                 const config = getGradeConfigForGroup(groupKey);
