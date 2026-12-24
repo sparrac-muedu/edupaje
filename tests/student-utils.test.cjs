@@ -110,6 +110,47 @@ test('construye CSV sin columnas del control diario cuando se solicita solo list
     assert.match(csv[1], /"1","NRE-001","García, Ana","","","","1","0","0","0","0",""/);
 });
 
+test('construye CSV de historial con la unión ordenada de fechas y sin filas vacías', () => {
+    const roster = {
+        label: '1.º ESO A',
+        students: [
+            alumnoDemo({
+                id: 'stu-2',
+                name: 'López, "María"',
+                nre: 'NRE-002',
+                note: 'Nota "importante"',
+                daily: { '2026-12-21': 'R' },
+                homeworkDaily: { '2026-12-21': false },
+                materialsDaily: {}
+            }),
+            alumnoDemo({
+                id: 'stu-1',
+                name: 'García, Ana',
+                daily: { '2026-12-22': 'F', '2026-12-21': 'D' },
+                homeworkDaily: { '2026-12-21': true, '2026-12-23': true },
+                materialsDaily: { '2026-12-22': true }
+            })
+        ]
+    };
+    const csv = StudentUtils.construirCSVHistorialAlumnos(roster).split('\n');
+    assert.equal(csv[0], 'Numero,NRE,Alumno,Fecha,Asistencia,Deberes,Material,Observaciones');
+    assert.equal(csv.length, 5);
+    assert.equal(csv[1], '"1","NRE-001","García, Ana","2026-12-21","P","D","OK",""');
+    assert.equal(csv[2], '"1","NRE-001","García, Ana","2026-12-22","F","OK","M",""');
+    assert.equal(csv[3], '"1","NRE-001","García, Ana","2026-12-23","P","D","OK",""');
+    assert.equal(csv[4], '"2","NRE-002","López, ""María""","2026-12-21","R","OK","OK","Nota ""importante"""');
+});
+
+test('el CSV de historial devuelve solo la cabecera si no hay alumnos ni registros', () => {
+    const cabecera = 'Numero,NRE,Alumno,Fecha,Asistencia,Deberes,Material,Observaciones';
+    assert.equal(StudentUtils.construirCSVHistorialAlumnos({ label: 'Vacío', students: [] }), cabecera);
+    assert.equal(StudentUtils.construirCSVHistorialAlumnos(null), cabecera);
+    assert.equal(StudentUtils.construirCSVHistorialAlumnos({
+        label: 'Sin registros',
+        students: [alumnoDemo({ daily: {}, homeworkDaily: {}, materialsDaily: {} })]
+    }), cabecera);
+});
+
 test('parsea CSV de Plumier con cabeceras acentuadas', () => {
     const csv = [
         'NRE,Expediente,Apellido 1,Apellido 2,Nombre,Grupo,Fecha de Nacimiento',

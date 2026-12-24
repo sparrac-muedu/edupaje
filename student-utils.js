@@ -8,6 +8,7 @@
     'use strict';
 
     const CABECERA_CSV_ALUMNOS = 'Numero,NRE,Alumno,Asistencia_Fecha,Deberes_Fecha,Material_Fecha,Positivos,Faltas,Retrasos,SinDeberes,SinMaterial,Observaciones';
+    const CABECERA_CSV_HISTORIAL_ALUMNOS = 'Numero,NRE,Alumno,Fecha,Asistencia,Deberes,Material,Observaciones';
 
     function formatearFechaPlumier(isoDate) {
         if (!isoDate || isoDate.length < 10) return '';
@@ -123,6 +124,26 @@
                 .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
         });
         return [CABECERA_CSV_ALUMNOS, ...rows].join('\n');
+    }
+
+    function construirCSVHistorialAlumnos(roster) {
+        const estudiantes = getSortedStudentsCopy(roster && roster.students);
+        const filas = [CABECERA_CSV_HISTORIAL_ALUMNOS];
+        estudiantes.forEach((s, idx) => {
+            const fechas = new Set([
+                ...Object.keys(s.daily || {}),
+                ...Object.keys(s.homeworkDaily || {}).filter(f => Boolean(s.homeworkDaily[f])),
+                ...Object.keys(s.materialsDaily || {}).filter(f => Boolean(s.materialsDaily[f]))
+            ]);
+            [...fechas].sort().forEach(fecha => {
+                const att = getStudentAttendanceStatus(s, fecha);
+                const hw = getStudentHomeworkFlag(s, fecha) ? 'D' : 'OK';
+                const mat = getStudentMaterialFlag(s, fecha) ? 'M' : 'OK';
+                filas.push([idx + 1, s.nre || '', s.name, fecha, att, hw, mat, s.note || '']
+                    .map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+            });
+        });
+        return filas.join('\n');
     }
 
     function parseCSVPlumierAlumnado(texto) {
@@ -303,6 +324,7 @@
         getStudentHomeworkFlag,
         getStudentMaterialFlag,
         construirCSVAlumnos,
+        construirCSVHistorialAlumnos,
         parseCSVPlumierAlumnado,
         migrateStudentRecord,
         migrateAllRostersData,
