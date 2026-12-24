@@ -1392,6 +1392,11 @@
                     <span class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Título de la actividad</span>
                     <input type="text" id="grp-grade-title" required placeholder="Ej. Examen tema 3 / Cuaderno / Recuperación E1" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
                 </label>
+                <label id="grp-grade-subject-wrap" class="hidden block">
+                    <span class="text-[10px] text-[#475569] dark:text-gray-400 block mb-0.5">Asignatura</span>
+                    <select id="grp-grade-subject" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20">
+                    </select>
+                </label>
                 <p class="text-[10px] text-[#475569] dark:text-gray-400">La tarea binaria usa el margen configurado por evaluación.</p>
                 <div class="flex justify-end gap-2 pt-1">
                     <button type="button" onclick="closeModal('modal-grade-activity')" class="px-3 py-2 rounded-lg text-xs font-medium text-[#475569] dark:text-gray-400">Cancelar</button>
@@ -1512,7 +1517,7 @@
     </div>
 
     <script>
-        const APP_VERSION = '2.44';
+        const APP_VERSION = '2.45';
         
         function paintAppVersion() {
             const label = document.getElementById('app-version-label');
@@ -1557,39 +1562,60 @@
         };
 
         const DEFAULT_SCHEDULE = [
-            { id: 'slot-Lun-0815', day: 'Lun', start: '08:15', end: '09:10', type: 'class', title: 'Matemáticas', group: '2.º ESO B', room: 'Aula 1.2' },
-            { id: 'slot-Lun-0910', day: 'Lun', start: '09:10', end: '10:05', type: 'class', title: 'Matemáticas', group: '1.º ESO A', room: 'Aula 2.4' },
-            { id: 'slot-Lun-1005', day: 'Lun', start: '10:05', end: '11:00', type: 'meeting', title: 'Reunión de Departamento', group: 'Depto. Matemáticas', room: 'Sala Prof.' },
-            { id: 'slot-Lun-1100', day: 'Lun', start: '11:00', end: '11:30', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
-            { id: 'slot-Lun-1130', day: 'Lun', start: '11:30', end: '12:25', type: 'guard', title: 'Guardia', group: 'Guardia de recreo / aula', room: 'Patio Norte' },
-            { id: 'slot-Lun-1225', day: 'Lun', start: '12:25', end: '13:20', type: 'class', title: 'Matemáticas Académicas', group: '4.º ESO A', room: 'Aula 3.1' },
+            // LUNES
+            { id: 'slot-Lun-0815', day: 'Lun', start: '08:15', end: '09:10', type: 'class', title: 'Matemáticas', group: 'E2B', room: 'A-12' },
+            { id: 'slot-Lun-0910', day: 'Lun', start: '09:10', end: '10:05', type: 'class', title: 'Historia', group: 'E4C', room: 'B-08' },
+            { id: 'slot-Lun-1005', day: 'Lun', start: '10:05', end: '10:25', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
+            { id: 'slot-Lun-1025', day: 'Lun', start: '10:25', end: '11:20', type: 'class', title: 'Física', group: 'B1A', room: 'B-15' },
+            { id: 'slot-Lun-1120', day: 'Lun', start: '11:20', end: '12:15', type: 'guard', title: 'Guardia', group: 'Guardia de aula', room: '' },
+            { id: 'slot-Lun-1215', day: 'Lun', start: '12:15', end: '12:30', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
+            { id: 'slot-Lun-1230', day: 'Lun', start: '12:30', end: '13:25', type: 'class', title: 'Literatura', group: 'E3D', room: 'A-06' },
+            { id: 'slot-Lun-1325', day: 'Lun', start: '13:25', end: '14:20', type: 'free', title: 'Libre', group: '', room: '' },
+            { id: 'slot-Lun-1420', day: 'Lun', start: '14:20', end: '15:15', type: 'free', title: 'Libre', group: '', room: '' },
 
-            { id: 'slot-Mar-0815', day: 'Mar', start: '08:15', end: '09:10', type: 'class', title: 'Matemáticas', group: '1.º ESO A', room: 'Aula 2.4' },
-            { id: 'slot-Mar-0910', day: 'Mar', start: '09:10', end: '10:05', type: 'class', title: 'Matemáticas', group: '2.º ESO B', room: 'Aula 1.2' },
-            { id: 'slot-Mar-1005', day: 'Mar', start: '10:05', end: '11:00', type: 'guard', title: 'Guardia', group: 'Guardia de aula', room: 'Pasillo 1' },
-            { id: 'slot-Mar-1100', day: 'Mar', start: '11:00', end: '11:55', type: 'class', title: 'Matemáticas', group: '3.º ESO A', room: 'Aula 2.1' },
-            { id: 'slot-Mar-1155', day: 'Mar', start: '11:55', end: '12:25', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Cafetería' },
-            { id: 'slot-Mar-1225', day: 'Mar', start: '12:25', end: '13:20', type: 'class', title: 'Matemáticas Académicas', group: '4.º ESO A', room: 'Aula 3.1' },
+            // MARTES
+            { id: 'slot-Mar-0815', day: 'Mar', start: '08:15', end: '09:10', type: 'class', title: 'Historia', group: 'E4C', room: 'B-08' },
+            { id: 'slot-Mar-0910', day: 'Mar', start: '09:10', end: '10:05', type: 'class', title: 'Física', group: 'B1A', room: 'B-15' },
+            { id: 'slot-Mar-1005', day: 'Mar', start: '10:05', end: '10:25', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
+            { id: 'slot-Mar-1025', day: 'Mar', start: '10:25', end: '11:20', type: 'class', title: 'Matemáticas', group: 'E2B', room: 'A-12' },
+            { id: 'slot-Mar-1120', day: 'Mar', start: '11:20', end: '12:15', type: 'meeting', title: 'Reunión de departamento', group: 'Departamento docente', room: 'Sala de profesores' },
+            { id: 'slot-Mar-1215', day: 'Mar', start: '12:15', end: '12:30', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
+            { id: 'slot-Mar-1230', day: 'Mar', start: '12:30', end: '13:25', type: 'class', title: 'Literatura', group: 'E3D', room: 'A-06' },
+            { id: 'slot-Mar-1325', day: 'Mar', start: '13:25', end: '14:20', type: 'free', title: 'Libre', group: '', room: '' },
+            { id: 'slot-Mar-1420', day: 'Mar', start: '14:20', end: '15:15', type: 'free', title: 'Libre', group: '', room: '' },
 
-            { id: 'slot-Mié-0815', day: 'Mié', start: '08:15', end: '09:10', type: 'guard', title: 'Guardia', group: 'Guardia de biblioteca', room: 'Biblioteca' },
-            { id: 'slot-Mié-0910', day: 'Mié', start: '09:10', end: '10:05', type: 'class', title: 'Matemáticas', group: '3.º ESO A', room: 'Aula 2.1' },
-            { id: 'slot-Mié-1005', day: 'Mié', start: '10:05', end: '11:00', type: 'class', title: 'Matemáticas', group: '1.º ESO A', room: 'Aula 2.4' },
-            { id: 'slot-Mié-1100', day: 'Mié', start: '11:00', end: '11:30', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
-            { id: 'slot-Mié-1130', day: 'Mié', start: '11:30', end: '12:25', type: 'class', title: 'Matemáticas', group: '2.º ESO B', room: 'Aula 1.2' },
-            { id: 'slot-Mié-1225', day: 'Mié', start: '12:25', end: '13:20', type: 'meeting', title: 'Atención a Familias', group: 'Tutoría 2.º ESO B', room: 'Despacho 2' },
+            // MIÉRCOLES
+            { id: 'slot-Mié-0815', day: 'Mié', start: '08:15', end: '09:10', type: 'free', title: 'Libre', group: '', room: '' },
+            { id: 'slot-Mié-0910', day: 'Mié', start: '09:10', end: '10:05', type: 'meeting', title: 'Coordinación de tutorías', group: 'Equipo de tutores', room: 'Sala de reuniones' },
+            { id: 'slot-Mié-1005', day: 'Mié', start: '10:05', end: '10:25', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
+            { id: 'slot-Mié-1025', day: 'Mié', start: '10:25', end: '11:20', type: 'class', title: 'Literatura', group: 'E3D', room: 'A-06' },
+            { id: 'slot-Mié-1120', day: 'Mié', start: '11:20', end: '12:15', type: 'class', title: 'Matemáticas', group: 'E2B', room: 'A-12' },
+            { id: 'slot-Mié-1215', day: 'Mié', start: '12:15', end: '12:30', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
+            { id: 'slot-Mié-1230', day: 'Mié', start: '12:30', end: '13:25', type: 'class', title: 'Física', group: 'B1A', room: 'B-15' },
+            { id: 'slot-Mié-1325', day: 'Mié', start: '13:25', end: '14:20', type: 'class', title: 'Historia', group: 'E4C', room: 'B-08' },
+            { id: 'slot-Mié-1420', day: 'Mié', start: '14:20', end: '15:15', type: 'free', title: 'Libre', group: '', room: '' },
 
-            { id: 'slot-Jue-0815', day: 'Jue', start: '08:15', end: '09:10', type: 'class', title: 'Matemáticas Académicas', group: '4.º ESO A', room: 'Aula 3.1' },
-            { id: 'slot-Jue-0910', day: 'Jue', start: '09:10', end: '10:05', type: 'meeting', title: 'Reunión de Tutores', group: 'Equipo Docente 2.º ESO', room: 'Sala Juntas' },
-            { id: 'slot-Jue-1005', day: 'Jue', start: '10:05', end: '11:00', type: 'class', title: 'Matemáticas', group: '1.º ESO A', room: 'Aula 2.4' },
-            { id: 'slot-Jue-1100', day: 'Jue', start: '11:00', end: '11:30', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
-            { id: 'slot-Jue-1130', day: 'Jue', start: '11:30', end: '12:25', type: 'guard', title: 'Guardia', group: 'Guardia de aula', room: 'Pasillo 2' },
-            { id: 'slot-Jue-1225', day: 'Jue', start: '12:25', end: '13:20', type: 'class', title: 'Matemáticas', group: '3.º ESO A', room: 'Aula 2.1' },
+            // JUEVES
+            { id: 'slot-Jue-0815', day: 'Jue', start: '08:15', end: '09:10', type: 'class', title: 'Historia', group: 'E4C', room: 'B-08' },
+            { id: 'slot-Jue-0910', day: 'Jue', start: '09:10', end: '10:05', type: 'guard', title: 'Guardia', group: 'Guardia de aula', room: '' },
+            { id: 'slot-Jue-1005', day: 'Jue', start: '10:05', end: '10:25', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
+            { id: 'slot-Jue-1025', day: 'Jue', start: '10:25', end: '11:20', type: 'class', title: 'Literatura', group: 'E3D', room: 'A-06' },
+            { id: 'slot-Jue-1120', day: 'Jue', start: '11:20', end: '12:15', type: 'meeting', title: 'Reunión de equipo docente', group: 'Equipo docente E2B', room: 'Sala de reuniones' },
+            { id: 'slot-Jue-1215', day: 'Jue', start: '12:15', end: '12:30', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
+            { id: 'slot-Jue-1230', day: 'Jue', start: '12:30', end: '13:25', type: 'class', title: 'Tutoría', group: 'E2B', room: 'A-12' },
+            { id: 'slot-Jue-1325', day: 'Jue', start: '13:25', end: '14:20', type: 'free', title: 'Libre', group: '', room: '' },
+            { id: 'slot-Jue-1420', day: 'Jue', start: '14:20', end: '15:15', type: 'free', title: 'Libre', group: '', room: '' },
 
-            { id: 'slot-Vie-0815', day: 'Vie', start: '08:15', end: '09:10', type: 'class', title: 'Matemáticas', group: '3.º ESO A', room: 'Aula 2.1' },
-            { id: 'slot-Vie-0910', day: 'Vie', start: '09:10', end: '10:05', type: 'class', title: 'Matemáticas Académicas', group: '4.º ESO A', room: 'Aula 3.1' },
-            { id: 'slot-Vie-1005', day: 'Vie', start: '10:05', end: '11:00', type: 'class', title: 'Matemáticas', group: '2.º ESO B', room: 'Aula 1.2' },
-            { id: 'slot-Vie-1100', day: 'Vie', start: '11:00', end: '11:30', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
-            { id: 'slot-Vie-1130', day: 'Vie', start: '11:30', end: '12:25', type: 'free', title: 'Libre / Preparación', group: 'Depto. Matemáticas', room: 'Sala Prof.' }
+            // VIERNES
+            { id: 'slot-Vie-0815', day: 'Vie', start: '08:15', end: '09:10', type: 'class', title: 'Literatura', group: 'E3D', room: 'A-06' },
+            { id: 'slot-Vie-0910', day: 'Vie', start: '09:10', end: '10:05', type: 'meeting', title: 'Atención a familias', group: 'Tutoría E2B', room: 'Sala de reuniones' },
+            { id: 'slot-Vie-1005', day: 'Vie', start: '10:05', end: '10:25', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
+            { id: 'slot-Vie-1025', day: 'Vie', start: '10:25', end: '11:20', type: 'guard', title: 'Guardia', group: 'Guardia de aula', room: '' },
+            { id: 'slot-Vie-1120', day: 'Vie', start: '11:20', end: '12:15', type: 'class', title: 'Matemáticas', group: 'E2B', room: 'A-12' },
+            { id: 'slot-Vie-1215', day: 'Vie', start: '12:15', end: '12:30', type: 'free', title: 'Recreo', group: 'Descanso', room: 'Patio' },
+            { id: 'slot-Vie-1230', day: 'Vie', start: '12:30', end: '13:25', type: 'meeting', title: 'Preparación de materiales', group: 'Departamento docente', room: 'Sala de profesores' },
+            { id: 'slot-Vie-1325', day: 'Vie', start: '13:25', end: '14:20', type: 'class', title: 'Física', group: 'B1A', room: 'B-15' },
+            { id: 'slot-Vie-1420', day: 'Vie', start: '14:20', end: '15:15', type: 'free', title: 'Libre', group: '', room: '' }
         ];
 
         const DEFAULT_SCHOOL_CALENDAR = [
@@ -1661,6 +1687,7 @@
             rosterFilterMode: 'all',
             editingNoteStudentId: null,
             selectedGroupViewKey: null,
+            selectedGradeSubjectFilter: 'all',
             groupsAttendanceDate: '',
             groupsSearchQuery: '',
             groupsFilterMode: 'all',
@@ -2863,19 +2890,19 @@
         }
 
         function downloadCSVTemplate() {
-            const csvContent = [
-                'Dia,Inicio,Fin,Tipo,Materia,Grupo,Aula',
-                'Lun,08:15,09:10,class,Matemáticas,1.º ESO A,Aula 2.4',
-                'Lun,09:10,10:05,guard,Guardia,Guardia de aula,Pasillo 1',
-                'Lun,10:05,11:00,meeting,Reunión Departamento,Depto. Matemáticas,Sala Prof.',
-                'Lun,11:00,11:30,free,Recreo,Descanso,Patio'
-            ].join('\n');
-            triggerDownload(csvContent, 'plantilla_horario_edupaje.csv', 'text/csv;charset=utf-8;');
+            const csvContent = ScheduleUtils.construirCSVHorario(DEFAULT_SCHEDULE);
+
+            triggerDownload(
+                csvContent,
+                'edupaje_horario_plantilla.csv',
+                'text/csv;charset=utf-8;'
+            );
+
             showToast('Plantilla CSV descargada');
         }
 
         function exportCSV() {
-            triggerDownload(ScheduleUtils.construirCSVHorario(state.schedule), 'mi_horario_edupaje.csv', 'text/csv;charset=utf-8;');
+            triggerDownload(ScheduleUtils.construirCSVHorario(state.schedule), `edupaje_horario_${getTodayDateKey()}_${getExportTime()}.csv`, 'text/csv;charset=utf-8;');
             showToast('Horario exportado a CSV');
         }
 
@@ -2961,7 +2988,7 @@
 
         function exportBackupJSON() {
             const payload = construirPayloadExportacion();
-            triggerDownload(JSON.stringify(payload, null, 2), `edupaje_backup_${getTodayDateKey()}.json`, 'application/json');
+            triggerDownload(JSON.stringify(payload, null, 2), `edupaje_backup_${getTodayDateKey()}_${getExportTime()}.json`, 'application/json');
             marcarUltimaCopiaExportada();
             showToast('Copia de seguridad JSON descargada');
         }
@@ -3005,6 +3032,12 @@
                 }
             };
             reader.readAsText(file, 'UTF-8');
+        }
+
+        function getExportTime() {
+            const now = new Date();
+            return String(now.getHours()).padStart(2, '0') +
+                   String(now.getMinutes()).padStart(2, '0');
         }
 
         function triggerDownload(content, filename, mimeType) {
@@ -4421,7 +4454,7 @@
 
         function descargarCSVAlumnos(roster, dateIso, incluirControlDiario = true) {
             if (!roster || roster.students.length === 0) { showToast('No hay alumnos para exportar'); return; }
-            triggerDownload(StudentUtils.construirCSVAlumnos(roster, dateIso, incluirControlDiario), `alumnos_${roster.label.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`, 'text/csv;charset=utf-8;');
+            triggerDownload(StudentUtils.construirCSVAlumnos(roster, dateIso, incluirControlDiario), `edupaje_alumnos_${roster.label.replace(/[^a-zA-Z0-9_-]/g, '_')}_${dateIso}_${getExportTime()}.csv`, 'text/csv;charset=utf-8;');
             showToast('Listado del grupo exportado a CSV');
         }
 
@@ -5256,7 +5289,7 @@
             const roster = state.rosters[groupKey];
             if (!roster || roster.students.length === 0) { showToast('No hay alumnos para exportar'); return; }
             const slug = roster.label.replace(/[^a-zA-Z0-9_-]/g, '_');
-            triggerDownload(StudentUtils.construirCSVHistorialAlumnos(roster), `alumnos_${slug}_historial.csv`, 'text/csv;charset=utf-8;');
+            triggerDownload(StudentUtils.construirCSVHistorialAlumnos(roster), `edupaje_historial_${slug}_${getTodayDateKey()}_${getExportTime()}.csv`, 'text/csv;charset=utf-8;');
             showToast('Historial del grupo exportado a CSV');
         }
 
@@ -5265,17 +5298,139 @@
             if (!groupKey) return;
             const roster = state.rosters[groupKey];
             if (!roster) { showToast('No hay datos del grupo para exportar'); return; }
+
             const slug = (roster.label || groupKey).replace(/[^a-zA-Z0-9_-]/g, '_');
+            const studentIds = new Set((roster.students || []).map(s => s.id));
+            const groupLabelLower = String(roster.label || '').trim().toLowerCase();
+
+            const groupGradeValues = {};
+            Object.entries(state.gradeValues || {}).forEach(([studentId, actsMap]) => {
+                if (studentIds.has(studentId)) {
+                    groupGradeValues[studentId] = actsMap;
+                }
+            });
+
+            const groupAppointments = (state.appointments || []).filter(appt => {
+                if (appt.studentId && studentIds.has(appt.studentId)) return true;
+                if (groupLabelLower && String(appt.group || '').trim().toLowerCase() === groupLabelLower) return true;
+                return false;
+            });
+
             const payload = {
                 app: 'EduPaje',
                 tipo: 'grupo',
-                version: 1,
+                version: 2,
                 exportedAt: new Date().toISOString(),
                 groupKey,
-                group: { ...roster, students: (roster.students || []).map(s => ({ ...s })) }
+                group: JSON.parse(JSON.stringify(roster)),
+                gradeConfigs: state.gradeConfigs?.[groupKey] ? { [groupKey]: state.gradeConfigs[groupKey] } : {},
+                gradeActivities: getGroupGradeActivities(groupKey),
+                gradeValues: groupGradeValues,
+                sessionLogs: {
+                    [`log_group::${groupKey}`]: state.sessionLogs?.[`log_group::${groupKey}`] || []
+                },
+                tasks: {
+                    [`group::${groupKey}`]: state.tasks?.[`group::${groupKey}`] || []
+                },
+                appointments: groupAppointments
             };
-            triggerDownload(JSON.stringify(payload, null, 2), `edupaje_grupo_${slug}_${getTodayDateKey()}.json`, 'application/json');
-            showToast('Datos del grupo exportados a JSON');
+
+            triggerDownload(
+                JSON.stringify(payload, null, 2),
+                `edupaje_grupo_${slug}_${getTodayDateKey()}_${getExportTime()}.json`,
+                'application/json'
+            );
+            showToast('Datos completos del grupo exportados a JSON');
+        }
+
+        function exportGroupGradesCSV() {
+            const groupKey = state.selectedGroupViewKey;
+            if (!groupKey) return;
+            const roster = state.rosters[groupKey];
+            if (!roster || !(roster.students || []).length) {
+                showToast('No hay alumnos en el grupo para exportar');
+                return;
+            }
+
+            const groupInfo = getAllTeachingGroups().find(g => g.key === groupKey);
+            const groupSubjects = groupInfo ? groupInfo.subjects : [];
+            const activeSubjFilter = (groupSubjects.length > 1 && groupSubjects.includes(state.selectedGradeSubjectFilter))
+                ? state.selectedGradeSubjectFilter
+                : 'all';
+
+            const actividades = getGroupGradeActivities(groupKey).filter(a =>
+                activeSubjFilter === 'all' || !a.subject || a.subject === activeSubjFilter
+            );
+
+            const periodOrder = { E1: 1, R1: 2, E2: 3, R2: 4, E3: 5, R3: 6, RF: 7 };
+            actividades.sort((a, b) => {
+                const pa = periodOrder[a.periodId] || 99;
+                const pb = periodOrder[b.periodId] || 99;
+                if (pa !== pb) return pa - pb;
+                return String(a.date || '').localeCompare(String(b.date || ''));
+            });
+
+            const csvCell = (val) => {
+                const s = String(val ?? '').replace(/\r?\n/g, ' ');
+                return `"${s.replace(/"/g, '""')}"`;
+            };
+
+            const headers = ['Alumno', 'NRE'];
+            actividades.forEach(act => {
+                const subjTag = (activeSubjFilter === 'all' && act.subject) ? ` [${act.subject}]` : '';
+                const dateTag = act.date ? ` (${act.date})` : '';
+                headers.push(`${act.periodId || ''} - ${act.title || 'Actividad'}${subjTag}${dateTag}`);
+            });
+            const evalCols = ['E1', 'R1', 'E2', 'R2', 'E3', 'R3', 'RF', 'Final'];
+            headers.push(...evalCols);
+
+            const rows = [headers.map(csvCell).join(';')];
+            const groupConfig = state.gradeConfigs?.[groupKey] || null;
+
+            roster.students.forEach(stu => {
+                const stuGrades = state.gradeValues?.[stu.id] || {};
+                const row = [
+                    stu.name || '',
+                    stu.nre || stu.id || ''
+                ];
+
+                actividades.forEach(act => {
+                    const raw = stuGrades[act.id];
+                    if (raw === undefined || raw === null || raw === '') {
+                        row.push('');
+                    } else if (typeof raw === 'object' && raw.value !== undefined) {
+                        row.push(raw.value);
+                    } else {
+                        row.push(raw);
+                    }
+                });
+
+                let summary = {};
+                if (typeof GradeEngine !== 'undefined' && typeof GradeEngine.calculateStudentSummary === 'function') {
+                    try {
+                        summary = GradeEngine.calculateStudentSummary(actividades, stuGrades, groupConfig) || {};
+                    } catch (e) {
+                        summary = {};
+                    }
+                }
+                evalCols.forEach(col => {
+                    const val = col === 'Final' ? (summary.final ?? summary.F ?? '') : (summary[col] ?? '');
+                    row.push(val === null || val === undefined ? '' : val);
+                });
+
+                rows.push(row.map(csvCell).join(';'));
+            });
+
+            const slug = (roster.label || groupKey).replace(/[^a-zA-Z0-9_-]/g, '_');
+            const subjSlug = activeSubjFilter !== 'all' ? '_' + activeSubjFilter.replace(/[^a-zA-Z0-9_-]/g, '_') : '';
+            const bom = '\uFEFF';
+
+            triggerDownload(
+                bom + rows.join('\r\n'),
+                `edupaje_notas_${slug}${subjSlug}_${getTodayDateKey()}_${getExportTime()}.csv`,
+                'text/csv;charset=utf-8;'
+            );
+            showToast('Calificaciones exportadas a CSV');
         }
 
         function addQuickGroupLogFromView() {
@@ -5444,6 +5599,25 @@
                 return (a.title || '').localeCompare(b.title || '', 'es');
             });
 
+            const groupInfo = getAllTeachingGroups().find(g => g.key === groupKey);
+            const groupSubjects = groupInfo ? groupInfo.subjects : [];
+            const activeSubjFilter = (groupSubjects.length > 1 && groupSubjects.includes(state.selectedGradeSubjectFilter))
+                ? state.selectedGradeSubjectFilter
+                : 'all';
+
+            const actividadesFiltradas = activeSubjFilter === 'all'
+                ? actividadesOrdenadas
+                : actividadesOrdenadas.filter(a => !a.subject || a.subject === activeSubjFilter);
+
+            const filtroAsignaturasHtml = groupSubjects.length > 1 ? `
+                <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                    <button type="button" onclick="state.selectedGradeSubjectFilter='all'; renderGroupsView();" class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${activeSubjFilter === 'all' ? 'bg-[#0F172A] dark:bg-[#23272F] text-white' : 'bg-slate-100 dark:bg-[#1A1D24] text-[#475569] dark:text-gray-400'}">Todas</button>
+                    ${groupSubjects.map(subj => `
+                        <button type="button" onclick="state.selectedGradeSubjectFilter=${valorJSParaAtributo(subj)}; renderGroupsView();" class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${activeSubjFilter === subj ? 'bg-[#2563EB] text-white' : 'bg-slate-100 dark:bg-[#1A1D24] text-[#475569] dark:text-gray-400'}">${escapeHTML(subj)}</button>
+                    `).join('')}
+                </div>
+            ` : '';
+
             const listaActividadesHtml = actividadesOrdenadas.length === 0
                 ? `
                     <div class="bg-violet-50/60 dark:bg-violet-950/20 border border-violet-200 dark:border-violet-800/50 rounded-xl p-4 space-y-3">
@@ -5466,7 +5640,7 @@
                             </div>
                         </div>
                         <div class="space-y-1.5">
-                            ${actividadesOrdenadas.map(act => {
+                            ${actividadesFiltradas.map(act => {
                                 const puestas = contarNotasPuestasActividad(act.id, studentIds);
                                 const total = studentIds.length;
                                 const completa = total > 0 && puestas >= total;
@@ -5574,6 +5748,13 @@
                         </div>
                     </div>
                     <div class="p-3 sm:p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            ${filtroAsignaturasHtml || '<div></div>'}
+                            <button type="button" onclick="exportGroupGradesCSV()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                Exportar notas (CSV)
+                            </button>
+                        </div>
                         ${listaActividadesHtml}
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-2">
@@ -6200,6 +6381,25 @@
                 if (submitBtn) submitBtn.textContent = 'Crear actividad';
             }
 
+            const groupInfo = getAllTeachingGroups().find(g => g.key === key);
+            const subjects = groupInfo ? groupInfo.subjects : [];
+            const subjWrap = document.getElementById('grp-grade-subject-wrap');
+            const subjSelect = document.getElementById('grp-grade-subject');
+            if (subjWrap && subjSelect) {
+                if (subjects.length > 1) {
+                    subjSelect.innerHTML = `<option value="">Sin especificar</option>` +
+                        subjects.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+                    subjSelect.value = actividad?.subject || (state.selectedGradeSubjectFilter !== 'all' ? state.selectedGradeSubjectFilter : '');
+                    subjWrap.classList.remove('hidden');
+                } else {
+                    subjSelect.innerHTML = subjects.length === 1
+                        ? `<option value="${escapeHTML(subjects[0])}">${escapeHTML(subjects[0])}</option>`
+                        : `<option value=""></option>`;
+                    subjSelect.value = subjects[0] || '';
+                    subjWrap.classList.add('hidden');
+                }
+            }
+
             actualizarControlesNuevaActividadGrupo();
             if (actividad && kindInput) {
                 kindInput.disabled = true;
@@ -6224,6 +6424,7 @@
             const taskMode = document.getElementById('grp-grade-task-mode')?.value || 'binary';
             const date = document.getElementById('grp-grade-date')?.value || '';
             const title = (document.getElementById('grp-grade-title')?.value || '').trim();
+            const subject = (document.getElementById('grp-grade-subject')?.value || '').trim();
             if (!title) { showToast('Escribe un título para la actividad'); return; }
             const isRecovery = ['R1', 'R2', 'R3', 'RF'].includes(periodId);
             const editingId = state.editingGradeActivityId;
@@ -6239,6 +6440,7 @@
                 actividadExistente.title = title;
                 actividadExistente.date = esFechaISOValida(date) ? date : '';
                 actividadExistente.periodId = periodId;
+                actividadExistente.subject = subject;
                 saveToStorage();
                 state.editingGradeActivityId = null;
                 closeModal('modal-grade-activity');
@@ -6256,7 +6458,7 @@
             state.gradeActivities.push({
                 id: generarIdUnico(),
                 groupKey: key,
-                subject: '',
+                subject,
                 periodId,
                 kind: isRecovery ? 'exam' : kind,
                 taskMode: kind === 'task' ? taskMode : undefined,
