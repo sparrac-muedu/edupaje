@@ -1,4 +1,4 @@
-# EduPaje (v2.44 PWA)
+# EduPaje (v2.45 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -133,6 +133,7 @@ dentro del zip.
 
 ## Historial de versiones
 
+- **v2.45:** Se amplía la exportación por grupo a JSON (formato v2) para incluir configuración de evaluación, actividades, calificaciones, diario, tareas y citas con familias. Se añade exportación de calificaciones a CSV desde la vista del grupo. Se incorpora un selector y filtro opcional por asignatura en las actividades de evaluación cuando un grupo tiene más de una materia asignada. Los nombres de archivos exportados añaden ahora la hora (`HHMM`), la plantilla CSV se genera a partir de `DEFAULT_SCHEDULE` y se actualiza el horario de ejemplo (incluyendo un grupo con dos asignaturas).
 - **v2.44:** Sin cambios en la interfaz ni en el funcionamiento. El número de versión pasa a definirse una sola vez (`APP_VERSION` en `index.html`, pintada al arrancar en Ajustes) y una prueba (`tests/version.test.cjs`) impide que se desincronice de este README y de `sw.js`. Los datos de demo se publican como un único asset por release (`edupaje-demo-data.zip`), documentado en el README. Sin cambios en `localStorage` ni en el formato de copias.
 - **v2.43:** Se distinguen la carga de identidad del alumnado («Cargar alumnado» en la cabecera de *Grupos y Alumnado*, con nota aclaratoria) y el volcado de informes: el botón «CSV» del Listado pasa a ser el desplegable «Exportar ▾» con *Listado del día (CSV)*, *Historial de todas las fechas (CSV)* (una fila por alumno y fecha registrada, sin acumulados por fila; no aplica la restricción de «Solo listado») y *Datos del grupo (JSON)* (solo el grupo activo, sin fotos ni reimportación todavía). Sin cambios en `localStorage` ni en el formato de copias completas.
 - **v2.42:** El contador del reloj muestra «Lectivo: En N días» (con la fecha del próximo día lectivo en el tooltip) siempre que no hay sesión activa ni próxima, incluido cuando se consulta una fecha distinta de hoy, en lugar de «—». Se mantienen «Quedan X min» y «Siguiente en X min».
