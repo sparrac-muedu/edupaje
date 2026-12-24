@@ -1813,7 +1813,7 @@
         function textoProximoDiaLectivo(fromDate = new Date()) {
             const proximo = findNextSchoolDay(fromDate);
             const dias = ScheduleUtils.contarDiasEntreFechas(getTodayDateKey(), proximo.isoDate);
-            return `En ${dias} ${dias === 1 ? 'día' : 'días'}`;
+            return `Lectivo: En ${dias} ${dias === 1 ? 'día' : 'días'}`;
         }
 
         function tooltipProximoDiaLectivo(fromDate = new Date()) {
@@ -3276,13 +3276,8 @@
                     </div>
                 `;
                 if (countdownEl) {
-                    if (cuentaSesionesHoy || hoyNoLectivoEnVista) {
-                        countdownEl.textContent = textoProximoLectivo;
-                        countdownEl.title = tooltipProximoLectivo;
-                    } else {
-                        countdownEl.textContent = '—';
-                        countdownEl.title = '';
-                    }
+                    countdownEl.textContent = textoProximoLectivo;
+                    countdownEl.title = tooltipProximoLectivo;
                 }
                 updateSidebarActiveSummary(
                     cuentaSesionesHoy && realStatus ? realStatus.activeSession : null,
@@ -3348,9 +3343,6 @@
                     countdownEl.title = '';
                 } else if (effectiveNext) {
                     countdownEl.textContent = `Siguiente en ${timeToMinutes(effectiveNext.start) - currentMinutes} min`;
-                    countdownEl.title = '';
-                } else if (!cuentaSesionesHoy && !hoyNoLectivoEnVista) {
-                    countdownEl.textContent = '—';
                     countdownEl.title = '';
                 } else {
                     countdownEl.textContent = textoProximoLectivo;

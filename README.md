@@ -8,7 +8,7 @@
 
 ### Horario y Sesión Actual
 
-- **Control en tiempo real:** Muestra la clase en curso, el aula, la cuenta atrás hasta el timbre y la siguiente sesión; cuando no quedan sesiones hoy o el día es no lectivo, indica cuántos días faltan para el próximo día lectivo.
+- **Control en tiempo real:** Muestra la clase en curso, el aula, la cuenta atrás hasta el timbre y la siguiente sesión; cuando no hay sesión activa ni próxima (jornada finalizada, día no lectivo o al consultar otra fecha), indica «Lectivo: En N días» con la fecha del próximo día lectivo en el tooltip.
 - **Vista semanal interactiva:** Horario completo de lunes a viernes con acceso rápido a cada grupo, pase de lista rápido o tramo horario. El botón «Hoy» lleva siempre al día real; en fin de semana muestra el viernes de la semana en curso y ofrece un acceso explícito a «Próximo día lectivo».
 - **Notas rápidas de clase:** Bloc integrado en la tarjeta de sesión para apuntar incidencias o tareas del momento.
 
@@ -111,6 +111,7 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 
 ## Historial de versiones
 
+- **v2.42:** El contador del reloj muestra «Lectivo: En N días» (con la fecha del próximo día lectivo en el tooltip) siempre que no hay sesión activa ni próxima, incluido cuando se consulta una fecha distinta de hoy, en lugar de «—». Se mantienen «Quedan X min» y «Siguiente en X min».
 - **v2.41:** Etiqueta del acceso institucional a Google Classroom homogeneizada como «Google Classroom · Aula virtual», siguiendo el patrón de Plumier XXI y Redar.
 - **v2.40:** El botón «Hoy» de *Jornada* lleva al día real (en fin de semana, al viernes de la semana en curso) y el aviso de día no lectivo incorpora un botón explícito «Próximo día lectivo»; se bloquean también los accesos rápidos a Plumier/Redar del resumen lateral en días no lectivos. El contador del reloj añade un texto compacto («En N días») con la fecha del próximo día lectivo en el tooltip cuando la jornada ha terminado o el día no es lectivo, manteniendo la cuenta de minutos. En *Grupos*, el modo «Solo listado» oculta y bloquea los botones de positivos (`+1` / `-`), dejando el total en solo lectura. Sin cambios en `localStorage` ni en el formato de copias.
 - **v2.39:** En *Grupos y Alumnado*, las importaciones (CSV Plumier, pegar lista y acceso rápido a fotos ZIP) se reúnen en un desplegable «Importar alumnado» junto a «+ Nuevo grupo»; «Pegar lista» se abre en un panel inline que indica el grupo destino. El panel de listado incorpora un selector puntual «Control diario / Solo listado» (no persistente) y, en días no lectivos, muestra un aviso con acceso al próximo día lectivo y desactiva el registro de asistencia salvo activación excepcional. El CSV exportado en modo solo listado deja vacías las columnas de asistencia del día. Sin cambios en `localStorage` ni en el formato de copias.
