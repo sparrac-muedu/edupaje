@@ -113,12 +113,12 @@
         return false;
     }
 
-    function construirCSVAlumnos(roster, dateIso) {
+    function construirCSVAlumnos(roster, dateIso, incluirControlDiario = true) {
         const estudiantes = getSortedStudentsCopy(roster && roster.students);
         const rows = estudiantes.map((s, idx) => {
-            const att = getStudentAttendanceStatus(s, dateIso);
-            const hw = getStudentHomeworkFlag(s, dateIso) ? 'D' : 'OK';
-            const mat = getStudentMaterialFlag(s, dateIso) ? 'M' : 'OK';
+            const att = incluirControlDiario ? getStudentAttendanceStatus(s, dateIso) : '';
+            const hw = !incluirControlDiario ? '' : (getStudentHomeworkFlag(s, dateIso) ? 'D' : 'OK');
+            const mat = !incluirControlDiario ? '' : (getStudentMaterialFlag(s, dateIso) ? 'M' : 'OK');
             return [idx + 1, s.nre || '', s.name, att, hw, mat, s.positives || 0, s.absences || 0, s.delays || 0, s.homeworkFails || 0, s.materialFails || 0, s.note || '']
                 .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
         });

@@ -32,7 +32,7 @@
 
 - **Vista dedicada por grupo:** Selector rápido entre grupos y cabecera global del grupo siempre visible.
 - **Subpestañas por grupo (como en Agenda):** `Listado`, `Calificaciones` y `Diario`, con contadores y recordando la pestaña seleccionada al cambiar de grupo.
-  - **Listado:** control diario (fecha, P/F/R/D/M), buscador/filtros y acciones de alumnado (CSV Plumier, fotos ZIP, pegar lista, `+ Cita`, copiar ausentes, exportar CSV).
+  - **Listado:** selector puntual «Control diario / Solo listado», fecha y contadores P/F/R/D/M, buscador/filtros y acciones del día (`+ Cita`, copiar ausentes, exportar CSV). Las cargas de alumnado (CSV Plumier, pegar lista y acceso rápido a fotos ZIP) se agrupan en el desplegable «Importar alumnado» de la cabecera de *Grupos y Alumnado*, junto a «+ Nuevo grupo»; la gestión completa de fotos sigue en Ajustes.
   - **Calificaciones:** actividades del grupo, edición de actividades (título/fecha/evaluación sin perder notas), “Poner notas” para todo el alumnado y resumen por evaluación/nota final.
   - **Diario:** diario del grupo y recordatorios pendientes del grupo.
 - **Control de asistencia y participación:** Registro ágil diario con estados (`P` Presente, `F` Falta, `R` Retraso, `D` Sin deberes) y contador de positivos (`+1`).
@@ -111,6 +111,7 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 
 ## Historial de versiones
 
+- **v2.39:** En *Grupos y Alumnado*, las importaciones (CSV Plumier, pegar lista y acceso rápido a fotos ZIP) se reúnen en un desplegable «Importar alumnado» junto a «+ Nuevo grupo»; «Pegar lista» se abre en un panel inline que indica el grupo destino. El panel de listado incorpora un selector puntual «Control diario / Solo listado» (no persistente) y, en días no lectivos, muestra un aviso con acceso al próximo día lectivo y desactiva el registro de asistencia salvo activación excepcional. El CSV exportado en modo solo listado deja vacías las columnas de asistencia del día. Sin cambios en `localStorage` ni en el formato de copias.
 - **v2.38:** Nuevo acceso directo a Google Classroom (URL configurable en Ajustes, botón en escritorio y móvil). En días no lectivos (festivo del calendario o fin de semana) se bloquea la apertura de Plumier/Redar y el enlace profundo de asistencia de la sesión, mostrando aviso; el resto de acciones (diario, lista, tareas, citas) sigue disponible.
 - **v2.37:** Lucide y JSZip se sirven localmente desde `vendor/` y se precachean en el service worker (mejor funcionamiento offline). JSZip y Google Identity Services se cargan bajo demanda (ZIP de fotos / conexión con Drive) en lugar de al arrancar. La tipografía pasa a la pila de fuentes del sistema (se eliminan Google Fonts). Tailwind sigue cargándose por CDN.
 - **v2.36:** Campo opcional «Detalles» (`notes`) en los eventos escolares, visible en el listado de Eventos, el resumen del día y el tooltip del calendario. Aditivo y compatible: los eventos y copias anteriores sin `notes` siguen funcionando sin migración.

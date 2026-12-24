@@ -101,6 +101,15 @@ test('construye CSV del grupo ordenado y escapando comillas', () => {
     assert.match(csv[2], /"2","NRE-002","López, ""María""","F"/);
 });
 
+test('construye CSV sin columnas del control diario cuando se solicita solo listado', () => {
+    const roster = {
+        label: '1.º ESO A',
+        students: [alumnoDemo({ name: 'García, Ana', daily: { '2026-12-21': 'F' }, homeworkDaily: {}, materialsDaily: {} })]
+    };
+    const csv = StudentUtils.construirCSVAlumnos(roster, '2026-12-21', false).split('\n');
+    assert.match(csv[1], /"1","NRE-001","García, Ana","","","","1","0","0","0","0",""/);
+});
+
 test('parsea CSV de Plumier con cabeceras acentuadas', () => {
     const csv = [
         'NRE,Expediente,Apellido 1,Apellido 2,Nombre,Grupo,Fecha de Nacimiento',
