@@ -183,4 +183,4 @@ dentro del zip.
 
 ## Licencia
 
-Proyecto desarrollado para uso docente. Puedes adaptarlo y modificarlo libremente según las necesidades de tu centro educativo.
+MIT © 2026 Salvador Parra Camacho. Consulta [LICENSE](LICENSE).

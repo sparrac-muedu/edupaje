@@ -152,6 +152,27 @@
                 padding-left: 1.75rem;
             }
         }
+
+        #btn-groups-export-menu {
+            anchor-name: --groups-export;
+        }
+
+        @supports (position-anchor: --groups-export) {
+            #groups-export-menu {
+                position: fixed;
+                position-anchor: --groups-export;
+                top: anchor(bottom);
+                right: anchor(right);
+                left: auto;
+                margin-top: 0.375rem;
+                position-try-fallbacks: --export-align-left;
+            }
+
+            @position-try --export-align-left {
+                right: auto;
+                left: anchor(left);
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center bg-[#F8FAFC] dark:bg-[#090A0C] text-[#0F172A] dark:text-[#F3F4F6] selection:bg-blue-500/30">
@@ -1472,7 +1493,7 @@
     </div>
 
     <!-- TOAST DE NOTIFICACIÓN RÁPIDA -->
-    <div id="toast-container" role="status" aria-live="polite" aria-atomic="true" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-max max-w-[92vw]"></div>
+    <div id="toast-container" role="status" aria-live="polite" aria-atomic="true" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-max max-w-[calc(100vw-2rem)]"></div>
 
     <!-- BANNER DE ACTUALIZACIÓN PWA -->
     <div id="pwa-update-banner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[94vw] max-w-md bg-[#0F172A] dark:bg-[#162033] text-white border border-blue-500/60 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3">
@@ -3919,7 +3940,7 @@
             container.innerHTML = `
                 <div class="toast-enter bg-[#0F172A] dark:bg-[#1E222A] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl border border-slate-700 dark:border-gray-700 flex items-center gap-2">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#3B82F6]"></span>
-                    <span>${escapeHTML(message)}</span>
+                    <span class="min-w-0 break-words">${escapeHTML(message)}</span>
                 </div>
             `;
             clearTimeout(window._toastTimer);
