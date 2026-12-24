@@ -98,3 +98,11 @@ test('calcula lunes y próximo día lectivo omitiendo fines de semana y festivos
     assert.equal(siguienteSemana.dayLabel, 'Lun');
     assert.equal(siguienteSemana.weekOffset, 1);
 });
+
+test('cuenta días entre fechas ISO sin verse afectada por el horario de verano', () => {
+    assert.equal(ScheduleUtils.contarDiasEntreFechas('2026-12-24', '2026-12-28'), 4);
+    assert.equal(ScheduleUtils.contarDiasEntreFechas('2026-12-24', '2026-12-25'), 1);
+    assert.equal(ScheduleUtils.contarDiasEntreFechas('2026-12-24', '2026-12-24'), 0);
+    assert.equal(ScheduleUtils.contarDiasEntreFechas('2026-03-28', '2026-03-30'), 2);
+    assert.equal(ScheduleUtils.contarDiasEntreFechas('2026-10-24', '2026-10-26'), 2);
+});

@@ -69,6 +69,14 @@
         return { isoDate: toDateKey(start), dayLabel: DIAS_SEMANA[start.getDay()] || 'Lun', weekOffset: 0 };
     }
 
+    function contarDiasEntreFechas(isoA, isoB) {
+        if (!isoA || !isoB) return 0;
+        const [ay, am, ad] = String(isoA).split('-').map(Number);
+        const [by, bm, bd] = String(isoB).split('-').map(Number);
+        if (!ay || !am || !ad || !by || !bm || !bd) return 0;
+        return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / (24 * 60 * 60 * 1000));
+    }
+
     function construirCSVHorario(schedule) {
         const header = 'Dia,Inicio,Fin,Tipo,Materia,Grupo,Aula';
         const rows = (schedule || []).map(s =>
@@ -110,6 +118,7 @@
         toDateKey,
         getMondayOfDate,
         findNextSchoolDay,
+        contarDiasEntreFechas,
         construirCSVHorario,
         parseHorarioCSV
     };

@@ -229,7 +229,7 @@
 
                     <div class="flex items-baseline justify-between mt-1.5">
                         <div id="clock-display" class="text-4xl md:text-5xl font-bold tracking-tight text-[#0F172A] dark:text-white tabular-nums">--:--</div>
-                        <span id="next-event-countdown" class="text-xs text-[#475569] dark:text-gray-400 font-medium">Sincronizando...</span>
+                        <span id="next-event-countdown" class="text-xs text-[#475569] dark:text-gray-400 font-medium whitespace-nowrap">Sincronizando...</span>
                     </div>
 
                     <div id="demo-controls" class="hidden bg-white dark:bg-[#121418] md:bg-[#F8FAFC] md:dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-2.5 mt-3 shadow-2xs dark:shadow-none">
@@ -272,7 +272,7 @@
                         <button onclick="openExternalPortal('classroom')" class="w-full py-2.5 px-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#090A0C] hover:bg-amber-50/70 dark:hover:bg-amber-950/30 border border-[#E2E8F0] dark:border-[#1E222A] flex items-center justify-between text-xs font-semibold text-[#D97706] dark:text-[#F59E0B] transition-colors">
                             <span class="flex items-center gap-2">
                                 <i data-lucide="book-open" class="w-4 h-4"></i>
-                                <span>Google Classroom</span>
+                                <span class="truncate" title="Google Classroom · Aula virtual">Google Classroom · Aula virtual</span>
                             </span>
                             <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-70"></i>
                         </button>
@@ -315,7 +315,7 @@
                             <button type="button" onclick="changeWeek(1)" title="Semana siguiente" aria-label="Semana siguiente" class="shrink-0 p-1.5 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
                                 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                             </button>
-                            <button type="button" onclick="goToToday()" title="Ir al día lectivo actual" class="shrink-0 px-2 py-1.5 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:bg-blue-50 dark:hover:bg-blue-950/50 shadow-2xs transition-colors">Hoy</button>
+                            <button type="button" onclick="goToToday()" title="Ir al día de hoy" class="shrink-0 px-2 py-1.5 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:bg-blue-50 dark:hover:bg-blue-950/50 shadow-2xs transition-colors">Hoy</button>
                         </div>
                         <nav id="day-selector-nav" class="grid grid-cols-5 gap-1" aria-label="Días de la semana">
                             <button onclick="selectDay('Lun')" data-day="Lun" class="day-tab py-2 px-2.5 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Lun</button>
@@ -1795,6 +1795,34 @@
             return (state.calendarEvents || []).some(ev => ev.date === isoDate && ev.type === 'holiday');
         }
 
+        function resolverDiaRealParaVista() {
+            const dayMap = { 1: 'Lun', 2: 'Mar', 3: 'Mié', 4: 'Jue', 5: 'Vie' };
+            const jsDay = new Date().getDay();
+            return { dayLabel: dayMap[jsDay] || 'Vie', weekOffset: 0, esFinDeSemana: !dayMap[jsDay] };
+        }
+
+        function esFechaVistaNoLectiva(isoDate) {
+            if (esDiaNoLectivo(isoDate)) return true;
+            const diaReal = resolverDiaRealParaVista();
+            return diaReal.esFinDeSemana
+                && (state.weekOffset || 0) === 0
+                && state.selectedDay === diaReal.dayLabel
+                && esDiaNoLectivo(getTodayDateKey());
+        }
+
+        function textoProximoDiaLectivo(fromDate = new Date()) {
+            const proximo = findNextSchoolDay(fromDate);
+            const dias = ScheduleUtils.contarDiasEntreFechas(getTodayDateKey(), proximo.isoDate);
+            return `En ${dias} ${dias === 1 ? 'día' : 'días'}`;
+        }
+
+        function tooltipProximoDiaLectivo(fromDate = new Date()) {
+            const proximo = findNextSchoolDay(fromDate);
+            const [y, m, d] = proximo.isoDate.split('-').map(Number);
+            const fecha = new Date(y, m - 1, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+            return `Próximo día lectivo: ${fecha}`;
+        }
+
         function findNextSchoolDay(fromDate = new Date()) {
             return ScheduleUtils.findNextSchoolDay(fromDate, state.calendarEvents || []);
         }
@@ -2127,9 +2155,9 @@
             const dayMap = { 1: 'Lun', 2: 'Mar', 3: 'Mié', 4: 'Jue', 5: 'Vie' };
             const currentRealDay = dayMap[new Date().getDay()] || null;
             if (force || state.lastSyncedRealDay !== currentRealDay) {
-                const nextSchoolDay = findNextSchoolDay();
-                state.selectedDay = nextSchoolDay.dayLabel;
-                state.weekOffset = nextSchoolDay.weekOffset;
+                const diaReal = resolverDiaRealParaVista();
+                state.selectedDay = diaReal.dayLabel;
+                state.weekOffset = diaReal.weekOffset;
                 state.lastSyncedRealDay = currentRealDay;
             }
         }
@@ -2137,8 +2165,17 @@
         function goToToday() {
             syncRealTimeDayIfNeeded(true);
             updateRealDateText();
-            const iso = getDateForSelectedWeekday(state.selectedDay);
-            showToast(iso === getTodayDateKey() ? 'Vista de hoy' : 'Vista del próximo día lectivo');
+            const diaReal = resolverDiaRealParaVista();
+            showToast(diaReal.esFinDeSemana ? 'Fin de semana · mostrando el viernes de esta semana' : 'Vista de hoy');
+            updateUI(true);
+        }
+
+        function goToNextSchoolDay() {
+            const proximo = findNextSchoolDay();
+            state.selectedDay = proximo.dayLabel;
+            state.weekOffset = proximo.weekOffset;
+            updateRealDateText();
+            showToast('Vista del próximo día lectivo');
             updateUI(true);
         }
 
@@ -2228,7 +2265,7 @@
 
             const fechaSesionIso = getDateForSelectedWeekday(session.day);
             const numeroSesionPlumier = obtenerNumeroSesion(session);
-            const enlacePlumierHtml = (session.type === 'class' || session.type === 'guard') && numeroSesionPlumier > 0 && !esDiaNoLectivo(fechaSesionIso) ? `
+            const enlacePlumierHtml = (session.type === 'class' || session.type === 'guard') && numeroSesionPlumier > 0 && !esFechaVistaNoLectiva(fechaSesionIso) ? `
                 <a href="${escapeHTML(construirUrlPlumier(fechaSesionIso, numeroSesionPlumier))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Abrir faltas en Plumier: ${escapeHTML(formatearFechaPlumier(fechaSesionIso))}, sesión ${numeroSesionPlumier}" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-blue-50/90 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] border border-blue-200/80 dark:border-blue-800/50 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors flex items-center gap-1">
                     <i data-lucide="external-link" class="w-3 h-3"></i>
                     <span>Faltas</span>
@@ -2296,7 +2333,7 @@
 
         async function handleSessionClick(session) {
             const fechaSesionIso = session && session.day ? getDateForSelectedWeekday(session.day) : null;
-            const diaNoLectivo = esDiaNoLectivo(fechaSesionIso);
+            const diaNoLectivo = esFechaVistaNoLectiva(fechaSesionIso);
             if (session.type === 'class') {
                 if (diaNoLectivo) {
                     showToast('Día no lectivo: no se abre Plumier XXI');
@@ -3107,7 +3144,7 @@
         function getRealTodayStatus(currentMinutes) {
             const dayMap = { 1: 'Lun', 2: 'Mar', 3: 'Mié', 4: 'Jue', 5: 'Vie' };
             const realTodayName = dayMap[new Date().getDay()];
-            if (!realTodayName) return { activeSession: null, nextSession: null };
+            if (!realTodayName || esDiaNoLectivo(getTodayDateKey())) return { activeSession: null, nextSession: null };
 
             const todayIso = getTodayDateKey();
             const todayItems = [
@@ -3151,11 +3188,21 @@
             const viewedDayEvents = (state.calendarEvents || []).filter(ev => ev.date === viewingDateIso);
             const viewedCalEvent = viewedDayEvents[0];
             const viewedHoliday = viewedCalEvent && viewedCalEvent.type === 'holiday' ? viewedCalEvent : null;
+            const diaNoLectivoEnVista = esFechaVistaNoLectiva(viewingDateIso);
+            const diaReal = resolverDiaRealParaVista();
+            const hoyNoLectivoEnVista = diaNoLectivoEnVista && isCurrentWeek && state.selectedDay === diaReal.dayLabel;
+            const hoyNoLectivo = esDiaNoLectivo(todayIso);
+            const ahora = new Date();
+            const manana = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1);
+            const fechaProximoLectivo = hoyNoLectivo ? ahora : manana;
+            const textoProximoLectivo = textoProximoDiaLectivo(fechaProximoLectivo);
+            const tooltipProximoLectivo = tooltipProximoDiaLectivo(fechaProximoLectivo);
+            const cuentaSesionesHoy = isSelectedDayToday && !diaNoLectivoEnVista;
 
-            if (viewedHoliday) {
-                const reason = viewedHoliday.title;
+            if (diaNoLectivoEnVista) {
+                const reason = viewedHoliday ? viewedHoliday.title : 'Fin de semana';
                 const banner = document.createElement('div');
-                banner.className = 'bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 rounded-2xl p-3.5 flex items-center justify-between gap-3 mb-1';
+                banner.className = 'bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 mb-1';
                 banner.innerHTML = `
                     <div class="flex items-center gap-2.5">
                         <div class="w-8 h-8 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
@@ -3163,10 +3210,13 @@
                         </div>
                         <div>
                             <div class="text-xs font-bold text-rose-800 dark:text-rose-300">Día no lectivo · ${escapeHTML(reason)}</div>
-                            <div class="text-[11px] text-rose-600 dark:text-rose-400/80">Puedes consultar tu horario habitual abajo o abrir la Agenda.</div>
+                            <div class="text-[11px] text-rose-600 dark:text-rose-400/80">${diaReal.esFinDeSemana && hoyNoLectivoEnVista ? 'Mostramos el viernes de esta semana. ' : ''}Consulta tu horario habitual, la Agenda o salta al próximo día lectivo.</div>
                         </div>
                     </div>
-                    <button onclick="setLayoutView('calendar')" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121418] border border-rose-200 dark:border-rose-800/50 text-[11px] font-semibold text-rose-700 dark:text-rose-300 shrink-0">Agenda</button>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="goToNextSchoolDay()" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121418] border border-rose-200 dark:border-rose-800/50 text-[11px] font-semibold text-rose-700 dark:text-rose-300 shrink-0">Próximo día lectivo</button>
+                        <button onclick="setLayoutView('calendar')" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121418] border border-rose-200 dark:border-rose-800/50 text-[11px] font-semibold text-rose-700 dark:text-rose-300 shrink-0">Agenda</button>
+                    </div>
                 `;
                 container.appendChild(banner);
             } else if (isViewingToday && viewedCalEvent) {
@@ -3215,7 +3265,8 @@
             const realStatus = state.isDemoMode ? null : getRealTodayStatus(currentMinutes);
 
             if (timelineItems.length === 0) {
-                container.innerHTML = `
+                const avisoHtml = container.innerHTML;
+                container.innerHTML = avisoHtml + `
                     <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-8 text-center">
                         <p class="text-sm font-medium text-[#475569] dark:text-gray-400">No hay clases ni citas registradas para el ${escapeHTML(DAY_NAMES_FULL[state.selectedDay])} ${escapeHTML(formatShortLogDate(viewingDateIso))}.</p>
                         <div class="mt-3 flex items-center justify-center gap-2">
@@ -3224,11 +3275,20 @@
                         </div>
                     </div>
                 `;
-                if (countdownEl) countdownEl.textContent = isSelectedDayToday ? 'Sin sesiones' : '—';
+                if (countdownEl) {
+                    if (cuentaSesionesHoy || hoyNoLectivoEnVista) {
+                        countdownEl.textContent = textoProximoLectivo;
+                        countdownEl.title = tooltipProximoLectivo;
+                    } else {
+                        countdownEl.textContent = '—';
+                        countdownEl.title = '';
+                    }
+                }
                 updateSidebarActiveSummary(
-                    isSelectedDayToday && realStatus ? realStatus.activeSession : null,
-                    isSelectedDayToday && realStatus ? realStatus.nextSession : null,
-                    !isSelectedDayToday
+                    cuentaSesionesHoy && realStatus ? realStatus.activeSession : null,
+                    cuentaSesionesHoy && realStatus ? realStatus.nextSession : null,
+                    !isSelectedDayToday,
+                    diaNoLectivoEnVista
                 );
                 return;
             }
@@ -3240,7 +3300,7 @@
             timelineItems.forEach((item) => {
                 const startMins = timeToMinutes(item.start);
                 const endMins = timeToMinutes(item.end);
-                const isCurrent = isSelectedDayToday && currentMinutes >= startMins && currentMinutes < endMins;
+                const isCurrent = cuentaSesionesHoy && currentMinutes >= startMins && currentMinutes < endMins;
                 const summaryObj = item.kind === 'session'
                     ? item.data
                     : {
@@ -3253,7 +3313,7 @@
                         room: item.data.room
                     };
 
-                if (isSelectedDayToday) {
+                if (cuentaSesionesHoy) {
                     if (isCurrent) activeSession = summaryObj;
                     else if (startMins > currentMinutes && !nextSession) nextSession = summaryObj;
 
@@ -3269,29 +3329,38 @@
                     container.appendChild(createAppointmentCard(item.data, isCurrent));
                 }
 
-                if (isSelectedDayToday && isCurrent && !separatorInserted) {
+                if (cuentaSesionesHoy && isCurrent && !separatorInserted) {
                     container.appendChild(createNowSeparator(timeStr));
                     separatorInserted = true;
                 }
             });
 
-            if (isSelectedDayToday && !separatorInserted && timelineItems.length > 0 && currentMinutes >= timeToMinutes(timelineItems[timelineItems.length - 1].end)) {
+            if (cuentaSesionesHoy && !separatorInserted && timelineItems.length > 0 && currentMinutes >= timeToMinutes(timelineItems[timelineItems.length - 1].end)) {
                 container.appendChild(createNowSeparator(timeStr));
             }
 
-            const effectiveActive = isSelectedDayToday ? activeSession : (isCurrentWeek && realStatus ? realStatus.activeSession : null);
-            const effectiveNext = isSelectedDayToday ? nextSession : (isCurrentWeek && realStatus ? realStatus.nextSession : null);
+            const effectiveActive = cuentaSesionesHoy ? activeSession : (isCurrentWeek && realStatus ? realStatus.activeSession : null);
+            const effectiveNext = cuentaSesionesHoy ? nextSession : (isCurrentWeek && realStatus ? realStatus.nextSession : null);
 
             if (countdownEl) {
-                if (!isSelectedDayToday) countdownEl.textContent = '—';
-                else if (effectiveActive) countdownEl.textContent = `Quedan ${timeToMinutes(effectiveActive.end) - currentMinutes} min`;
-                else if (effectiveNext) countdownEl.textContent = `Siguiente en ${timeToMinutes(effectiveNext.start) - currentMinutes} min`;
-                else countdownEl.textContent = 'Jornada finalizada';
+                if (effectiveActive) {
+                    countdownEl.textContent = `Quedan ${timeToMinutes(effectiveActive.end) - currentMinutes} min`;
+                    countdownEl.title = '';
+                } else if (effectiveNext) {
+                    countdownEl.textContent = `Siguiente en ${timeToMinutes(effectiveNext.start) - currentMinutes} min`;
+                    countdownEl.title = '';
+                } else if (!cuentaSesionesHoy && !hoyNoLectivoEnVista) {
+                    countdownEl.textContent = '—';
+                    countdownEl.title = '';
+                } else {
+                    countdownEl.textContent = textoProximoLectivo;
+                    countdownEl.title = tooltipProximoLectivo;
+                }
             }
-            updateSidebarActiveSummary(effectiveActive, effectiveNext, !isSelectedDayToday);
+            updateSidebarActiveSummary(effectiveActive, effectiveNext, !isSelectedDayToday, diaNoLectivoEnVista);
         }
 
-        function updateSidebarActiveSummary(activeSession, nextSession, ocultarPorOtraFecha = false) {
+        function updateSidebarActiveSummary(activeSession, nextSession, ocultarPorOtraFecha = false, diaNoLectivo = false) {
             const summaryEl = document.getElementById('sidebar-active-summary');
             if (!summaryEl) return;
             if (ocultarPorOtraFecha) {
@@ -3301,14 +3370,15 @@
             summaryEl.style.display = '';
             const target = activeSession || nextSession;
             if (!target) {
-                summaryEl.innerHTML = `<div class="text-xs text-[#475569] dark:text-gray-400 flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-[#16A34A] dark:text-[#22C55E]"></i><span>Sin más sesiones pendientes hoy</span></div>`;
+                summaryEl.innerHTML = `<div class="text-xs text-[#475569] dark:text-gray-400 flex items-center gap-2"><i data-lucide="${diaNoLectivo ? 'calendar-off' : 'check-circle-2'}" class="w-4 h-4 ${diaNoLectivo ? 'text-rose-500' : 'text-[#16A34A] dark:text-[#22C55E]'}"></i><span>${diaNoLectivo ? 'Día no lectivo · sin sesiones' : 'Sin más sesiones pendientes hoy'}</span></div>`;
                 return;
             }
             const isNow = Boolean(activeSession);
             const overrideText = state.overrides[target.id];
             const latestLog = (target.type === 'class' || target.type === 'meeting') ? getLatestLogForSession(target) : null;
-            const actionLabel = target.type === 'class' ? 'Pasar falta en Plumier' : (target.type === 'guard' ? 'Abrir guardia en Redar' : (target.type === 'appointment' ? 'Abrir ficha de cita' : (target.type === 'meeting' ? 'Anotar orden del día / cita' : 'Añadir nota')));
-            const btnStyle = target.type === 'class' ? 'bg-[#2563EB] hover:bg-blue-700 text-white' : (target.type === 'guard' ? 'bg-[#16A34A] hover:bg-emerald-700 text-white' : (target.type === 'appointment' ? 'bg-amber-600 hover:bg-amber-700 text-white' : (target.type === 'meeting' ? 'bg-[#7C3AED] hover:bg-purple-700 text-white' : 'bg-slate-200 dark:bg-[#1E222A] text-[#0F172A] dark:text-white')));
+            const portalBloqueado = diaNoLectivo && (target.type === 'class' || target.type === 'guard');
+            const actionLabel = portalBloqueado ? 'Día no lectivo' : (target.type === 'class' ? 'Pasar falta en Plumier' : (target.type === 'guard' ? 'Abrir guardia en Redar' : (target.type === 'appointment' ? 'Abrir ficha de cita' : (target.type === 'meeting' ? 'Anotar orden del día / cita' : 'Añadir nota'))));
+            const btnStyle = portalBloqueado ? 'bg-slate-100 dark:bg-[#1A1D24] text-[#475569] dark:text-gray-400 cursor-not-allowed' : (target.type === 'class' ? 'bg-[#2563EB] hover:bg-blue-700 text-white' : (target.type === 'guard' ? 'bg-[#16A34A] hover:bg-emerald-700 text-white' : (target.type === 'appointment' ? 'bg-amber-600 hover:bg-amber-700 text-white' : (target.type === 'meeting' ? 'bg-[#7C3AED] hover:bg-purple-700 text-white' : 'bg-slate-200 dark:bg-[#1E222A] text-[#0F172A] dark:text-white'))));
 
             summaryEl.innerHTML = `
                 <div class="flex items-center justify-between mb-1.5">
@@ -3334,7 +3404,7 @@
                 </div>
             `;
             const quickBtn = document.getElementById('sidebar-quick-action-btn');
-            if (quickBtn) quickBtn.onclick = () => {
+            if (quickBtn && !portalBloqueado) quickBtn.onclick = () => {
                 if (target.type === 'appointment') openAppointmentModal({ id: target.id });
                 else handleSessionClick(target);
             };
@@ -5051,6 +5121,8 @@
             if (!groupKey) return;
             const stu = state.rosters[groupKey]?.students.find(s => s.id === studentId);
             if (!stu) return;
+            const dateIso = state.groupsAttendanceDate || getTodayDateKey();
+            if (esModoSoloListadoEnGrupos(dateIso)) return;
             stu.positives = (stu.positives || 0) + delta;
             saveToStorage();
             renderGroupsView();
@@ -5607,11 +5679,13 @@
                                     <div class="grupos-acciones flex items-center ${modoSoloListado ? 'justify-end' : 'justify-between sm:justify-end'} gap-1 shrink-0 pl-7 sm:pl-0">
                                         ${controlesDiariosHtml}
                                         <div class="flex items-center gap-1">
-                                            <div class="flex items-center bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-md overflow-hidden ml-0.5">
-                                                <button type="button" onclick="adjustViewStudentPositive(${valorJSParaAtributo(stu.id)}, 1)" title="Sumar +1 positivo" class="px-1.5 py-1 text-[10px] font-bold text-[#16A34A] dark:text-[#22C55E] hover:bg-emerald-50 dark:hover:bg-emerald-950/60 leading-none">+1</button>
-                                                <span title="${escapeHTML(statsTooltip)}" class="px-1 text-[10px] font-bold text-[#0F172A] dark:text-gray-200 tabular-nums leading-none">${escapeHTML(ptsLabel)}</span>
-                                                <button type="button" onclick="adjustViewStudentPositive(${valorJSParaAtributo(stu.id)}, -1)" title="Restar -1" class="px-1.5 py-1 text-[10px] font-bold text-[#475569] dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-[#1A1D24] leading-none">-</button>
-                                            </div>
+                                            ${modoSoloListado ? '' : `
+                                                <div class="flex items-center bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-md overflow-hidden ml-0.5">
+                                                    <button type="button" onclick="adjustViewStudentPositive(${valorJSParaAtributo(stu.id)}, 1)" title="Sumar +1 positivo" class="px-1.5 py-1 text-[10px] font-bold text-[#16A34A] dark:text-[#22C55E] hover:bg-emerald-50 dark:hover:bg-emerald-950/60 leading-none">+1</button>
+                                                    <span title="${escapeHTML(statsTooltip)}" class="px-1 text-[10px] font-bold text-[#0F172A] dark:text-gray-200 tabular-nums leading-none">${escapeHTML(ptsLabel)}</span>
+                                                    <button type="button" onclick="adjustViewStudentPositive(${valorJSParaAtributo(stu.id)}, -1)" title="Restar -1" class="px-1.5 py-1 text-[10px] font-bold text-[#475569] dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-[#1A1D24] leading-none">-</button>
+                                                </div>
+                                            `}
                                             <button type="button" onclick="editViewStudentNote(${valorJSParaAtributo(stu.id)})" title="${stu.note ? 'Editar observación' : 'Añadir observación'}" class="w-7 h-7 sm:w-6 sm:h-6 rounded-md flex items-center justify-center ${stu.note ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300' : 'text-slate-400 hover:text-[#0F172A] dark:hover:text-white'}">
                                                 <i data-lucide="message-square-plus" class="w-3.5 h-3.5"></i>
                                             </button>
@@ -5659,7 +5733,7 @@
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <h3 class="text-sm font-bold text-[#0F172A] dark:text-white">${modoSoloListado ? 'Listado del grupo' : 'Listado y control diario'}</h3>
-                            <p class="text-[11px] text-[#475569] dark:text-gray-400 mt-0.5">${modoSoloListado ? 'Consulta el alumnado, notas, positivos y citas sin registrar asistencia.' : 'Pasa lista y registra incidencias del día.'}</p>
+                            <p class="text-[11px] text-[#475569] dark:text-gray-400 mt-0.5">${modoSoloListado ? 'Consulta el alumnado, notas y citas sin registrar asistencia ni positivos.' : 'Pasa lista y registra incidencias del día.'}</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5">
                             <div class="flex items-center bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-0.5">
