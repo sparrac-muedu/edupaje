@@ -239,3 +239,65 @@ test('20. Gestiona evaluaciones incompletas y distingue cero de sin nota', () =>
     assert.equal(resultado.FCalculada, null);
     assert.equal(resultado.estadoGeneral, 'incompleta');
 });
+
+
+test('CSV de calificaciones: columnas resumen rellenas, BOM y separador ;', () => {
+    const config = configurar({
+        weights: { exams: 1, tasks: 0, periods: { E1: 1, E2: 1, E3: 1 } },
+        taskMode: 'numeric'
+    });
+    const actividades = [
+        actividad('E1', 'exam', 'ex-1', { title: 'Examen 1', date: '2026-10-01' }),
+        actividad('E2', 'exam', 'ex-2', { title: 'Examen 2', date: '2026-11-01' }),
+        actividad('E3', 'exam', 'ex-3', { title: 'Examen 3', date: '2026-12-01' })
+    ];
+    const csv = GradeEngine.construirCSVCalificacionesGrupo({
+        alumnos: [{ id: 'alu-demo', name: 'Apellido, Nombre', nre: '1001' }],
+        actividadesColumnas: actividades,
+        actividadesResumen: actividades,
+        values: { 'alu-demo': { 'ex-1': { value: 8 }, 'ex-2': { value: 6 }, 'ex-3': { value: 10 } } },
+        config
+    });
+    assert.ok(csv.startsWith('\uFEFF'));
+    const lines = csv.replace(/^\uFEFF/, '').split('\r\n');
+    assert.equal(lines[0], '"Alumno";"NRE";"E1 - Examen 1 (2026-10-01)";"E2 - Examen 2 (2026-11-01)";"E3 - Examen 3 (2026-12-01)";"E1";"R1";"E2";"R2";"E3";"R3";"RF";"Final"');
+    assert.equal(lines[1], '"Apellido, Nombre";"1001";"8";"6";"10";"8,00";"";"6,00";"";"10,00";"";"";"8,00"');
+});
+
+test('CSV de calificaciones: el resumen usa todas las actividades aunque se filtren columnas', () => {
+    const config = configurar({
+        weights: { exams: 1, tasks: 0, periods: { E1: 1, E2: 1, E3: 1 } },
+        taskMode: 'numeric'
+    });
+    const ex1 = actividad('E1', 'exam', 'ex-1', { title: 'Mate', date: '2026-10-01', subject: 'Matemáticas' });
+    const ex2 = actividad('E1', 'exam', 'ex-2', { title: 'Lengua', date: '2026-10-02', subject: 'Lengua' });
+    const csv = GradeEngine.construirCSVCalificacionesGrupo({
+        alumnos: [{ id: 'alu-demo', name: 'Alumno Demo', nre: '2002' }],
+        actividadesColumnas: [ex1],
+        actividadesResumen: [ex1, ex2],
+        values: { 'alu-demo': { 'ex-1': { value: 10 }, 'ex-2': { value: 4 } } },
+        config,
+        mostrarAsignatura: false
+    });
+    const lines = csv.replace(/^\uFEFF/, '').split('\r\n');
+    // Solo una columna de actividad exportada (la filtrada)
+    assert.equal(lines[0], '"Alumno";"NRE";"E1 - Mate (2026-10-01)";"E1";"R1";"E2";"R2";"E3";"R3";"RF";"Final"');
+    // La nota de la columna es 10, pero el resumen E1 usa ambas (media 7)
+    assert.equal(lines[1], '"Alumno Demo";"2002";"10";"7,00";"";"";"";"";"";"";""');
+});
+
+test('CSV de calificaciones: escapa comillas, punto y coma y saltos de línea', () => {
+    const config = configurar({ weights: { exams: 1, tasks: 0, periods: { E1: 1, E2: 1, E3: 1 } } });
+    const act = actividad('E1', 'exam', 'ex-1', { title: 'Examen "A;B"\nlinea', date: '2026-10-01' });
+    const csv = GradeEngine.construirCSVCalificacionesGrupo({
+        alumnos: [{ id: 'alu-demo', name: 'Ape;llido, "Nombre"', nre: '3003' }],
+        actividadesColumnas: [act],
+        actividadesResumen: [act],
+        values: { 'alu-demo': { 'ex-1': { value: 5 } } },
+        config
+    });
+    const lines = csv.replace(/^\uFEFF/, '').split('\r\n');
+    assert.equal(lines.length, 2);
+    assert.ok(lines[0].includes('"E1 - Examen ""A;B"" linea (2026-10-01)"'));
+    assert.ok(lines[1].startsWith('"Ape;llido, ""Nombre""";"3003";"5";'));
+});

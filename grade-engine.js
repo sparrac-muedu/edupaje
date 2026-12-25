@@ -375,6 +375,89 @@
         return resultado;
     }
 
+    function formatearValorCalificacion(valor, config) {
+        const cfg = normalizarConfig(config);
+        if (!Number.isFinite(valor)) return '';
+        const redondeado = redondear(valor, cfg);
+        if (!Number.isFinite(redondeado)) return '';
+        return Number(redondeado).toFixed(cfg.decimals).replace('.', ',');
+    }
+
+    function escaparCeldaCSV(valor) {
+        const s = String(valor ?? '').replace(/\r?\n/g, ' ');
+        return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function obtenerValorActividad(mapaValores, activityId) {
+        const raw = mapaValores && typeof mapaValores === 'object' ? mapaValores[activityId] : undefined;
+        if (raw === undefined || raw === null || raw === '') return '';
+        if (typeof raw === 'object') {
+            if (Object.prototype.hasOwnProperty.call(raw, 'value') && raw.value !== undefined && raw.value !== null && raw.value !== '') return raw.value;
+            return '';
+        }
+        return raw;
+    }
+
+    function construirCSVCalificacionesGrupo(opciones) {
+        const opts = opciones && typeof opciones === 'object' ? opciones : {};
+        const alumnos = Array.isArray(opts.alumnos) ? opts.alumnos : [];
+        const actividadesColumnas = Array.isArray(opts.actividadesColumnas) ? opts.actividadesColumnas : [];
+        const actividadesResumen = Array.isArray(opts.actividadesResumen) ? opts.actividadesResumen : actividadesColumnas;
+        const valoresGenerales = opts.values && typeof opts.values === 'object' ? opts.values : {};
+        const config = normalizarConfig(opts.config);
+        const mostrarAsignatura = Boolean(opts.mostrarAsignatura);
+
+        const headers = ['Alumno', 'NRE'];
+        actividadesColumnas.forEach(act => {
+            const subjTag = (mostrarAsignatura && act && act.subject) ? ` [${act.subject}]` : '';
+            const dateTag = act && act.date ? ` (${act.date})` : '';
+            headers.push(`${(act && act.periodId) || ''} - ${(act && act.title) || 'Actividad'}${subjTag}${dateTag}`);
+        });
+        const evalCols = ['E1', 'R1', 'E2', 'R2', 'E3', 'R3', 'RF', 'Final'];
+        headers.push(...evalCols);
+
+        const rows = [headers.map(escaparCeldaCSV).join(';')];
+
+        alumnos.forEach(alumno => {
+            const studentId = alumno && (alumno.id ?? alumno.studentId ?? alumno.nre);
+            const mapaValores = Object.prototype.hasOwnProperty.call(valoresGenerales, studentId) && valoresGenerales[studentId] && typeof valoresGenerales[studentId] === 'object'
+                ? valoresGenerales[studentId]
+                : {};
+            const row = [
+                (alumno && alumno.name) || '',
+                (alumno && (alumno.nre || alumno.id)) || ''
+            ];
+
+            actividadesColumnas.forEach(act => {
+                row.push(obtenerValorActividad(mapaValores, act && act.id));
+            });
+
+            const resultado = calcularResultados({
+                config,
+                activities: actividadesResumen,
+                values: valoresGenerales,
+                studentId
+            }) || {};
+
+            evalCols.forEach(col => {
+                let val;
+                if (col === 'E1') val = resultado.E1 && resultado.E1.definitiva;
+                else if (col === 'R1') val = resultado.E1 && resultado.E1.recuperacion && resultado.E1.recuperacion.valor;
+                else if (col === 'E2') val = resultado.E2 && resultado.E2.definitiva;
+                else if (col === 'R2') val = resultado.E2 && resultado.E2.recuperacion && resultado.E2.recuperacion.valor;
+                else if (col === 'E3') val = resultado.E3 && resultado.E3.definitiva;
+                else if (col === 'R3') val = resultado.E3 && resultado.E3.recuperacion && resultado.E3.recuperacion.valor;
+                else if (col === 'RF') val = resultado.RF && resultado.RF.valor;
+                else if (col === 'Final') val = resultado.FDefinitiva;
+                row.push(formatearValorCalificacion(val, config));
+            });
+
+            rows.push(row.map(escaparCeldaCSV).join(';'));
+        });
+
+        return '\uFEFF' + rows.join('\r\n');
+    }
+
     const api = {
         PERIODOS_DEFECTO,
         RECUPERACIONES_DEFECTO,
@@ -383,7 +466,8 @@
         redondear,
         mediaPonderada,
         calcularResultados,
-        aplicarPolitica
+        aplicarPolitica,
+        construirCSVCalificacionesGrupo
     };
 
     if (typeof module !== 'undefined' && module.exports) module.exports = api;

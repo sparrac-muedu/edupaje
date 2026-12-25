@@ -1,4 +1,4 @@
-# EduPaje (v2.45 PWA)
+# EduPaje (v2.46 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -129,10 +129,22 @@ con `node --test demo-data/verify.test.cjs` y sus SHA256 se publican en el resum
 de la ejecución del workflow. Los ficheros no se adjuntan sueltos: van siempre
 dentro del zip.
 
+### Publicar una release
+
+Las releases de GitHub se crean automáticamente al subir un tag de versión (formato `*`, por ejemplo `2.46`).
+
+1. Crea el tag localmente (anotado), por ejemplo:
+   `git tag -a 2.46 -m "EduPaje 2.46"`
+2. Sube el tag al repositorio remoto (crear el tag en local **no** basta para activar la Action):
+   `git push origin 2.46`
+
+Al recibir el tag, la GitHub Action (`.github/workflows/release.yml`) crea la release publicada con el nombre del tag y la descripción/anotación del tag como notas. Después, el workflow de datos de demo (`.github/workflows/demo-data-release.yml`) se ejecuta sobre esa release publicada y adjunta `edupaje-demo-data.zip`.
+
 ---
 
 ## Historial de versiones
 
+- **v2.46:** Corrección de la exportación de calificaciones a CSV del grupo: las columnas resumen (`E1`–`Final`) se calculan con el motor de evaluación (`GradeEngine.calcularResultados`) y muestran valores. La lógica de construcción del CSV se extrae a `GradeEngine.construirCSVCalificacionesGrupo` y se cubre con pruebas automatizadas. Sin cambios en `localStorage` ni en el formato de copias.
 - **v2.45:** Se amplía la exportación por grupo a JSON (formato v2) para incluir configuración de evaluación, actividades, calificaciones, diario, tareas y citas con familias. Se añade exportación de calificaciones a CSV desde la vista del grupo. Se incorpora un selector y filtro opcional por asignatura en las actividades de evaluación cuando un grupo tiene más de una materia asignada. Los nombres de archivos exportados añaden ahora la hora (`HHMM`), la plantilla CSV se genera a partir de `DEFAULT_SCHEDULE` y se actualiza el horario de ejemplo (incluyendo un grupo con dos asignaturas).
 - **v2.44:** Sin cambios en la interfaz ni en el funcionamiento. El número de versión pasa a definirse una sola vez (`APP_VERSION` en `index.html`, pintada al arrancar en Ajustes) y una prueba (`tests/version.test.cjs`) impide que se desincronice de este README y de `sw.js`. Los datos de demo se publican como un único asset por release (`edupaje-demo-data.zip`), documentado en el README. Sin cambios en `localStorage` ni en el formato de copias.
 - **v2.43:** Se distinguen la carga de identidad del alumnado («Cargar alumnado» en la cabecera de *Grupos y Alumnado*, con nota aclaratoria) y el volcado de informes: el botón «CSV» del Listado pasa a ser el desplegable «Exportar ▾» con *Listado del día (CSV)*, *Historial de todas las fechas (CSV)* (una fila por alumno y fecha registrada, sin acumulados por fila; no aplica la restricción de «Solo listado») y *Datos del grupo (JSON)* (solo el grupo activo, sin fotos ni reimportación todavía). Sin cambios en `localStorage` ni en el formato de copias completas.

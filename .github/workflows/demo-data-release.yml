@@ -13,17 +13,37 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: demo-data-release-${{ github.event.release.tag_name || inputs.tag || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   generar-y-adjuntar:
     name: Generar backup.json y photos.zip
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
+      - name: Resolver tag de la release
+        id: release-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${RELEASE_TAG:-${INPUT_TAG:-}}"
+          if [ -z "$TAG" ]; then
+            TAG="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Release objetivo: $TAG"
+
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          # Con workflow_dispatch + tag se genera el contenido de ese tag, no de la rama por defecto.
-          # Vacío (dispatch sin tag o release event) => comportamiento por defecto (rama/ref del evento).
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          # Genera el contenido del tag objetivo (no de la rama por defecto).
+          ref: ${{ steps.release-tag.outputs.tag }}
 
       - name: Configurar Node.js
         uses: actions/setup-node@v7
@@ -31,20 +51,33 @@ jobs:
           node-version: '24'
 
       - name: Generar datos de demo
-        run: node demo-data/generate.mjs
+        shell: bash
+        run: |
+          set -euo pipefail
+          node demo-data/generate.mjs
 
       - name: Verificar datos de demo
-        run: node --test demo-data/verify.test.cjs
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test demo-data/verify.test.cjs
 
       - name: Empaquetar bundle
+        shell: bash
         run: |
+          set -euo pipefail
           (cd demo-data && zip -9 -j ../edupaje-demo-data.zip backup.json photos.zip README.md)
           unzip -l edupaje-demo-data.zip
+          for f in backup.json photos.zip README.md; do
+            unzip -l edupaje-demo-data.zip | grep -q " $f$" || { echo "Falta $f en el zip"; exit 1; }
+          done
           ls -lh demo-data/backup.json demo-data/photos.zip edupaje-demo-data.zip
 
       - name: Registrar checksums
+        shell: bash
         working-directory: demo-data
         run: |
+          set -euo pipefail
           {
             echo '### SHA256'
             echo '```'
@@ -55,15 +88,10 @@ jobs:
       - name: Adjuntar assets a la release
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-          INPUT_TAG: ${{ inputs.tag }}
+          TAG: ${{ steps.release-tag.outputs.tag }}
         shell: bash
         run: |
           set -euo pipefail
-          TAG="${RELEASE_TAG:-${INPUT_TAG:-}}"
-          if [ -z "$TAG" ]; then
-            TAG="$(gh release view --json tagName --jq .tagName)"
-          fi
           echo "Adjuntando assets a la release: $TAG"
 
           # Un único asset: el bundle ya contiene backup.json, photos.zip y README.md

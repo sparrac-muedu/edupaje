@@ -1517,7 +1517,7 @@
     </div>
 
     <script>
-        const APP_VERSION = '2.45';
+        const APP_VERSION = '2.46';
         
         function paintAppVersion() {
             const label = document.getElementById('app-version-label');
@@ -5370,63 +5370,20 @@
                 return String(a.date || '').localeCompare(String(b.date || ''));
             });
 
-            const csvCell = (val) => {
-                const s = String(val ?? '').replace(/\r?\n/g, ' ');
-                return `"${s.replace(/"/g, '""')}"`;
-            };
-
-            const headers = ['Alumno', 'NRE'];
-            actividades.forEach(act => {
-                const subjTag = (activeSubjFilter === 'all' && act.subject) ? ` [${act.subject}]` : '';
-                const dateTag = act.date ? ` (${act.date})` : '';
-                headers.push(`${act.periodId || ''} - ${act.title || 'Actividad'}${subjTag}${dateTag}`);
-            });
-            const evalCols = ['E1', 'R1', 'E2', 'R2', 'E3', 'R3', 'RF', 'Final'];
-            headers.push(...evalCols);
-
-            const rows = [headers.map(csvCell).join(';')];
-            const groupConfig = state.gradeConfigs?.[groupKey] || null;
-
-            roster.students.forEach(stu => {
-                const stuGrades = state.gradeValues?.[stu.id] || {};
-                const row = [
-                    stu.name || '',
-                    stu.nre || stu.id || ''
-                ];
-
-                actividades.forEach(act => {
-                    const raw = stuGrades[act.id];
-                    if (raw === undefined || raw === null || raw === '') {
-                        row.push('');
-                    } else if (typeof raw === 'object' && raw.value !== undefined) {
-                        row.push(raw.value);
-                    } else {
-                        row.push(raw);
-                    }
-                });
-
-                let summary = {};
-                if (typeof GradeEngine !== 'undefined' && typeof GradeEngine.calculateStudentSummary === 'function') {
-                    try {
-                        summary = GradeEngine.calculateStudentSummary(actividades, stuGrades, groupConfig) || {};
-                    } catch (e) {
-                        summary = {};
-                    }
-                }
-                evalCols.forEach(col => {
-                    const val = col === 'Final' ? (summary.final ?? summary.F ?? '') : (summary[col] ?? '');
-                    row.push(val === null || val === undefined ? '' : val);
-                });
-
-                rows.push(row.map(csvCell).join(';'));
+            const csv = GradeEngine.construirCSVCalificacionesGrupo({
+                alumnos: roster.students || [],
+                actividadesColumnas: actividades,
+                actividadesResumen: getGroupGradeActivities(groupKey),
+                values: state.gradeValues || {},
+                config: getGradeConfigForGroup(groupKey),
+                mostrarAsignatura: activeSubjFilter === 'all'
             });
 
             const slug = (roster.label || groupKey).replace(/[^a-zA-Z0-9_-]/g, '_');
             const subjSlug = activeSubjFilter !== 'all' ? '_' + activeSubjFilter.replace(/[^a-zA-Z0-9_-]/g, '_') : '';
-            const bom = '\uFEFF';
 
             triggerDownload(
-                bom + rows.join('\r\n'),
+                csv,
                 `edupaje_notas_${slug}${subjSlug}_${getTodayDateKey()}_${getExportTime()}.csv`,
                 'text/csv;charset=utf-8;'
             );

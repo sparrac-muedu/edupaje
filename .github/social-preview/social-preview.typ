@@ -98,7 +98,7 @@
 #place(
   bottom + right,
   dx: -80pt,
-  dy: -40pt,
+  dy: -60pt,
 )[
   #text(
     size: 24pt,
