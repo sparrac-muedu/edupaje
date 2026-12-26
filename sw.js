@@ -8,6 +8,7 @@ const STATIC_ASSETS = [
   './schedule-utils.js',
   './appointment-utils.js',
   './student-utils.js',
+  './vendor/tailwindcss-3.4.17.js',
   './vendor/lucide-1.94.0.min.js',
   './vendor/jszip-3.10.1.min.js',
   './manifest.json',
@@ -16,29 +17,9 @@ const STATIC_ASSETS = [
   './icon-512.png'
 ];
 
-const CACHEABLE_CDN_HOSTS = [
-  'cdn.tailwindcss.com'
-];
-
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(STATIC_ASSETS);
-      const externalUrls = [
-        'https://cdn.tailwindcss.com/3.4.17'
-      ];
-      await Promise.allSettled(
-        externalUrls.map(async (url) => {
-          try {
-            const req = new Request(url, { mode: 'cors' });
-            const res = await fetch(req);
-            if (res && res.ok) {
-              await cache.put(url, res);
-            }
-          } catch (_) {}
-        })
-      );
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
   );
 });
 
@@ -64,11 +45,11 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  const isNavigation = event.request.mode === 'navigate' || url.pathname.endsWith('index.html');
 
-  if (url.hostname === 'www.googleapis.com' || url.hostname === 'accounts.google.com') {
-    return;
-  }
+  // Solo se gestionan recursos propios. Google Identity Services y la API de Drive van directamente a la red.
+  if (url.origin !== self.location.origin) return;
+
+  const isNavigation = event.request.mode === 'navigate' || url.pathname.endsWith('index.html');
 
   if (isNavigation) {
     event.respondWith(
@@ -85,24 +66,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const isSameOrigin = url.origin === self.location.origin;
-  const isAllowedCdn = CACHEABLE_CDN_HOSTS.includes(url.hostname);
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      const networkFetch = fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => cached);
 
-  if (isSameOrigin || isAllowedCdn) {
-    event.respondWith(
-      caches.match(event.request).then((cached) => {
-        const networkFetch = fetch(event.request)
-          .then((response) => {
-            if (response && (response.status === 200 || response.type === 'opaque')) {
-              const copy = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-            }
-            return response;
-          })
-          .catch(() => cached);
-
-        return cached || networkFetch;
-      })
-    );
-  }
+      return cached || networkFetch;
+    })
+  );
 });

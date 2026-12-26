@@ -9,20 +9,13 @@ código en `vendor/` y deben mantenerse al redistribuir EduPaje.
 
 ## Incluidos en el repositorio
 
+## Componentes vendorizados
+
 | Componente | Versión | Ubicación | Licencia | Obligaciones |
 |---|---|---|---|---|
-| [Lucide](https://lucide.dev/) | indicar (ver `vendor/`) | `vendor/` | ISC | Conservar copyright y permiso |
-| [JSZip](https://stuk.github.io/jszip/) | indicar (ver `vendor/`) | `vendor/` | MIT o GPL-3.0 (doble) | Se usa bajo MIT; conservar aviso |
-
-## Cargados desde CDN
-
-| Componente | Versión | Uso | Licencia |
-|---|---|---|---|
-| [Tailwind CSS](https://tailwindcss.com/) | 3.4.17 | Hoja de estilos de `index.html` (CDN, fijada por versión) | MIT |
-
-Al cargarse desde un CDN, el recurso no se distribuye con el proyecto y no se
-copia ninguna licencia. Está previsto servirlo localmente desde `vendor/` para
-completar el funcionamiento sin conexión.
+| [Lucide](https://lucide.dev/) | 3.10.1 | `vendor/` | ISC | Conservar copyright y permiso |
+| [JSZip](https://stuk.github.io/jszip/) | 1.94.0 | `vendor/` | MIT o GPL-3.0 (doble) | Se usa bajo MIT; conservar aviso |
+| [Tailwind CSS](https://tailwindcss.com/) | 3.4.17 | `vendor/tailwindcss-3.4.17.js` (licencia en `vendor/tailwindcss.LICENSE`) | MIT | Conservar aviso de copyright y texto de la licencia |
 
 ## Bibliotecas integradas solo en tiempo de ejecución (no distribuidas)
 
