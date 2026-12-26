@@ -87,26 +87,157 @@
         return [header, ...rows].join('\n');
     }
 
+    function esHoraValidaCSV(valor) {
+        if (typeof valor !== 'string' || !/^([01]\d|2[0-3]):([0-5]\d)$/.test(valor)) return false;
+        return true;
+    }
+
+    function parsearFilasCSV(texto, separador) {
+        const filas = [];
+        let fila = [];
+        let campo = '';
+        let entreComillas = false;
+        const src = String(texto || '');
+        for (let i = 0; i < src.length; i++) {
+            const ch = src[i];
+            if (entreComillas) {
+                if (ch === '"') {
+                    if (src[i + 1] === '"') {
+                        campo += '"';
+                        i++;
+                    } else {
+                        entreComillas = false;
+                    }
+                } else {
+                    campo += ch;
+                }
+                continue;
+            }
+            if (ch === '"') {
+                entreComillas = true;
+            } else if (ch === separador) {
+                fila.push(campo);
+                campo = '';
+            } else if (ch === '\n' || ch === '\r') {
+                if (ch === '\r' && src[i + 1] === '\n') i++;
+                fila.push(campo);
+                campo = '';
+                const tieneContenido = fila.some(c => String(c).trim().length > 0);
+                if (tieneContenido) filas.push(fila);
+                fila = [];
+            } else {
+                campo += ch;
+            }
+        }
+        if (entreComillas) {
+            // CSV mal cerrado: se conserva el contenido leído hasta el final.
+        }
+        fila.push(campo);
+        if (fila.some(c => String(c).trim().length > 0)) filas.push(fila);
+        return filas;
+    }
+
     function parseHorarioCSV(texto) {
-        const lines = String(texto || '').split(/\r?\n/).filter(l => l.trim().length > 0);
-        if (lines.length < 2) throw new Error('Archivo vacío');
-        const separator = lines[0].includes(';') ? ';' : ',';
+        const src = String(texto || '');
+        if (src.trim().length === 0) throw new Error('Archivo vacío');
+        const primeraLinea = src.split(/\r?\n/).find(l => l.trim().length > 0) || '';
+        const separator = primeraLinea.includes(';') ? ';' : ',';
+        const filas = parsearFilasCSV(src, separator);
+        if (filas.length < 2) throw new Error('Archivo vacío');
+
         const newSchedule = [];
         const usedIds = new Set();
-        for (let i = 1; i < lines.length; i++) {
-            const cols = lines[i].split(separator).map(c => c.replace(/^"|"$/g, '').trim());
+        for (let i = 1; i < filas.length; i++) {
+            const cols = filas[i].map(c => String(c ?? '').trim());
             if (cols.length < 5) continue;
             const [dayRaw, start, end, typeRaw, title, group = '', room = ''] = cols;
             const dayNorm = normalizeDay(dayRaw);
             const typeNorm = normalizeType(typeRaw);
-            if (dayNorm && start && end && title) {
-                let slotId = buildDeterministicSlotId(dayNorm, start, i);
-                if (usedIds.has(slotId)) slotId = `${slotId}-${i}`;
-                usedIds.add(slotId);
-                newSchedule.push({ id: slotId, day: dayNorm, start, end, type: typeNorm, title, group, room });
-            }
+            if (!dayNorm || !esHoraValidaCSV(start) || !esHoraValidaCSV(end) || !title) continue;
+            if (timeToMinutes(end) <= timeToMinutes(start)) continue;
+            let slotId = buildDeterministicSlotId(dayNorm, start, i);
+            if (usedIds.has(slotId)) slotId = `${slotId}-${i}`;
+            usedIds.add(slotId);
+            newSchedule.push({ id: slotId, day: dayNorm, start, end, type: typeNorm, title, group, room });
         }
         return newSchedule;
+    }
+
+    function claveConciliacionFranja(slot) {
+        const normalizar = (v) => String(v ?? '').trim().toLowerCase();
+        return [
+            normalizeDay(slot && slot.day) || normalizar(slot && slot.day),
+            normalizar(slot && slot.start),
+            normalizar(slot && slot.end),
+            normalizeType(slot && slot.type),
+            normalizar(slot && slot.title),
+            normalizar(slot && slot.group)
+        ].join('|');
+    }
+
+    function obtenerDatosAsociadosFranja(slotId, tareas = {}, logs = {}, avisos = {}, franja = null) {
+        const id = String(slotId || '');
+        const tareasFranja = Array.isArray(tareas[id]) ? tareas[id] : [];
+        const tieneTareasFranja = tareasFranja.some(t => t && t.scope !== 'group');
+        const tieneTareasGrupoEnBucket = tareasFranja.some(t => t && t.scope === 'group');
+        const bucketLog = `log_slot::${id}`;
+        const logsFranja = Array.isArray(logs[bucketLog]) ? logs[bucketLog] : [];
+        const tieneAviso = Object.prototype.hasOwnProperty.call(avisos || {}, id) && String(avisos[id] || '').trim() !== '';
+        // Nota: logs de grupo (log_group::...) no dependen del id de franja.
+        return {
+            tareasFranja: tareasFranja.length,
+            tareasFranjaPropias: tareasFranja.filter(t => t && t.scope !== 'group').length,
+            tieneTareasGrupoEnBucket,
+            logsFranja: logsFranja.length,
+            tieneAviso,
+            tieneDatos: tieneTareasFranja || logsFranja.length > 0 || tieneAviso
+        };
+    }
+
+    function reconciliarHorarioImportado(horarioAnterior = [], horarioImportado = [], datosAsociados = {}) {
+        const anteriores = Array.isArray(horarioAnterior) ? horarioAnterior : [];
+        const importadas = Array.isArray(horarioImportado) ? horarioImportado : [];
+        const tareas = (datosAsociados && typeof datosAsociados === 'object') ? (datosAsociados.tasks || {}) : {};
+        const logs = (datosAsociados && typeof datosAsociados === 'object') ? (datosAsociados.sessionLogs || {}) : {};
+        const avisos = (datosAsociados && typeof datosAsociados === 'object') ? (datosAsociados.overrides || {}) : {};
+
+        const indicesPorClave = new Map();
+        anteriores.forEach((slot, index) => {
+            const clave = claveConciliacionFranja(slot);
+            if (!indicesPorClave.has(clave)) indicesPorClave.set(clave, []);
+            indicesPorClave.get(clave).push(index);
+        });
+        const usados = new Set();
+        let conservadas = 0;
+
+        const schedule = importadas.map(slot => {
+            const clave = claveConciliacionFranja(slot);
+            const candidatos = indicesPorClave.get(clave) || [];
+            const idx = candidatos.find(i => !usados.has(i));
+            if (idx === undefined) return { ...slot };
+            usados.add(idx);
+            conservadas++;
+            const anterior = anteriores[idx];
+            return { ...slot, id: anterior.id };
+        });
+
+        const huerfanos = [];
+        anteriores.forEach((slot, index) => {
+            if (usados.has(index)) return;
+            const asociados = obtenerDatosAsociadosFranja(slot.id, tareas, logs, avisos, slot);
+            if (!asociados.tieneDatos) return;
+            huerfanos.push({
+                id: slot.id,
+                day: slot.day,
+                start: slot.start,
+                end: slot.end,
+                title: slot.title || '',
+                group: slot.group || '',
+                ...asociados
+            });
+        });
+
+        return { schedule, conservadas, huerfanos };
     }
 
     const api = {
@@ -120,7 +251,9 @@
         findNextSchoolDay,
         contarDiasEntreFechas,
         construirCSVHorario,
-        parseHorarioCSV
+        parseHorarioCSV,
+        claveConciliacionFranja,
+        reconciliarHorarioImportado
     };
 
     if (typeof module !== 'undefined' && module.exports) module.exports = api;

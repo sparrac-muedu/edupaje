@@ -103,8 +103,8 @@
         }
 
         @keyframes slideUpFade {
-            from { opacity: 0; transform: translate(-50%, 16px); }
-            to { opacity: 1; transform: translate(-50%, 0); }
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
         }
         .toast-enter {
             animation: slideUpFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -473,10 +473,14 @@
                             </button>
                         </div>
 
-                        <div class="flex items-center gap-1.5 mb-3">
+                        <div class="flex flex-wrap items-center gap-1.5 mb-3">
                             <button type="button" onclick="setAppointmentListFilter('upcoming')" id="btn-appt-filter-upcoming" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all">Próximas / Pendientes</button>
                             <button type="button" onclick="setAppointmentListFilter('month')" id="btn-appt-filter-month" class="px-3 py-1 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Este mes</button>
                             <button type="button" onclick="setAppointmentListFilter('all')" id="btn-appt-filter-all" class="px-3 py-1 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Todas</button>
+                            <button type="button" onclick="exportAppointmentsCSV()" title="Exportar todas las citas a CSV" class="sm:ml-auto px-2.5 py-1 rounded-full text-[11px] font-semibold text-amber-700 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-200 border border-amber-200/90 dark:border-amber-800/60 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-all inline-flex items-center gap-1.5">
+                                <i data-lucide="download" class="w-3 h-3"></i>
+                                <span>Exportar CSV</span>
+                            </button>
                         </div>
 
                         <div id="appointments-unified-list" class="space-y-2"></div>
@@ -555,6 +559,7 @@
                                 <button type="button" onclick="importStudentsInGroupView()" class="px-3.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white">Añadir al grupo</button>
                             </div>
                         </div>
+
 
                         <!-- ENTRADAS DE ARCHIVO PARA IMPORTACIÓN -->
                         <input type="file" id="groups-csv-file-input" accept=".csv" class="hidden" onchange="handlePlumierStudentsCSV(event)">
@@ -688,6 +693,31 @@
                         </button>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ENLACES DE CLASSROOM POR ASIGNATURA (GRUPO) -->
+    <div id="modal-group-classroom" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/85 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+        <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] w-full max-w-md rounded-2xl p-5 max-h-[90vh] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between mb-4 shrink-0">
+                <div>
+                    <h3 id="group-classroom-modal-title" class="text-base font-bold text-[#0F172A] dark:text-white">Enlaces de Classroom</h3>
+                    <p id="group-classroom-modal-subtitle" class="text-xs text-[#475569] dark:text-gray-400">Un enlace por asignatura</p>
+                </div>
+                <button onclick="cerrarModalClassroomGrupo()" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white bg-slate-100 dark:bg-[#1A1D24]">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 overflow-y-auto flex-1 pr-1">
+                <p class="text-[11px] text-[#64748B] dark:text-gray-500">Si una asignatura no tiene enlace, se abrirá la URL global de Classroom configurada en Ajustes.</p>
+                <div id="group-classroom-fields" class="space-y-3"></div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-[#E2E8F0] dark:border-[#1E222A] flex justify-end gap-2 shrink-0">
+                <button type="button" onclick="cerrarModalClassroomGrupo()" class="px-3 py-2 rounded-lg text-xs font-medium text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-colors">Cancelar</button>
+                <button type="button" onclick="guardarClassroomGrupoActual()" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-xs font-semibold text-white transition-colors">Guardar</button>
             </div>
         </div>
     </div>
@@ -830,8 +860,9 @@
                         <input type="url" id="setting-redar-url" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#16A34A]">
                     </div>
                     <div>
-                        <label class="block text-[11px] text-[#475569] dark:text-gray-400 mb-1">URL Google Classroom</label>
+                        <label class="block text-[11px] text-[#475569] dark:text-gray-400 mb-1">URL Google Classroom (global / por defecto)</label>
                         <input type="url" id="setting-classroom-url" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                        <p class="text-[10px] text-[#64748B] dark:text-gray-500 mt-1">Se usa cuando un grupo no tiene enlace propio. Cada grupo puede tener su URL en Grupos y alumnado.</p>
                     </div>
                     <button onclick="saveSettings()" class="w-full py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-xs font-semibold text-white">
                         Guardar URLs
@@ -1517,7 +1548,7 @@
     </div>
 
     <script>
-        const APP_VERSION = '2.46';
+        const APP_VERSION = '2.47';
         
         function paintAppVersion() {
             const label = document.getElementById('app-version-label');
@@ -2076,44 +2107,124 @@
             el.className = 'text-[10px] leading-relaxed text-[#475569] dark:text-gray-400';
         }
 
-        function saveToStorage() {
+        function clonarEstadoJSON(valor, valorPorDefecto = null) {
+            if (BackupUtilsRef && typeof BackupUtilsRef.clonarJSONSeguro === 'function') {
+                return BackupUtilsRef.clonarJSONSeguro(valor, valorPorDefecto);
+            }
+            if (valor === undefined) return valorPorDefecto;
+            try { return JSON.parse(JSON.stringify(valor)); } catch (_) { return valorPorDefecto; }
+        }
+
+        function obtenerClavesPersistencia() {
+            return BackupUtilsRef && Array.isArray(BackupUtilsRef.CLAVES_STORAGE_PERSISTENCIA)
+                ? BackupUtilsRef.CLAVES_STORAGE_PERSISTENCIA.slice()
+                : [
+                    'aulahub_schedule', 'aulahub_settings', 'aulahub_overrides', 'aulahub_overrides_date',
+                    'edupaje_tasks', 'edupaje_session_logs', 'edupaje_rosters', 'edupaje_appointments',
+                    'edupaje_calendar', 'edupaje_grade_configs', 'edupaje_grade_activities', 'edupaje_grade_values',
+                    'aulahub_theme', 'edupaje_notified_sessions'
+                ];
+        }
+
+        function construirMapaPersistenciaActual(estadoBase = state) {
+            if (BackupUtilsRef && typeof BackupUtilsRef.construirMapaPersistencia === 'function') {
+                return BackupUtilsRef.construirMapaPersistencia(estadoBase, {
+                    todayKey: getTodayDateKey(),
+                    groupsSubView: estadoBase?.groupsSubView
+                });
+            }
+            const e = estadoBase || {};
+            return {
+                'aulahub_schedule': JSON.stringify(Array.isArray(e.schedule) ? e.schedule : []),
+                'aulahub_settings': JSON.stringify({ ...(e.settings || {}), groupsSubView: e.groupsSubView || 'list' }),
+                'aulahub_overrides': JSON.stringify(e.overrides || {}),
+                'aulahub_overrides_date': e.overridesDate || getTodayDateKey(),
+                'edupaje_tasks': JSON.stringify(e.tasks || {}),
+                'edupaje_session_logs': JSON.stringify(e.sessionLogs || {}),
+                'edupaje_rosters': JSON.stringify(e.rosters || {}),
+                'edupaje_appointments': JSON.stringify(e.appointments || []),
+                'edupaje_calendar': JSON.stringify(e.calendarEvents || []),
+                'edupaje_grade_configs': JSON.stringify(e.gradeConfigs || {}),
+                'edupaje_grade_activities': JSON.stringify(e.gradeActivities || []),
+                'edupaje_grade_values': JSON.stringify(e.gradeValues || {}),
+                'aulahub_theme': e.settings?.theme || 'light',
+                'edupaje_notified_sessions': JSON.stringify({ date: getTodayDateKey(), keys: e.notifiedSessions || {} })
+            };
+        }
+
+        function esErrorCuotaStorage(error) {
+            return Boolean(error && (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED' || error.code === 22));
+        }
+
+        function persistirMapaConSeguridad(mapa) {
+            const claves = obtenerClavesPersistencia();
+            const storage = (typeof localStorage !== 'undefined') ? localStorage : null;
+            if (BackupUtilsRef && typeof BackupUtilsRef.capturarSnapshotStorage === 'function' && typeof BackupUtilsRef.persistirMapaStorageSeguro === 'function') {
+                const snapshotPrevio = BackupUtilsRef.capturarSnapshotStorage(storage, claves);
+                const resultado = BackupUtilsRef.persistirMapaStorageSeguro(storage, mapa, { claves, snapshotPrevio });
+                return { ...resultado, snapshotPrevio };
+            }
+            const snapshotPrevio = {};
+            claves.forEach(clave => { try { snapshotPrevio[clave] = storage ? storage.getItem(clave) : null; } catch (_) { snapshotPrevio[clave] = null; } });
             try {
-                state.settings.groupsSubView = ['list', 'grades', 'diary'].includes(state.groupsSubView) ? state.groupsSubView : 'list';
-                localStorage.setItem('aulahub_schedule', JSON.stringify(state.schedule));
-                localStorage.setItem('aulahub_settings', JSON.stringify(state.settings));
-                localStorage.setItem('aulahub_overrides', JSON.stringify(state.overrides));
-                localStorage.setItem('aulahub_overrides_date', state.overridesDate || getTodayDateKey());
-                localStorage.setItem('edupaje_tasks', JSON.stringify(state.tasks));
-                localStorage.setItem('edupaje_session_logs', JSON.stringify(state.sessionLogs));
-                localStorage.setItem('edupaje_rosters', JSON.stringify(state.rosters));
-                localStorage.setItem('edupaje_appointments', JSON.stringify(state.appointments || []));
-                localStorage.setItem('edupaje_calendar', JSON.stringify(state.calendarEvents));
-                localStorage.setItem('edupaje_grade_configs', JSON.stringify(state.gradeConfigs || {}));
-                localStorage.setItem('edupaje_grade_activities', JSON.stringify(state.gradeActivities || []));
-                localStorage.setItem('edupaje_grade_values', JSON.stringify(state.gradeValues || {}));
-                localStorage.setItem('aulahub_theme', state.settings.theme);
-                localStorage.setItem('edupaje_notified_sessions', JSON.stringify({
-                    date: getTodayDateKey(),
-                    keys: state.notifiedSessions
-                }));
+                claves.forEach(clave => storage.setItem(clave, typeof mapa[clave] === 'string' ? mapa[clave] : JSON.stringify(mapa[clave])));
+                return { ok: true, fase: 'ok', error: null, rollback: 'no_necesario', snapshotPrevio };
+            } catch (error) {
+                let rollback = 'ok';
+                try {
+                    claves.forEach(clave => {
+                        const valor = snapshotPrevio[clave];
+                        if (valor === null || valor === undefined) storage.removeItem(clave);
+                        else storage.setItem(clave, valor);
+                    });
+                } catch (_) { rollback = 'fallido'; }
+                return { ok: false, fase: 'escritura', error, rollback, snapshotPrevio };
+            }
+        }
+
+        function descargarCopiaEmergencia(payload, motivo = 'restauracion') {
+            try {
+                const contenido = JSON.stringify(payload, null, 2);
+                triggerDownload(contenido, `edupaje_emergencia_${motivo}_${getTodayDateKey()}_${getExportTime()}.json`, 'application/json');
+                return true;
+            } catch (e) {
+                console.error('No se pudo generar la copia de emergencia:', e);
+                return false;
+            }
+        }
+
+        function guardarEstadoActualSeguro() {
+            state.settings.groupsSubView = ['list', 'grades', 'diary'].includes(state.groupsSubView) ? state.groupsSubView : 'list';
+            const mapa = construirMapaPersistenciaActual(state);
+            const resultado = persistirMapaConSeguridad(mapa);
+            if (resultado.ok) {
                 state.lastSaveOk = true;
                 state.lastSavedAt = new Date().toISOString();
                 state.localSaveErrorNotified = false;
                 updateSaveStatusUI();
-                return true;
-            } catch (e) {
-                console.error('Error guardando almacenamiento local:', e);
-                state.lastSaveOk = false;
-                updateSaveStatusUI();
-                if (!state.localSaveErrorNotified) {
-                    const cuota = e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED');
-                    showToast(cuota
-                        ? 'No se pudo guardar: el almacenamiento local está lleno. Exporta una copia y libera espacio.'
-                        : 'No se pudo guardar en este dispositivo. Comprueba el almacenamiento del navegador.');
-                    state.localSaveErrorNotified = true;
-                }
-                return false;
+                return { ok: true };
             }
+
+            console.error('Error guardando almacenamiento local:', resultado.error);
+            state.lastSaveOk = false;
+            updateSaveStatusUI();
+            if (resultado.rollback === 'fallido') {
+                const emergencia = construirPayloadExportacion();
+                const descargada = descargarCopiaEmergencia(emergencia, 'guardado');
+                showToast(descargada
+                    ? 'Error grave al guardar y no se pudo revertir el almacenamiento. Se ha descargado una copia de emergencia.'
+                    : 'Error grave al guardar y no se pudo revertir el almacenamiento. Exporta una copia manualmente.');
+            } else if (!state.localSaveErrorNotified) {
+                showToast(esErrorCuotaStorage(resultado.error)
+                    ? 'No se pudo guardar: el almacenamiento local está lleno. Exporta una copia y libera espacio.'
+                    : 'No se pudo guardar en este dispositivo. Comprueba el almacenamiento del navegador.');
+                state.localSaveErrorNotified = true;
+            }
+            return resultado;
+        }
+
+        function saveToStorage() {
+            return guardarEstadoActualSeguro().ok === true;
         }
 
         function toggleTheme() {
@@ -2266,7 +2377,7 @@
             return div;
         }
 
-        function createSessionCard(session, isCurrent, embeddedAppointments = []) {
+        function createSessionCard(session, isCurrent, embeddedAppointments = [], controlesBloqueados = false) {
             const card = document.createElement('div');
             const overrideText = state.overrides[session.id];
             const sessionTasks = getTasksForSession(session).filter(t => !t.done);
@@ -2274,10 +2385,12 @@
             const showLogSection = session.type === 'class' || session.type === 'meeting';
             const rosterCount = session.type === 'class' ? getGroupStudentCount(session) : 0;
             const canHostFamilyAppt = session.type === 'free' || session.type === 'meeting';
+            const disabledAttr = controlesBloqueados ? ' disabled aria-disabled="true"' : '';
+            const disabledClass = controlesBloqueados ? ' opacity-50 cursor-not-allowed pointer-events-none' : '';
 
             let barColor = 'bg-slate-400 dark:bg-[#6B7280]';
             let rightIcon = '';
-            const hoverClass = 'hover:bg-slate-50 dark:hover:bg-[#16191F]';
+            const hoverClass = controlesBloqueados ? '' : 'hover:bg-slate-50 dark:hover:bg-[#16191F]';
 
             if (session.type === 'class') {
                 barColor = 'bg-[#2563EB] dark:bg-[#3B82F6]';
@@ -2296,12 +2409,12 @@
                 ? 'bg-blue-50/70 dark:bg-[#162033] border-2 border-[#2563EB] dark:border-[#3B82F6] shadow-md shadow-blue-500/10'
                 : `bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] ${hoverClass} shadow-2xs dark:shadow-none`;
 
-            card.className = `rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition-all ${borderAndBg}`;
-            card.onclick = () => handleSessionClick(session);
+            card.className = `rounded-2xl p-3.5 flex items-center justify-between gap-3 ${controlesBloqueados ? 'cursor-default' : 'cursor-pointer'} transition-all ${borderAndBg}`;
+            if (!controlesBloqueados) card.onclick = () => handleSessionClick(session);
 
             const subtitleParts = [session.group, session.room].filter(Boolean).join(' · ');
             const latestLogHtml = (showLogSection && latestLog) ? `
-                <button type="button" onclick="event.stopPropagation(); openRoomOverride(${valorJSParaAtributo(session.id)})" title="Pulsa para ver historial o registrar lo visto hoy" class="mt-1.5 w-full text-left flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/50 hover:opacity-90 transition-opacity">
+                <button type="button"${disabledAttr} ${controlesBloqueados ? '' : `onclick="event.stopPropagation(); openRoomOverride(${valorJSParaAtributo(session.id)})"`} title="${controlesBloqueados ? 'Día no lectivo' : 'Pulsa para ver historial o registrar lo visto hoy'}" class="mt-1.5 w-full text-left flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/50 ${controlesBloqueados ? 'opacity-60 cursor-not-allowed' : 'hover:opacity-90'} transition-opacity${disabledClass}">
                     <i data-lucide="book-marked" class="w-3 h-3 shrink-0 text-[#16A34A] dark:text-[#22C55E]"></i>
                     <span class="font-semibold shrink-0">${escapeHTML(formatShortLogDate(latestLog.date))}:</span>
                     <span class="truncate">${escapeHTML(latestLog.text)}</span>
@@ -2314,7 +2427,7 @@
                             ? `<span class="opacity-75 font-semibold">[${escapeHTML(t.groupKey)}]</span>`
                             : (t.scope === 'date' && t.targetDate ? `<span class="opacity-75 font-semibold">[${escapeHTML(t.targetDate.slice(8,10))}/${escapeHTML(t.targetDate.slice(5,7))}]</span>` : '');
                         return `
-                            <button type="button" onclick="event.stopPropagation(); toggleSessionTask(${valorJSParaAtributo(t.bucketKey)}, ${valorJSParaAtributo(t.id)})" title="Pulsa para marcar como completada" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] border border-blue-200 dark:border-blue-800/60 hover:line-through transition-all">
+                            <button type="button"${disabledAttr} ${controlesBloqueados ? '' : `onclick="event.stopPropagation(); toggleSessionTask(${valorJSParaAtributo(t.bucketKey)}, ${valorJSParaAtributo(t.id)})"`} title="${controlesBloqueados ? 'Día no lectivo' : 'Pulsa para marcar como completada'}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] border border-blue-200 dark:border-blue-800/60 ${controlesBloqueados ? '' : 'hover:line-through'} transition-all${disabledClass}">
                                 <i data-lucide="square" class="w-2.5 h-2.5 shrink-0"></i>
                                 ${scopeTag}
                                 <span class="truncate max-w-[190px]">${escapeHTML(t.text)}</span>
@@ -2324,8 +2437,14 @@
                 </div>
             ` : '';
 
+            const classroomBtnHtml = session.type === 'class' ? `
+                <button type="button"${disabledAttr} ${controlesBloqueados ? '' : `onclick="event.stopPropagation(); abrirClassroomParaSesion(${valorJSParaAtributo(session.id)})"`} title="${controlesBloqueados ? 'Día no lectivo' : 'Abrir Classroom'}" class="p-1.5 rounded-lg text-amber-600 dark:text-amber-400 ${controlesBloqueados ? '' : 'hover:bg-amber-50 dark:hover:bg-amber-950/50'} transition-colors${disabledClass}">
+                    <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                </button>
+            ` : '';
+
             const rosterButtonHtml = session.type === 'class' ? `
-                <button type="button" onclick="event.stopPropagation(); openRosterForSession(${valorJSParaAtributo(session.id)})" title="Listado de alumnos, faltas, deberes y positivos" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-blue-50/90 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] border border-blue-200/80 dark:border-blue-800/50 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors flex items-center gap-1">
+                <button type="button"${disabledAttr} ${controlesBloqueados ? '' : `onclick="event.stopPropagation(); openRosterForSession(${valorJSParaAtributo(session.id)})"`} title="${controlesBloqueados ? 'Día no lectivo' : 'Listado de alumnos, faltas, deberes y positivos'}" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-blue-50/90 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] border border-blue-200/80 dark:border-blue-800/50 ${controlesBloqueados ? '' : 'hover:bg-blue-100 dark:hover:bg-blue-900/50'} transition-colors flex items-center gap-1${disabledClass}">
                     <i data-lucide="clipboard-list" class="w-3 h-3"></i>
                     <span>${rosterCount > 0 ? rosterCount : 'Lista'}</span>
                 </button>
@@ -2341,7 +2460,7 @@
             ` : '';
 
             const quickApptBtnHtml = canHostFamilyAppt ? `
-                <button type="button" onclick="event.stopPropagation(); openAppointmentForSlotId(${valorJSParaAtributo(session.id)})" title="Agendar cita con familia en este tramo" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-50/90 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors flex items-center gap-1">
+                <button type="button"${disabledAttr} ${controlesBloqueados ? '' : `onclick="event.stopPropagation(); openAppointmentForSlotId(${valorJSParaAtributo(session.id)})"`} title="${controlesBloqueados ? 'Día no lectivo' : 'Agendar cita con familia en este tramo'}" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-50/90 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/50 ${controlesBloqueados ? '' : 'hover:bg-amber-100 dark:hover:bg-amber-900/50'} transition-colors flex items-center gap-1${disabledClass}">
                     <i data-lucide="user-plus" class="w-3 h-3"></i>
                     <span>+ Cita</span>
                 </button>
@@ -2350,7 +2469,7 @@
             const embeddedApptsHtml = embeddedAppointments.length > 0 ? `
                 <div class="mt-2 space-y-1.5">
                     ${embeddedAppointments.map(appt => `
-                        <div onclick="event.stopPropagation(); openAppointmentModal({ id: ${valorJSParaAtributo(appt.id)} })" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-50/95 dark:bg-amber-950/55 border border-amber-200/90 dark:border-amber-800/60 hover:border-amber-400 transition-colors cursor-pointer">
+                        <div ${controlesBloqueados ? 'aria-disabled="true"' : `onclick="event.stopPropagation(); openAppointmentModal({ id: ${valorJSParaAtributo(appt.id)} })"`} class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-50/95 dark:bg-amber-950/55 border border-amber-200/90 dark:border-amber-800/60 ${controlesBloqueados ? 'opacity-60 cursor-not-allowed pointer-events-none' : 'hover:border-amber-400 cursor-pointer'} transition-colors">
                             <div class="min-w-0 flex items-center gap-1.5 text-[11px]">
                                 <span class="font-bold text-amber-800 dark:text-amber-300 tabular-nums shrink-0">${escapeHTML(appt.start)}–${escapeHTML(appt.end)}</span>
                                 <span class="font-semibold text-[#0F172A] dark:text-white truncate ${appt.done ? 'line-through opacity-60' : ''}">${escapeHTML(appt.studentName)}</span>
@@ -2388,8 +2507,9 @@
                 <div class="flex items-center gap-1.5 shrink-0">
                     ${rosterButtonHtml}
                     ${enlacePlumierHtml}
+                    ${classroomBtnHtml}
                     ${quickApptBtnHtml}
-                    <button type="button" onclick="event.stopPropagation(); openRoomOverride(${valorJSParaAtributo(session.id)})" title="Diario de aula, tareas o cambio puntual" class="p-1.5 rounded-lg text-slate-400 dark:text-gray-500 hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E222A] transition-colors relative">
+                    <button type="button"${disabledAttr} ${controlesBloqueados ? '' : `onclick="event.stopPropagation(); openRoomOverride(${valorJSParaAtributo(session.id)})"`} title="${controlesBloqueados ? 'Día no lectivo' : 'Diario de aula, tareas o cambio puntual'}" class="p-1.5 rounded-lg text-slate-400 dark:text-gray-500 ${controlesBloqueados ? '' : 'hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#1E222A]'} transition-colors relative${disabledClass}">
                         <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                         ${(sessionTasks.length > 0 || latestLog) ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${sessionTasks.length > 0 ? 'bg-[#2563EB]' : 'bg-[#16A34A]'}"></span>` : ''}
                     </button>
@@ -2425,6 +2545,56 @@
             }
         }
 
+        function normalizarUrlExterna(url) {
+            const limpia = String(url || '').trim();
+            if (!limpia) return '';
+            if (/^https?:\/\//i.test(limpia)) return limpia;
+            return `https://${limpia}`;
+        }
+
+        function normalizarNombreAsignatura(valor) {
+            return String(valor || '').trim().toLowerCase();
+        }
+
+        function obtenerMapaUrlsClassroomGrupo(groupKey) {
+            if (!groupKey || !state.rosters || !state.rosters[groupKey]) return {};
+            const mapa = state.rosters[groupKey].classroomUrlsBySubject;
+            return (mapa && typeof mapa === 'object' && !Array.isArray(mapa)) ? mapa : {};
+        }
+
+        function obtenerUrlClassroomAsignatura(groupKey, subjectTitle) {
+            const mapa = obtenerMapaUrlsClassroomGrupo(groupKey);
+            const objetivo = normalizarNombreAsignatura(subjectTitle);
+            if (!objetivo) return '';
+            for (const [nombre, url] of Object.entries(mapa)) {
+                if (normalizarNombreAsignatura(nombre) === objetivo && typeof url === 'string' && url.trim()) {
+                    return url.trim();
+                }
+            }
+            return '';
+        }
+
+        function obtenerUrlClassroomGlobal() {
+            return normalizarUrlExterna(state.settings.classroomUrl || DEFAULT_SETTINGS.classroomUrl) || DEFAULT_SETTINGS.classroomUrl;
+        }
+
+        function resolverUrlClassroom(groupKey, subjectTitle) {
+            return normalizarUrlExterna(obtenerUrlClassroomAsignatura(groupKey, subjectTitle))
+                || obtenerUrlClassroomGlobal();
+        }
+
+        function abrirClassroomParaGrupo(groupKey, subjectTitle) {
+            const url = resolverUrlClassroom(groupKey, subjectTitle);
+            showToast('Abriendo Google Classroom...');
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function abrirClassroomParaSesion(sessionId) {
+            const session = (state.schedule || []).find(s => s.id === sessionId);
+            const groupKey = session && session.group ? encontrarClaveGrupoPorNombre(session.group) : null;
+            abrirClassroomParaGrupo(groupKey, session ? session.title : '');
+        }
+
         function openExternalPortal(portal) {
             if (portal === 'plumier') {
                 showToast('Abriendo Plumier XXI (Faltas)...');
@@ -2433,8 +2603,7 @@
                 showToast('Abriendo Redar...');
                 window.open(state.settings.redarUrl, '_blank', 'noopener,noreferrer');
             } else if (portal === 'classroom') {
-                showToast('Abriendo Google Classroom...');
-                window.open(state.settings.classroomUrl || DEFAULT_SETTINGS.classroomUrl, '_blank', 'noopener,noreferrer');
+                abrirClassroomParaGrupo(state.selectedGroupViewKey, '');
             }
         }
 
@@ -2914,11 +3083,52 @@
                 try {
                     const newSchedule = ScheduleUtils.parseHorarioCSV(e.target.result);
                     if (newSchedule.length > 0) {
-                        state.schedule = newSchedule;
+                        const conciliacion = (ScheduleUtils && typeof ScheduleUtils.reconciliarHorarioImportado === 'function')
+                            ? ScheduleUtils.reconciliarHorarioImportado(state.schedule, newSchedule, {
+                                tasks: state.tasks,
+                                sessionLogs: state.sessionLogs,
+                                overrides: state.overrides
+                            })
+                            : { schedule: newSchedule, conservadas: 0, huerfanos: [] };
+
+                        const huerfanos = Array.isArray(conciliacion.huerfanos) ? conciliacion.huerfanos : [];
+                        if (huerfanos.length > 0) {
+                            const detalle = huerfanos.slice(0, 4).map(h => {
+                                const partes = [];
+                                if (h.tareasFranjaPropias > 0) partes.push(`${h.tareasFranjaPropias} recordatorio(s)`);
+                                if (h.logsFranja > 0) partes.push(`${h.logsFranja} entrada(s) de diario`);
+                                if (h.tieneAviso) partes.push('aviso');
+                                return `- ${h.day || ''} ${h.start || ''}-${h.end || ''} ${h.title || ''}${partes.length ? ` (${partes.join(', ')})` : ''}`.trim();
+                            }).join('\n');
+                            const extra = huerfanos.length > 4 ? `\n- … y ${huerfanos.length - 4} más` : '';
+                            const ok = confirm(
+                                `Al importar el CSV, ${huerfanos.length} franja(s) con datos asociados ya no están en el horario y quedarían desvinculadas.\n\n${detalle}${extra}\n\nAceptar: importar y eliminar esos datos huérfanos.\nCancelar: no importar (no se cambia nada).`
+                            );
+                            if (!ok) {
+                                showToast('Importación cancelada; no se han cambiado los datos');
+                                event.target.value = '';
+                                return;
+                            }
+                            huerfanos.forEach(h => {
+                                if (Array.isArray(state.tasks[h.id])) {
+                                    const tareasGrupo = state.tasks[h.id].filter(t => t && t.scope === 'group');
+                                    if (tareasGrupo.length > 0) state.tasks[h.id] = tareasGrupo;
+                                    else delete state.tasks[h.id];
+                                }
+                                const bucketLog = `log_slot::${h.id}`;
+                                if (state.sessionLogs[bucketLog]) delete state.sessionLogs[bucketLog];
+                                if (state.overrides && Object.prototype.hasOwnProperty.call(state.overrides, h.id)) delete state.overrides[h.id];
+                            });
+                        }
+
+                        state.schedule = conciliacion.schedule;
                         saveToStorage();
                         renderModalSessionsList();
                         updateUI(true);
-                        showToast(`Importadas ${newSchedule.length} franjas correctamente`);
+                        const conservadas = Number(conciliacion.conservadas) || 0;
+                        const sufijo = conservadas > 0 ? ` (${conservadas} conservaron sus datos)` : '';
+                        const sufijoHuerfanos = huerfanos.length > 0 ? `; ${huerfanos.length} franja(s) huérfana(s) limpiadas` : '';
+                        showToast(`Importadas ${newSchedule.length} franjas correctamente${sufijo}${sufijoHuerfanos}`);
                     } else {
                         showToast('No se encontraron filas válidas en el CSV');
                     }
@@ -2971,19 +3181,107 @@
             };
         }
 
-        function aplicarDatosCopia(datos) {
-            state.schedule = datos.schedule;
-            state.tasks = datos.tasks;
-            state.sessionLogs = datos.sessionLogs;
-            state.rosters = datos.rosters;
-            migrateAllRostersData(state.rosters);
-            state.appointments = datos.appointments;
-            state.calendarEvents = datos.calendarEvents;
-            const cal = normalizarSeccionesCalificaciones(datos);
-            state.gradeConfigs = cal.gradeConfigs;
-            state.gradeActivities = cal.gradeActivities;
-            state.gradeValues = cal.gradeValues;
-            migrateAllGradeData();
+        function construirEstadoRestaurado(datos, opciones = {}) {
+            const estadoBase = opciones.estadoBase || state;
+            const rosters = clonarEstadoJSON(datos?.rosters, {});
+            migrateAllRostersData(rosters);
+            const cal = normalizarSeccionesCalificaciones(datos || {});
+            const schedule = clonarEstadoJSON(datos?.schedule, []);
+            const estadoTmp = {
+                gradeConfigs: clonarEstadoJSON(cal.gradeConfigs, {}),
+                gradeActivities: clonarEstadoJSON(cal.gradeActivities, []),
+                gradeValues: clonarEstadoJSON(cal.gradeValues, {})
+            };
+            const gruposValidos = new Set(Object.keys(rosters || {}).map(k => String(k || '').toLowerCase()).filter(Boolean));
+            (schedule || []).forEach(s => {
+                if (s && s.type === 'class') {
+                    const key = getGroupRosterKey(s);
+                    if (key) gruposValidos.add(String(key).toLowerCase());
+                }
+            });
+            const grupoKeysValidos = Array.from(gruposValidos);
+            const saneado = GradeIntegrity.saneizarDatosCalificaciones(estadoTmp, grupoKeysValidos, { generarId: generarIdUnico });
+            Object.keys(rosters || {}).forEach(groupKey => {
+                const key = String(groupKey || '').toLowerCase();
+                if (!saneado.gradeConfigs[key]) {
+                    saneado.gradeConfigs[key] = normalizarConfigCalificaciones({ id: `cfg-${key}`, name: `Criterios ${key}` });
+                }
+            });
+            return {
+                schedule,
+                tasks: clonarEstadoJSON(datos?.tasks, {}),
+                sessionLogs: clonarEstadoJSON(datos?.sessionLogs, {}),
+                rosters,
+                appointments: clonarEstadoJSON(datos?.appointments, []),
+                calendarEvents: clonarEstadoJSON(datos?.calendarEvents, []),
+                gradeConfigs: saneado.gradeConfigs || {},
+                gradeActivities: saneado.gradeActivities || [],
+                gradeValues: saneado.gradeValues || {},
+                settings: opciones.settings || clonarEstadoJSON(estadoBase.settings, { ...DEFAULT_SETTINGS }),
+                overrides: clonarEstadoJSON(estadoBase.overrides, {}),
+                overridesDate: typeof estadoBase.overridesDate === 'string' ? estadoBase.overridesDate : getTodayDateKey(),
+                notifiedSessions: clonarEstadoJSON(estadoBase.notifiedSessions, {}),
+                groupsSubView: opciones.groupsSubView || (['list', 'grades', 'diary'].includes(estadoBase.groupsSubView) ? estadoBase.groupsSubView : 'list')
+            };
+        }
+
+        function aplicarEstadoRestauradoEnMemoria(estadoRestaurado) {
+            state.schedule = estadoRestaurado.schedule;
+            state.tasks = estadoRestaurado.tasks;
+            state.sessionLogs = estadoRestaurado.sessionLogs;
+            state.rosters = estadoRestaurado.rosters;
+            state.appointments = estadoRestaurado.appointments;
+            state.calendarEvents = estadoRestaurado.calendarEvents;
+            state.gradeConfigs = estadoRestaurado.gradeConfigs;
+            state.gradeActivities = estadoRestaurado.gradeActivities;
+            state.gradeValues = estadoRestaurado.gradeValues;
+            state.settings = estadoRestaurado.settings;
+            state.groupsSubView = estadoRestaurado.groupsSubView;
+        }
+
+        function restaurarBackupSeguro(datos, opciones = {}) {
+            const estadoBase = opciones.estadoBase || state;
+            const snapshotEstado = {
+                schedule: clonarEstadoJSON(estadoBase.schedule, []),
+                tasks: clonarEstadoJSON(estadoBase.tasks, {}),
+                sessionLogs: clonarEstadoJSON(estadoBase.sessionLogs, {}),
+                rosters: clonarEstadoJSON(estadoBase.rosters, {}),
+                appointments: clonarEstadoJSON(estadoBase.appointments, []),
+                calendarEvents: clonarEstadoJSON(estadoBase.calendarEvents, []),
+                gradeConfigs: clonarEstadoJSON(estadoBase.gradeConfigs, {}),
+                gradeActivities: clonarEstadoJSON(estadoBase.gradeActivities, []),
+                gradeValues: clonarEstadoJSON(estadoBase.gradeValues, {}),
+                settings: clonarEstadoJSON(estadoBase.settings, { ...DEFAULT_SETTINGS }),
+                overrides: clonarEstadoJSON(estadoBase.overrides, {}),
+                overridesDate: estadoBase.overridesDate,
+                notifiedSessions: clonarEstadoJSON(estadoBase.notifiedSessions, {}),
+                groupsSubView: estadoBase.groupsSubView
+            };
+            const payloadEmergencia = (BackupUtilsRef && typeof BackupUtilsRef.construirPayloadExportacion === 'function')
+                ? BackupUtilsRef.construirPayloadExportacion({ ...snapshotEstado, settings: snapshotEstado.settings })
+                : construirPayloadExportacion();
+
+            let estadoRestaurado;
+            try {
+                estadoRestaurado = construirEstadoRestaurado(datos, opciones);
+            } catch (error) {
+                return { ok: false, fase: 'preparacion', error, payloadEmergencia, rollback: 'no_necesario' };
+            }
+
+            const mapa = construirMapaPersistenciaActual(estadoRestaurado);
+            const resultadoPersistencia = persistirMapaConSeguridad(mapa);
+            if (!resultadoPersistencia.ok) {
+                return { ...resultadoPersistencia, fase: resultadoPersistencia.fase || 'persistencia', payloadEmergencia };
+            }
+
+            aplicarEstadoRestauradoEnMemoria(estadoRestaurado);
+            state.lastSaveOk = true;
+            state.lastSavedAt = new Date().toISOString();
+            state.localSaveErrorNotified = false;
+            if (opciones.googleLastSync) state.googleLastSync = opciones.googleLastSync;
+            updateSaveStatusUI();
+            if (opciones.googleLastSync) updateGoogleDriveUI();
+            return { ok: true, fase: 'ok', estadoRestaurado };
         }
 
         function exportBackupJSON() {
@@ -3014,14 +3312,27 @@
                         showToast('Importación cancelada; no se han modificado los datos');
                         return;
                     }
-                    aplicarDatosCopia(datos);
-                    if (datos.settings) {
-                        state.settings = { ...DEFAULT_SETTINGS, ...datos.settings };
-                        state.settings.sidebarCollapsed = state.settings.sidebarCollapsed === true;
-                        applyTheme(state.settings.theme);
-                        applySidebarCollapsedState();
+                    const settingsRestaurados = (BackupUtilsRef && typeof BackupUtilsRef.combinarSettingsRestaurados === 'function')
+                        ? BackupUtilsRef.combinarSettingsRestaurados(DEFAULT_SETTINGS, state.settings, datos.settings || {}, { clavesPermitidas: BackupUtilsRef.SETTINGS_CLAVES_EXPORTABLES || undefined })
+                        : (datos.settings
+                            ? { ...DEFAULT_SETTINGS, ...datos.settings, sidebarCollapsed: datos.settings.sidebarCollapsed === true }
+                            : { ...DEFAULT_SETTINGS, ...state.settings });
+                    const resultado = restaurarBackupSeguro(datos, { settings: settingsRestaurados });
+                    if (!resultado.ok) {
+                        if (resultado.rollback === 'fallido') {
+                            const descargada = descargarCopiaEmergencia(resultado.payloadEmergencia || construirPayloadExportacion(), 'pre_restauracion');
+                            showToast(descargada
+                                ? 'No se pudo restaurar: falló el guardado y la reversión. Se descargó una copia de emergencia de tus datos anteriores.'
+                                : 'No se pudo restaurar: falló el guardado y la reversión. Exporta una copia manual antes de continuar.');
+                        } else {
+                            showToast(esErrorCuotaStorage(resultado.error)
+                                ? 'No se pudo restaurar: el almacenamiento local está lleno. No se han aplicado cambios.'
+                                : 'No se pudo restaurar la copia. No se han aplicado cambios.');
+                        }
+                        return;
                     }
-                    saveToStorage();
+                    applyTheme(state.settings.theme);
+                    applySidebarCollapsedState();
                     closeModal('modal-settings');
                     updateUI(true);
                     showToast('Copia de seguridad restaurada');
@@ -3344,8 +3655,8 @@
                     <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-8 text-center">
                         <p class="text-sm font-medium text-[#475569] dark:text-gray-400">No hay clases ni citas registradas para el ${escapeHTML(DAY_NAMES_FULL[state.selectedDay])} ${escapeHTML(formatShortLogDate(viewingDateIso))}.</p>
                         <div class="mt-3 flex items-center justify-center gap-2">
-                            <button onclick="openModal('modal-schedule')" class="px-4 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-semibold">Añadir franja</button>
-                            <button onclick="openAppointmentModal()" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold">+ Cita familia</button>
+                            <button ${diaNoLectivoEnVista ? 'disabled aria-disabled="true"' : 'onclick="openModal(\'modal-schedule\')"'} class="px-4 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-semibold${diaNoLectivoEnVista ? ' opacity-50 cursor-not-allowed pointer-events-none' : ''}">Añadir franja</button>
+                            <button ${diaNoLectivoEnVista ? 'disabled aria-disabled="true"' : 'onclick="openAppointmentModal()"'} class="px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold${diaNoLectivoEnVista ? ' opacity-50 cursor-not-allowed pointer-events-none' : ''}">+ Cita familia</button>
                         </div>
                     </div>
                 `;
@@ -3393,9 +3704,9 @@
                 }
 
                 if (item.kind === 'session') {
-                    container.appendChild(createSessionCard(item.data, isCurrent, embeddedMap[item.data.id] || []));
+                    container.appendChild(createSessionCard(item.data, isCurrent, embeddedMap[item.data.id] || [], diaNoLectivoEnVista));
                 } else {
-                    container.appendChild(createAppointmentCard(item.data, isCurrent));
+                    container.appendChild(createAppointmentCard(item.data, isCurrent, diaNoLectivoEnVista));
                 }
 
                 if (cuentaSesionesHoy && isCurrent && !separatorInserted) {
@@ -4614,24 +4925,41 @@
                     showToast('Descarga cancelada; no se han modificado los datos');
                     return;
                 }
-                aplicarDatosCopia(data);
-                if (data.settings) {
-                    state.settings = {
-                        ...state.settings,
-                        plumierUrl: data.settings.plumierUrl || state.settings.plumierUrl,
-                        redarUrl: data.settings.redarUrl || state.settings.redarUrl,
-                        classroomUrl: data.settings.classroomUrl || state.settings.classroomUrl || DEFAULT_SETTINGS.classroomUrl,
-                        theme: data.settings.theme || state.settings.theme
-                    };
-                    if (Object.prototype.hasOwnProperty.call(data.settings, 'sidebarCollapsed')) {
-                        state.settings.sidebarCollapsed = data.settings.sidebarCollapsed === true;
+                const settingsPrevios = state.settings;
+                const settingsRestaurados = (BackupUtilsRef && typeof BackupUtilsRef.combinarSettingsRestaurados === 'function')
+                    ? BackupUtilsRef.combinarSettingsRestaurados({ ...DEFAULT_SETTINGS, ...settingsPrevios }, settingsPrevios, data.settings || {}, { clavesPermitidas: BackupUtilsRef.SETTINGS_CLAVES_DRIVE || undefined })
+                    : (() => {
+                        const base = data.settings ? {
+                            ...settingsPrevios,
+                            plumierUrl: data.settings.plumierUrl || settingsPrevios.plumierUrl,
+                            redarUrl: data.settings.redarUrl || settingsPrevios.redarUrl,
+                            classroomUrl: data.settings.classroomUrl || settingsPrevios.classroomUrl || DEFAULT_SETTINGS.classroomUrl,
+                            theme: data.settings.theme || settingsPrevios.theme
+                        } : { ...DEFAULT_SETTINGS, ...settingsPrevios };
+                        if (data.settings && Object.prototype.hasOwnProperty.call(data.settings, 'sidebarCollapsed')) {
+                            base.sidebarCollapsed = data.settings.sidebarCollapsed === true;
+                        }
+                        return base;
+                    })();
+                const resultado = restaurarBackupSeguro(data, {
+                    settings: settingsRestaurados,
+                    googleLastSync: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+                });
+                if (!resultado.ok) {
+                    if (resultado.rollback === 'fallido') {
+                        const descargada = descargarCopiaEmergencia(resultado.payloadEmergencia || construirPayloadExportacion(), 'pre_descarga_drive');
+                        showToast(descargada
+                            ? 'No se pudo aplicar la copia de Drive: falló el guardado y la reversión. Se descargó una copia de emergencia de tus datos anteriores.'
+                            : 'No se pudo aplicar la copia de Drive: falló el guardado y la reversión. Exporta una copia manual antes de continuar.');
+                    } else {
+                        showToast(esErrorCuotaStorage(resultado.error)
+                            ? 'No se pudo aplicar la copia de Drive: el almacenamiento local está lleno. No se han aplicado cambios.'
+                            : 'No se pudo aplicar la copia de Drive. No se han aplicado cambios.');
                     }
-                    applyTheme(state.settings.theme);
-                    applySidebarCollapsedState();
+                    return;
                 }
-                saveToStorage();
-                state.googleLastSync = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-                updateGoogleDriveUI();
+                applyTheme(state.settings.theme);
+                applySidebarCollapsedState();
                 updateUI(true);
                 showToast('Copia descargada y aplicada desde Google Drive');
             } catch (err) {
@@ -4646,16 +4974,18 @@
             return AppointmentUtils.getAppointmentsForDate(state.appointments, dateIso);
         }
 
-        function createAppointmentCard(appt, isCurrent) {
+        function createAppointmentCard(appt, isCurrent, controlesBloqueados = false) {
             const card = document.createElement('div');
             const borderAndBg = isCurrent
                 ? 'bg-amber-50/90 dark:bg-amber-950/50 border-2 border-[#D97706] dark:border-[#F59E0B] shadow-md shadow-amber-500/10'
-                : 'bg-white dark:bg-[#111317] border border-amber-200/90 dark:border-amber-800/50 hover:bg-amber-50/40 dark:hover:bg-[#16191F] shadow-2xs dark:shadow-none';
+                : `bg-white dark:bg-[#111317] border border-amber-200/90 dark:border-amber-800/50 ${controlesBloqueados ? '' : 'hover:bg-amber-50/40 dark:hover:bg-[#16191F]'} shadow-2xs dark:shadow-none`;
 
-            card.className = `rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition-all ${borderAndBg}`;
-            card.onclick = () => openAppointmentModal({ id: appt.id });
+            card.className = `rounded-2xl p-3.5 flex items-center justify-between gap-3 ${controlesBloqueados ? 'cursor-default' : 'cursor-pointer'} transition-all ${borderAndBg}`;
+            if (!controlesBloqueados) card.onclick = () => openAppointmentModal({ id: appt.id });
 
             const details = [appt.group, appt.attendee, appt.room].filter(Boolean).join(' · ');
+            const disabledAttr = controlesBloqueados ? ' disabled aria-disabled="true"' : '';
+            const disabledClass = controlesBloqueados ? ' opacity-50 cursor-not-allowed pointer-events-none' : '';
             card.innerHTML = `
                 <div class="flex items-center gap-3.5 min-w-0 flex-1">
                     <div class="flex flex-col text-left shrink-0 w-11 tabular-nums">
@@ -4674,7 +5004,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="event.stopPropagation(); toggleAppointmentDone(${valorJSParaAtributo(appt.id)})" title="Marcar cita como realizada" class="p-1.5 rounded-lg text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/60 transition-colors">
+                    <button type="button"${disabledAttr} ${controlesBloqueados ? '' : `onclick="event.stopPropagation(); toggleAppointmentDone(${valorJSParaAtributo(appt.id)})"`} title="${controlesBloqueados ? 'Día no lectivo' : 'Marcar cita como realizada'}" class="p-1.5 rounded-lg text-amber-700 dark:text-amber-300 ${controlesBloqueados ? '' : 'hover:bg-amber-100 dark:hover:bg-amber-950/60'} transition-colors${disabledClass}">
                         <i data-lucide="${appt.done ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -4979,6 +5309,14 @@
             return state.rosters[groupKey];
         }
 
+        function encontrarClaveGrupoPorNombre(groupName) {
+            const clean = String(groupName || '').trim().toLowerCase();
+            if (!clean) return null;
+            const groups = getAllTeachingGroups();
+            const found = groups.find(g => String(g.label || '').trim().toLowerCase() === clean || String(g.key || '').trim().toLowerCase() === clean);
+            return found ? found.key : null;
+        }
+
         function selectGroupInView(groupKey) {
             state.selectedGroupViewKey = groupKey;
             state.editingViewNoteStudentId = null;
@@ -5065,6 +5403,81 @@
                     input.focus();
                 }
             }
+        }
+
+        function obtenerAsignaturasGrupo(groupKey) {
+            const groups = getAllTeachingGroups();
+            const g = groups.find(item => item.key === groupKey);
+            return g && Array.isArray(g.subjects) ? g.subjects.slice().sort((a, b) => a.localeCompare(b, 'es')) : [];
+        }
+
+        function abrirModalClassroomGrupo(groupKey) {
+            const groups = getAllTeachingGroups();
+            const g = groups.find(item => item.key === groupKey);
+            if (!g) return;
+            state.selectedGroupViewKey = groupKey;
+            const modal = document.getElementById('modal-group-classroom');
+            const title = document.getElementById('group-classroom-modal-title');
+            const subtitle = document.getElementById('group-classroom-modal-subtitle');
+            const fields = document.getElementById('group-classroom-fields');
+            if (!modal || !fields) return;
+            const subjects = obtenerAsignaturasGrupo(groupKey);
+            const mapa = obtenerMapaUrlsClassroomGrupo(groupKey);
+            if (title) title.textContent = 'Enlaces de Classroom';
+            if (subtitle) subtitle.textContent = `«${g.label}» · un enlace por asignatura`;
+
+            if (subjects.length === 0) {
+                fields.innerHTML = `<p class="text-xs text-[#475569] dark:text-gray-400">Este grupo no tiene asignaturas en el horario. Añade franjas de clase al horario para configurar enlaces por asignatura.</p>`;
+            } else {
+                fields.innerHTML = subjects.map(subject => {
+                    const valor = obtenerUrlClassroomAsignatura(groupKey, subject);
+                    return `
+                        <div>
+                            <label class="block text-[11px] text-[#475569] dark:text-gray-400 mb-1">${escapeHTML(subject)}</label>
+                            <input type="url" data-classroom-subject="${escapeHTML(subject)}" value="${escapeHTML(valor)}" placeholder="https://classroom.google.com/c/..." class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#D97706]">
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            modal.classList.remove('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            setTimeout(() => {
+                const first = fields.querySelector('input[data-classroom-subject]');
+                if (first) first.focus();
+            }, 0);
+        }
+
+        function cerrarModalClassroomGrupo() {
+            const modal = document.getElementById('modal-group-classroom');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function guardarClassroomGrupoActual() {
+            const groupKey = state.selectedGroupViewKey;
+            if (!groupKey) return;
+            const groups = getAllTeachingGroups();
+            const gInfo = groups.find(g => g.key === groupKey);
+            const roster = ensureRosterBucket(groupKey, gInfo ? gInfo.label : groupKey);
+            const fields = document.getElementById('group-classroom-fields');
+            const inputs = fields ? Array.from(fields.querySelectorAll('input[data-classroom-subject]')) : [];
+            const nuevoMapa = {};
+            inputs.forEach(input => {
+                const subject = String(input.getAttribute('data-classroom-subject') || '').trim();
+                const url = normalizarUrlExterna(input.value);
+                if (subject && url) nuevoMapa[subject] = url;
+            });
+            if (Object.keys(nuevoMapa).length > 0) {
+                roster.classroomUrlsBySubject = nuevoMapa;
+            } else {
+                delete roster.classroomUrlsBySubject;
+            }
+            // limpiar campo antiguo no usado
+            if (Object.prototype.hasOwnProperty.call(roster, 'classroomUrl')) delete roster.classroomUrl;
+            saveToStorage();
+            cerrarModalClassroomGrupo();
+            renderGroupsView();
+            showToast('Enlaces de Classroom guardados');
         }
 
         function createCustomGroupFromView(event) {
@@ -5281,6 +5694,17 @@
             const roster = state.rosters[groupKey];
             const dateIso = state.groupsAttendanceDate || getTodayDateKey();
             descargarCSVAlumnos(roster, dateIso, !esModoSoloListadoEnGrupos(dateIso));
+        }
+
+        function exportAppointmentsCSV() {
+            const citas = Array.isArray(state.appointments) ? state.appointments : [];
+            if (citas.length === 0) {
+                showToast('No hay citas para exportar');
+                return;
+            }
+            const csv = AppointmentUtils.construirCSVCitas(citas);
+            triggerDownload(csv, `edupaje_citas_${getTodayDateKey()}_${getExportTime()}.csv`, 'text/csv;charset=utf-8;');
+            showToast('Citas exportadas a CSV (todas)');
         }
 
         function exportViewGroupHistoryCSV() {
@@ -6132,6 +6556,7 @@
             `;
 
             const activePanel = subView === 'grades' ? panelGrades : (subView === 'diary' ? panelDiary : panelList);
+            const classroomConfigCount = Object.values(obtenerMapaUrlsClassroomGrupo(currentGroup.key)).filter(v => typeof v === 'string' && v.trim()).length;
 
             panelEl.innerHTML = `
                 <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
@@ -6145,6 +6570,15 @@
                                 ` : ''}
                             </div>
                             <p class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">${escapeHTML(metaParts) || 'Grupo personalizado'}</p>
+                        </div>
+                        <div class="inline-flex items-stretch rounded-lg border border-amber-200/80 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/60 overflow-hidden shrink-0">
+                            <button type="button" onclick="abrirClassroomParaGrupo(${valorJSParaAtributo(currentGroup.key)})" class="px-2.5 py-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors flex items-center gap-1.5" title="Abrir Classroom">
+                                <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                                <span>Classroom</span>
+                            </button>
+                            <button type="button" onclick="abrirModalClassroomGrupo(${valorJSParaAtributo(currentGroup.key)})" class="px-2 py-1.5 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors border-l border-amber-200/80 dark:border-amber-800/50 flex items-center" title="${classroomConfigCount > 0 ? 'Editar enlaces de Classroom por asignatura' : 'Configurar enlaces de Classroom por asignatura'}">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
                         </div>
                     </div>
                     <div class="flex items-center gap-1 bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-1">

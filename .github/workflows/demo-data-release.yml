@@ -9,6 +9,12 @@ on:
         description: Tag de la release a la que adjuntar los assets (vacío = última release)
         required: false
         type: string
+  workflow_call:
+    inputs:
+      tag:
+        description: Tag de la release a la que adjuntar los assets
+        required: true
+        type: string
 
 permissions:
   contents: write

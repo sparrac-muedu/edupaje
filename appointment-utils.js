@@ -124,6 +124,29 @@
         return `${clean.slice(8, 10)}/${clean.slice(5, 7)}/${clean.slice(0, 4)}`;
     }
 
+    function escapeCSVValor(valor) {
+        const texto = String(valor ?? '').replace(/\r?\n/g, ' ').replace(/\r/g, ' ');
+        return `"${texto.replace(/"/g, '""')}"`;
+    }
+
+    function construirCSVCitas(appointments) {
+        const header = 'Fecha,Inicio,Fin,Alumno,Grupo,NRE,Asistente,Aula,Motivo,Notas,Realizada';
+        const rows = ordenarCitas(appointments || []).map(a => [
+            a.date || '',
+            a.start || '',
+            a.end || '',
+            a.studentName || '',
+            a.group || '',
+            a.studentNre || '',
+            a.attendee || '',
+            a.room || '',
+            a.topic || '',
+            a.notes || '',
+            a.done ? 'Sí' : 'No'
+        ].map(escapeCSVValor).join(','));
+        return [header, ...rows].join('\n');
+    }
+
     const api = {
         timeToMinutes,
         minutesToTime,
@@ -136,7 +159,8 @@
         proponerHorarioEnFranja,
         doesAppointmentBelongToStudent,
         formatAppointmentFullDate,
-        formatIsoDateDDMMYYYY
+        formatIsoDateDDMMYYYY,
+        construirCSVCitas
     };
 
     if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -455,7 +455,7 @@
             rows.push(row.map(escaparCeldaCSV).join(';'));
         });
 
-        return '\uFEFF' + rows.join('\r\n');
+        return rows.join('\r\n');
     }
 
     const api = {

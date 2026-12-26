@@ -66,20 +66,62 @@
             && esHoraValida(entrada.start);
     }
 
+    const ESTADOS_ASISTENCIA_VALIDOS = ['P', 'F', 'R', 'D'];
+    const CAMPOS_NUMERICOS_ALUMNO = ['positives', 'absences', 'delays', 'homeworkFails', 'materialFails'];
+
+    function esMapaFechasValidas(valor, validadorValor) {
+        return esObjetoPlano(valor) && Object.keys(valor)
+            .every(clave => esFechaISOValida(clave) && validadorValor(valor[clave]));
+    }
+
+    function esEntradaBitacoraAlumnoValida(entrada) {
+        return esObjetoPlano(entrada)
+            && esTextoSimple(entrada.id) && entrada.id.trim() !== ''
+            && esFechaISOValida(entrada.date)
+            && esTextoSimple(entrada.text)
+            && (entrada.type === undefined || esTextoSimple(entrada.type))
+            && (entrada.effectiveDate === undefined || esFechaISOValida(entrada.effectiveDate));
+    }
+
+    function esEntradaHistorialGrupoValida(entrada) {
+        return esObjetoPlano(entrada)
+            && esTextoSimple(entrada.fromGroupKey)
+            && esTextoSimple(entrada.toGroupKey)
+            && esFechaISOValida(entrada.effectiveDate)
+            && (entrada.id === undefined || (esTextoSimple(entrada.id) && entrada.id.trim() !== ''))
+            && (entrada.fromGroupLabel === undefined || esTextoSimple(entrada.fromGroupLabel))
+            && (entrada.toGroupLabel === undefined || esTextoSimple(entrada.toGroupLabel))
+            && (entrada.recordedAt === undefined || esTextoSimple(entrada.recordedAt))
+            && (entrada.type === undefined || ['transfer', 'undo'].includes(entrada.type))
+            && (entrada.undone === undefined || typeof entrada.undone === 'boolean');
+    }
+
     function esAlumnoValido(alumno) {
-        return esObjetoPlano(alumno)
-            && esTextoSimple(alumno.id) && alumno.id.trim() !== ''
-            && esTextoSimple(alumno.name) && alumno.name.trim() !== ''
-            && (alumno.daily === undefined || esObjetoPlano(alumno.daily))
-            && (alumno.homeworkDaily === undefined || esObjetoPlano(alumno.homeworkDaily))
-            && (alumno.materialsDaily === undefined || esObjetoPlano(alumno.materialsDaily))
-            && (alumno.logs === undefined || Array.isArray(alumno.logs))
-            && (alumno.groupHistory === undefined || Array.isArray(alumno.groupHistory));
+        if (!esObjetoPlano(alumno)) return false;
+        if (!esTextoSimple(alumno.id) || alumno.id.trim() === '') return false;
+        if (!esTextoSimple(alumno.name) || alumno.name.trim() === '') return false;
+        if (alumno.nre !== undefined && !esTextoSimple(alumno.nre)) return false;
+        if (alumno.expediente !== undefined && !esTextoSimple(alumno.expediente)) return false;
+        if (alumno.birthDate !== undefined && alumno.birthDate !== '' && !esFechaISOValida(alumno.birthDate)) return false;
+        if (alumno.note !== undefined && !esTextoSimple(alumno.note)) return false;
+        if (alumno.initialGroup !== undefined && !esTextoSimple(alumno.initialGroup)) return false;
+        if (CAMPOS_NUMERICOS_ALUMNO.some(campo => alumno[campo] !== undefined && !esNumeroSeguro(alumno[campo]))) return false;
+        if (alumno.daily !== undefined && !esMapaFechasValidas(alumno.daily, valor => ESTADOS_ASISTENCIA_VALIDOS.includes(valor))) return false;
+        if (alumno.homeworkDaily !== undefined && !esMapaFechasValidas(alumno.homeworkDaily, valor => valor === true || valor === false || valor === null)) return false;
+        if (alumno.materialsDaily !== undefined && !esMapaFechasValidas(alumno.materialsDaily, valor => valor === true || valor === false || valor === null)) return false;
+        if (alumno.logs !== undefined && !esListaDe(alumno.logs, esEntradaBitacoraAlumnoValida)) return false;
+        if (alumno.groupHistory !== undefined && !esListaDe(alumno.groupHistory, esEntradaHistorialGrupoValida)) return false;
+        return true;
+    }
+
+    function esMapaUrlsClassroomPorAsignaturaValido(valor) {
+        return esObjetoPlano(valor) && Object.values(valor).every(esTextoSimple);
     }
 
     function esGrupoValido(grupo) {
         return esObjetoPlano(grupo)
             && (grupo.label === undefined || esTextoSimple(grupo.label))
+            && (grupo.classroomUrlsBySubject === undefined || esMapaUrlsClassroomPorAsignaturaValido(grupo.classroomUrlsBySubject))
             && Array.isArray(grupo.students)
             && grupo.students.every(esAlumnoValido);
     }
@@ -216,6 +258,15 @@
         return { datos: copia, motivo: '' };
     }
 
+    function esSettingsValidos(valor) {
+        if (!esObjetoPlano(valor)) return false;
+        const clavesTexto = ['plumierUrl', 'redarUrl', 'classroomUrl', 'theme', 'googleClientId', 'groupsSubView'];
+        if (clavesTexto.some(clave => valor[clave] !== undefined && !esTextoSimple(valor[clave]))) return false;
+        const clavesBooleanas = ['sidebarCollapsed', 'notificationsEnabled'];
+        if (clavesBooleanas.some(clave => valor[clave] !== undefined && typeof valor[clave] !== 'boolean')) return false;
+        return true;
+    }
+
     function validarCopiaSeguridad(datos) {
         if (!esObjetoPlano(datos)) return 'el archivo no contiene un objeto JSON';
         if (datos.schemaVersion !== undefined && (!Number.isInteger(datos.schemaVersion) || datos.schemaVersion < 1)) {
@@ -236,7 +287,7 @@
             if (!Object.prototype.hasOwnProperty.call(datos, clave)) return `falta la sección ${clave}`;
             if (!validador(datos[clave])) return motivo;
         }
-        if (datos.settings !== undefined && !esObjetoPlano(datos.settings)) return 'las preferencias no son válidas';
+        if (datos.settings !== undefined && !esSettingsValidos(datos.settings)) return 'las preferencias no son válidas';
         const opcionales = [
             ['gradeConfigs', esMapaConfigsCalificacionesValido, 'la configuración de calificaciones no es válida'],
             ['gradeActivities', esListaActividadesCalificacionValida, 'las actividades de evaluación no son válidas'],
@@ -268,6 +319,76 @@
         };
     }
 
+    const SETTINGS_CLAVES_EXPORTABLES = [
+        'plumierUrl',
+        'redarUrl',
+        'classroomUrl',
+        'theme',
+        'sidebarCollapsed',
+        'groupsSubView',
+        'notificationsEnabled'
+    ];
+    const SETTINGS_CLAVES_DRIVE = [...SETTINGS_CLAVES_EXPORTABLES];
+
+    function sanearSettingsExportables(settings, clavesPermitidas = SETTINGS_CLAVES_EXPORTABLES) {
+        const ajustes = esObjetoPlano(settings) ? settings : {};
+        const resultado = {};
+        (Array.isArray(clavesPermitidas) ? clavesPermitidas : []).forEach(clave => {
+            if (!Object.prototype.hasOwnProperty.call(ajustes, clave)) return;
+            const valor = ajustes[clave];
+            if (clave === 'sidebarCollapsed' || clave === 'notificationsEnabled') {
+                if (typeof valor === 'boolean') resultado[clave] = valor;
+                return;
+            }
+            if (typeof valor === 'string') resultado[clave] = valor;
+        });
+        return resultado;
+    }
+
+    function combinarSettingsRestaurados(settingsPorDefecto, settingsLocales, settingsCopia, opciones = {}) {
+        const base = esObjetoPlano(settingsPorDefecto) ? { ...settingsPorDefecto } : {};
+        const locales = esObjetoPlano(settingsLocales) ? settingsLocales : {};
+        const copia = esObjetoPlano(settingsCopia) ? settingsCopia : {};
+        const claves = Array.isArray(opciones.clavesPermitidas) ? opciones.clavesPermitidas : SETTINGS_CLAVES_EXPORTABLES;
+        const resultado = { ...base };
+
+        // Preservar ajustes locales conocidos (incluido googleClientId) como punto de partida.
+        Object.keys(locales).forEach(clave => {
+            const valor = locales[clave];
+            if (clave === 'googleClientId') {
+                if (typeof valor === 'string') resultado.googleClientId = valor;
+                return;
+            }
+            if (!SETTINGS_CLAVES_EXPORTABLES.includes(clave)) return;
+            if ((clave === 'sidebarCollapsed' || clave === 'notificationsEnabled')) {
+                if (typeof valor === 'boolean') resultado[clave] = valor;
+                return;
+            }
+            if (clave === 'groupsSubView') {
+                if (['list', 'grades', 'diary'].includes(valor)) resultado[clave] = valor;
+                return;
+            }
+            if (typeof valor === 'string') resultado[clave] = valor;
+        });
+
+        claves.forEach(clave => {
+            if (!Object.prototype.hasOwnProperty.call(copia, clave)) return;
+            const valor = copia[clave];
+            if ((clave === 'sidebarCollapsed' || clave === 'notificationsEnabled')) {
+                if (typeof valor === 'boolean') resultado[clave] = valor;
+                return;
+            }
+            if (clave === 'groupsSubView') {
+                if (['list', 'grades', 'diary'].includes(valor)) resultado[clave] = valor;
+                return;
+            }
+            if (typeof valor === 'string') resultado[clave] = valor;
+        });
+
+        // Compatibilidad: backups antiguos podían traer googleClientId; no se importa por seguridad.
+        return resultado;
+    }
+
     function construirPayloadExportacion(estado, fechaIso) {
         const datos = estado || {};
         return {
@@ -284,13 +405,12 @@
             gradeConfigs: datos.gradeConfigs || {},
             gradeActivities: datos.gradeActivities || [],
             gradeValues: datos.gradeValues || {},
-            settings: datos.settings
+            settings: sanearSettingsExportables(datos.settings)
         };
     }
 
     function construirPayloadSincronizacionDrive(estado, fechaIso) {
         const datos = estado || {};
-        const ajustes = esObjetoPlano(datos.settings) ? datos.settings : {};
         return {
             app: 'EduPaje',
             version: '2.1',
@@ -305,13 +425,143 @@
             gradeConfigs: datos.gradeConfigs || {},
             gradeActivities: datos.gradeActivities || [],
             gradeValues: datos.gradeValues || {},
-            settings: {
-                plumierUrl: ajustes.plumierUrl,
-                redarUrl: ajustes.redarUrl,
-                classroomUrl: ajustes.classroomUrl,
-                theme: ajustes.theme
-            }
+            settings: sanearSettingsExportables(datos.settings, SETTINGS_CLAVES_DRIVE)
         };
+    }
+
+    const CLAVES_STORAGE_PERSISTENCIA = [
+        'aulahub_schedule',
+        'aulahub_settings',
+        'aulahub_overrides',
+        'aulahub_overrides_date',
+        'edupaje_tasks',
+        'edupaje_session_logs',
+        'edupaje_rosters',
+        'edupaje_appointments',
+        'edupaje_calendar',
+        'edupaje_grade_configs',
+        'edupaje_grade_activities',
+        'edupaje_grade_values',
+        'aulahub_theme',
+        'edupaje_notified_sessions'
+    ];
+    const CLAVE_LOCK_RESTAURACION = 'edupaje_restore_lock';
+
+    function clonarJSONSeguro(valor, valorPorDefecto = null) {
+        if (valor === undefined) return valorPorDefecto;
+        try {
+            return JSON.parse(JSON.stringify(valor));
+        } catch (_) {
+            return valorPorDefecto;
+        }
+    }
+
+    function construirMapaPersistencia(estado, opciones = {}) {
+        const datos = esObjetoPlano(estado) ? estado : {};
+        const ajustes = esObjetoPlano(datos.settings) ? datos.settings : {};
+        const todayKey = typeof opciones.todayKey === 'string' && opciones.todayKey ? opciones.todayKey : '';
+        const groupsSubView = opciones.groupsSubView === 'list' || opciones.groupsSubView === 'grades' || opciones.groupsSubView === 'diary'
+            ? opciones.groupsSubView
+            : 'list';
+        const settingsParaGuardar = { ...ajustes, groupsSubView };
+        const overridesDate = typeof datos.overridesDate === 'string' && datos.overridesDate ? datos.overridesDate : todayKey;
+        const notified = esObjetoPlano(datos.notifiedSessions) ? datos.notifiedSessions : {};
+        return {
+            'aulahub_schedule': JSON.stringify(Array.isArray(datos.schedule) ? datos.schedule : []),
+            'aulahub_settings': JSON.stringify(settingsParaGuardar),
+            'aulahub_overrides': JSON.stringify(esObjetoPlano(datos.overrides) ? datos.overrides : {}),
+            'aulahub_overrides_date': overridesDate || '',
+            'edupaje_tasks': JSON.stringify(esObjetoPlano(datos.tasks) ? datos.tasks : {}),
+            'edupaje_session_logs': JSON.stringify(esObjetoPlano(datos.sessionLogs) ? datos.sessionLogs : {}),
+            'edupaje_rosters': JSON.stringify(esObjetoPlano(datos.rosters) ? datos.rosters : {}),
+            'edupaje_appointments': JSON.stringify(Array.isArray(datos.appointments) ? datos.appointments : []),
+            'edupaje_calendar': JSON.stringify(Array.isArray(datos.calendarEvents) ? datos.calendarEvents : []),
+            'edupaje_grade_configs': JSON.stringify(esObjetoPlano(datos.gradeConfigs) ? datos.gradeConfigs : {}),
+            'edupaje_grade_activities': JSON.stringify(Array.isArray(datos.gradeActivities) ? datos.gradeActivities : []),
+            'edupaje_grade_values': JSON.stringify(esObjetoPlano(datos.gradeValues) ? datos.gradeValues : {}),
+            'aulahub_theme': typeof ajustes.theme === 'string' ? ajustes.theme : 'light',
+            'edupaje_notified_sessions': JSON.stringify({
+                date: todayKey,
+                keys: esObjetoPlano(notified) ? notified : {}
+            })
+        };
+    }
+
+    function capturarSnapshotStorage(storage, claves = CLAVES_STORAGE_PERSISTENCIA) {
+        const snapshot = {};
+        (Array.isArray(claves) ? claves : []).forEach(clave => {
+            try {
+                snapshot[clave] = storage && typeof storage.getItem === 'function' ? storage.getItem(clave) : null;
+            } catch (_) {
+                snapshot[clave] = null;
+            }
+        });
+        return snapshot;
+    }
+
+    function restaurarSnapshotStorage(storage, snapshot, claves = CLAVES_STORAGE_PERSISTENCIA) {
+        const errores = [];
+        (Array.isArray(claves) ? claves : []).forEach(clave => {
+            try {
+                if (!storage) return;
+                const valor = snapshot && Object.prototype.hasOwnProperty.call(snapshot, clave) ? snapshot[clave] : null;
+                if (valor === null || valor === undefined) {
+                    if (typeof storage.removeItem === 'function') storage.removeItem(clave);
+                } else if (typeof storage.setItem === 'function') {
+                    storage.setItem(clave, valor);
+                }
+            } catch (error) {
+                errores.push({ clave, error });
+            }
+        });
+        return { ok: errores.length === 0, errores };
+    }
+
+    function persistirMapaStorageSeguro(storage, mapa, opciones = {}) {
+        const claves = Array.isArray(opciones.claves) ? opciones.claves : Object.keys(mapa || {});
+        const claveLock = typeof opciones.claveLock === 'string' && opciones.claveLock ? opciones.claveLock : CLAVE_LOCK_RESTAURACION;
+        const snapshotPrevio = opciones.snapshotPrevio || capturarSnapshotStorage(storage, claves);
+        const resultado = {
+            ok: false,
+            fase: 'inicio',
+            error: null,
+            rollback: 'no_necesario',
+            claveFallida: null,
+            snapshotPrevio
+        };
+
+        if (!storage || typeof storage.setItem !== 'function') {
+            resultado.fase = 'storage_no_disponible';
+            resultado.error = new Error('Storage no disponible');
+            return resultado;
+        }
+
+        try {
+            storage.setItem(claveLock, String(Date.now()));
+        } catch (error) {
+            resultado.fase = 'lock';
+            resultado.error = error;
+            return resultado;
+        }
+
+        try {
+            for (const clave of claves) {
+                const valor = mapa && Object.prototype.hasOwnProperty.call(mapa, clave) ? mapa[clave] : '';
+                storage.setItem(clave, typeof valor === 'string' ? valor : JSON.stringify(valor));
+            }
+            try { if (typeof storage.removeItem === 'function') storage.removeItem(claveLock); } catch (_) {}
+            resultado.ok = true;
+            resultado.fase = 'ok';
+            return resultado;
+        } catch (error) {
+            resultado.fase = 'escritura';
+            resultado.error = error;
+            resultado.claveFallida = null;
+            const rollback = restaurarSnapshotStorage(storage, snapshotPrevio, claves);
+            resultado.rollback = rollback.ok ? 'ok' : 'fallido';
+            try { if (typeof storage.removeItem === 'function') storage.removeItem(claveLock); } catch (_) {}
+            return resultado;
+        }
     }
 
     const api = {
@@ -323,6 +573,9 @@
         esTareaValida,
         esEntradaLogValida,
         esAlumnoValido,
+        esEntradaBitacoraAlumnoValida,
+        esEntradaHistorialGrupoValida,
+        esSettingsValidos,
         esGrupoValido,
         esCitaValida,
         esEventoCalendarioValido,
@@ -346,12 +599,23 @@
         esListaActividadesCargable,
         esMapaValoresCalificacionCargable,
         SCHEMA_VERSION_ACTUAL,
+        CLAVES_STORAGE_PERSISTENCIA,
+        CLAVE_LOCK_RESTAURACION,
+        SETTINGS_CLAVES_EXPORTABLES,
+        SETTINGS_CLAVES_DRIVE,
+        sanearSettingsExportables,
+        combinarSettingsRestaurados,
         prepararCopiaParaValidar,
         validarCopiaSeguridad,
         describirCopiaSeguridad,
         normalizarSeccionesCalificaciones,
         construirPayloadExportacion,
-        construirPayloadSincronizacionDrive
+        construirPayloadSincronizacionDrive,
+        clonarJSONSeguro,
+        construirMapaPersistencia,
+        capturarSnapshotStorage,
+        restaurarSnapshotStorage,
+        persistirMapaStorageSeguro
     };
 
     if (typeof module !== 'undefined' && module.exports) module.exports = api;

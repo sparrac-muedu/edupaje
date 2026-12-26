@@ -39,3 +39,12 @@ jobs:
           fi
 
           echo "Release creada: $TAG"
+
+  demo-data:
+    name: Datos de demo
+    needs: create-release
+    permissions:
+      contents: write
+    uses: ./.github/workflows/demo-data-release.yml
+    with:
+      tag: ${{ github.ref_name }}

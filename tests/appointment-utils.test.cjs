@@ -113,3 +113,35 @@ test('formatea fechas de citas y fechas ISO en formato DD/MM/AAAA', () => {
     assert.match(AppointmentUtils.formatAppointmentFullDate('2026-12-21'), /2026/);
     assert.equal(AppointmentUtils.formatAppointmentFullDate(''), '');
 });
+
+test('construirCSVCitas exporta todas las citas ordenadas con cabecera y columnas esperadas', () => {
+    const citas = [
+        { id: 'b', date: '2026-12-21', start: '11:20', end: '11:40', studentName: 'Alumno Dos', group: '1º ESO B', studentNre: '200', attendee: 'Padre', room: 'Sala 2', topic: 'Seguimiento', notes: 'Traer informes', done: false },
+        { id: 'a', date: '2026-12-21', start: '11:00', end: '11:20', studentName: 'Alumno Uno', group: '1º ESO A', studentNre: '100', attendee: 'Madre', room: 'Sala 1', topic: 'Deberes', notes: 'Ok', done: true }
+    ];
+    const csv = AppointmentUtils.construirCSVCitas(citas);
+    const lineas = csv.split('\n');
+    assert.equal(lineas[0], 'Fecha,Inicio,Fin,Alumno,Grupo,NRE,Asistente,Aula,Motivo,Notas,Realizada');
+    assert.equal(lineas.length, 3);
+    assert.equal(lineas[1], '"2026-12-21","11:00","11:20","Alumno Uno","1º ESO A","100","Madre","Sala 1","Deberes","Ok","Sí"');
+    assert.equal(lineas[2], '"2026-12-21","11:20","11:40","Alumno Dos","1º ESO B","200","Padre","Sala 2","Seguimiento","Traer informes","No"');
+});
+
+test('construirCSVCitas escapa comillas/comas y normaliza saltos de línea', () => {
+    const csv = AppointmentUtils.construirCSVCitas([
+        { date: '2026-12-21', start: '09:00', end: '09:20', studentName: 'Apellido, Nombre', group: '2º ESO A', studentNre: '300', attendee: 'Tutor "legal"', room: 'Sala 3', topic: 'Tema, con coma', notes: 'Línea 1\nLínea 2', done: false }
+    ]);
+    const lineas = csv.split('\n');
+    assert.equal(lineas.length, 2);
+    assert.match(lineas[1], /"Apellido, Nombre"/);
+    assert.match(lineas[1], /"Tutor ""legal"""/);
+    assert.match(lineas[1], /"Tema, con coma"/);
+    assert.match(lineas[1], /"Línea 1 Línea 2"/);
+});
+
+test('construirCSVCitas devuelve solo cabecera para lista vacía', () => {
+    assert.equal(
+        AppointmentUtils.construirCSVCitas([]),
+        'Fecha,Inicio,Fin,Alumno,Grupo,NRE,Asistente,Aula,Motivo,Notas,Realizada'
+    );
+});

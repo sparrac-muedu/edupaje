@@ -241,7 +241,7 @@ test('20. Gestiona evaluaciones incompletas y distingue cero de sin nota', () =>
 });
 
 
-test('CSV de calificaciones: columnas resumen rellenas, BOM y separador ;', () => {
+test('CSV de calificaciones: columnas resumen rellenas, sin BOM y separador ;', () => {
     const config = configurar({
         weights: { exams: 1, tasks: 0, periods: { E1: 1, E2: 1, E3: 1 } },
         taskMode: 'numeric'
@@ -258,8 +258,8 @@ test('CSV de calificaciones: columnas resumen rellenas, BOM y separador ;', () =
         values: { 'alu-demo': { 'ex-1': { value: 8 }, 'ex-2': { value: 6 }, 'ex-3': { value: 10 } } },
         config
     });
-    assert.ok(csv.startsWith('\uFEFF'));
-    const lines = csv.replace(/^\uFEFF/, '').split('\r\n');
+    assert.equal(csv.startsWith('\uFEFF'), false);
+    const lines = csv.split('\r\n');
     assert.equal(lines[0], '"Alumno";"NRE";"E1 - Examen 1 (2026-10-01)";"E2 - Examen 2 (2026-11-01)";"E3 - Examen 3 (2026-12-01)";"E1";"R1";"E2";"R2";"E3";"R3";"RF";"Final"');
     assert.equal(lines[1], '"Apellido, Nombre";"1001";"8";"6";"10";"8,00";"";"6,00";"";"10,00";"";"";"8,00"');
 });
@@ -279,7 +279,7 @@ test('CSV de calificaciones: el resumen usa todas las actividades aunque se filt
         config,
         mostrarAsignatura: false
     });
-    const lines = csv.replace(/^\uFEFF/, '').split('\r\n');
+    const lines = csv.split('\r\n');
     // Solo una columna de actividad exportada (la filtrada)
     assert.equal(lines[0], '"Alumno";"NRE";"E1 - Mate (2026-10-01)";"E1";"R1";"E2";"R2";"E3";"R3";"RF";"Final"');
     // La nota de la columna es 10, pero el resumen E1 usa ambas (media 7)
@@ -296,7 +296,7 @@ test('CSV de calificaciones: escapa comillas, punto y coma y saltos de línea', 
         values: { 'alu-demo': { 'ex-1': { value: 5 } } },
         config
     });
-    const lines = csv.replace(/^\uFEFF/, '').split('\r\n');
+    const lines = csv.split('\r\n');
     assert.equal(lines.length, 2);
     assert.ok(lines[0].includes('"E1 - Examen ""A;B"" linea (2026-10-01)"'));
     assert.ok(lines[1].startsWith('"Ape;llido, ""Nombre""";"3003";"5";'));
