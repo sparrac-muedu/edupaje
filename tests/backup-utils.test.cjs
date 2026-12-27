@@ -100,7 +100,7 @@ test('rechaza calificaciones opcionales presentes pero inválidas', () => {
 });
 
 test('describe una copia válida con conteos', () => {
-    assert.equal(BackupUtils.describirCopiaSeguridad(copiaValida()), '1 franjas, 1 grupos, 1 citas, 1 eventos');
+    assert.equal(BackupUtils.describirCopiaSeguridad(copiaValida()), '1 franjas, 1 grupos, 1 citas, 1 eventos, 0 tareas pendientes');
 });
 
 test('construye payload de exportación con formato esperado', () => {
@@ -223,6 +223,36 @@ test('los payloads incluyen schemaVersion actual sin alterar version 2.1', () =>
     assert.equal(drivePayload.schemaVersion, BackupUtils.SCHEMA_VERSION_ACTUAL);
 });
 
+test('acepta tareas pendientes opcionales y rechaza entradas inválidas', () => {
+    const copia = copiaValida();
+    copia.pendingTasks = [
+        { id: 'pt-1', description: 'Preparar acta', dueDate: '2026-12-30', done: false, createdAt: '2026-12-21T10:00:00.000Z' },
+        { id: 'pt-2', description: 'Enviar correo', dueDate: '', done: true }
+    ];
+    assert.equal(BackupUtils.validarCopiaSeguridad(copia), '');
+
+    copia.pendingTasks = [{ id: 'pt-1', description: '   ', dueDate: '', done: false }];
+    assert.equal(BackupUtils.validarCopiaSeguridad(copia), 'las tareas pendientes no son válidas');
+
+    copia.pendingTasks = [{ id: 'pt-1', description: 'Tarea', dueDate: '30/12/2026', done: false }];
+    assert.equal(BackupUtils.validarCopiaSeguridad(copia), 'las tareas pendientes no son válidas');
+
+    copia.pendingTasks = {};
+    assert.equal(BackupUtils.validarCopiaSeguridad(copia), 'las tareas pendientes no son válidas');
+});
+
+test('los payloads de exportación y Drive conservan las tareas pendientes y admiten copias antiguas', () => {
+    const estado = copiaValida();
+    assert.deepEqual(BackupUtils.construirPayloadExportacion(estado, '2026-12-21T10:00:00.000Z').pendingTasks, []);
+    assert.deepEqual(BackupUtils.construirPayloadSincronizacionDrive(estado, '2026-12-21T10:00:00.000Z').pendingTasks, []);
+
+    estado.pendingTasks = [
+        { id: 'pt-1', description: 'Preparar acta', dueDate: '2026-12-30', done: false, createdAt: '2026-12-21T10:00:00.000Z' }
+    ];
+    assert.deepEqual(BackupUtils.construirPayloadExportacion(estado, '2026-12-21T10:00:00.000Z').pendingTasks, estado.pendingTasks);
+    assert.deepEqual(BackupUtils.construirPayloadSincronizacionDrive(estado, '2026-12-21T10:00:00.000Z').pendingTasks, estado.pendingTasks);
+});
+
 test('acepta notas opcionales en eventos y rechaza notas que no sean texto', () => {
     const copia = copiaValida();
     copia.calendarEvents = [
@@ -282,6 +312,7 @@ test('construye el mapa de persistencia con todas las claves y sin mutar el esta
     const mapa = BackupUtils.construirMapaPersistencia(estado, { todayKey: '2026-12-21', groupsSubView: estado.groupsSubView });
     assert.deepEqual(Object.keys(mapa).sort(), BackupUtils.CLAVES_STORAGE_PERSISTENCIA.slice().sort());
     assert.deepEqual(JSON.parse(mapa['edupaje_rosters']), estado.rosters);
+    assert.deepEqual(JSON.parse(mapa['edupaje_pending_tasks']), []);
     assert.equal(mapa['aulahub_overrides_date'], '2026-12-21');
     assert.equal(JSON.parse(mapa['aulahub_settings']).groupsSubView, 'grades');
     assert.equal(mapa['aulahub_theme'], 'dark');

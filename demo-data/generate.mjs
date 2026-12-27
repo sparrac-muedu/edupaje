@@ -419,6 +419,11 @@ function construirEstado() {
             groupsSubView: 'list'
         },
         tasks,
+        pendingTasks: [
+            { id: 'task-pend-demo-1', description: 'Preparar las actas de la primera evaluación', dueDate: '2026-12-21', done: false, createdAt: '2026-12-14T09:00:00.000Z' },
+            { id: 'task-pend-demo-2', description: 'Revisar el plan de lectura del grupo A', dueDate: '', done: false, createdAt: '2026-12-15T09:00:00.000Z' },
+            { id: 'task-pend-demo-3', description: 'Actualizar el diario de sesiones', dueDate: '2026-12-18', done: true, createdAt: '2026-12-16T09:00:00.000Z' }
+        ],
         sessionLogs,
         rosters,
         appointments,
@@ -653,7 +658,7 @@ Conjunto de datos **ficticio y determinista** para probar de punta a punta la im
 
 ## Contenido
 
-- \`backup.json\`: copia de seguridad con \`app: "EduPaje"\`, \`version: "2.1"\`, \`schemaVersion: 2\` y \`exportedAt\` fijo (\`${EXPORTADO_EN}\`). Incluye 25 franjas de horario (Lun–Vie sin solapamientos), 3 grupos de 8 alumnos (24 en total), tareas, diario de sesiones, 5 citas, 6 eventos de calendario (con notas), configuración y actividades/valores de calificaciones E1–E3 y R1–RF.
+- \`backup.json\`: copia de seguridad con \`app: "EduPaje"\`, \`version: "2.1"\`, \`schemaVersion: 2\` y \`exportedAt\` fijo (\`${EXPORTADO_EN}\`). Incluye 25 franjas de horario (Lun–Vie sin solapamientos), 3 grupos de 8 alumnos (24 en total), tareas, tareas pendientes del docente, diario de sesiones, 5 citas, 6 eventos de calendario (con notas), configuración y actividades/valores de calificaciones E1–E3 y R1–RF.
 - \`photos/<NRE>.jpg\`: 24 retratos recortados a 400×400 px (JPEG sRGB, sin metadatos), con nombre igual al NRE de cada alumno. Se versionan en el repositorio y su SHA256 queda fijado en \`generate.mjs\` (\`fotoSha256\`).
 - \`photos.zip\`: las mismas 24 imágenes en la raíz del ZIP (\`<NRE>.jpg\`), con entradas y marcas de tiempo fijas. Es el archivo que se carga en la app desde *Fotos de Plumier (ZIP)*.
 - \`generate.mjs\`: generador sin dependencias npm nuevas (Node), semilla fija \`${SEMILLA}\`, URLs y SHA256 verificados. Reutiliza las fotos versionadas sin red; para regenerarlas usa ImageMagick (\`magick\`/\`convert\`) y las fuentes de Wikimedia Commons.

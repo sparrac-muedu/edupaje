@@ -6,7 +6,7 @@ Conjunto de datos **ficticio y determinista** para probar de punta a punta la im
 
 ## Contenido
 
-- `backup.json`: copia de seguridad con `app: "EduPaje"`, `version: "2.1"`, `schemaVersion: 2` y `exportedAt` fijo (`2026-12-23T09:00:00.000Z`). Incluye 25 franjas de horario (Lun–Vie sin solapamientos), 3 grupos de 8 alumnos (24 en total), tareas, diario de sesiones, 5 citas, 6 eventos de calendario (con notas), configuración y actividades/valores de calificaciones E1–E3 y R1–RF.
+- `backup.json`: copia de seguridad con `app: "EduPaje"`, `version: "2.1"`, `schemaVersion: 2` y `exportedAt` fijo (`2026-12-23T09:00:00.000Z`). Incluye 25 franjas de horario (Lun–Vie sin solapamientos), 3 grupos de 8 alumnos (24 en total), tareas, tareas pendientes del docente, diario de sesiones, 5 citas, 6 eventos de calendario (con notas), configuración y actividades/valores de calificaciones E1–E3 y R1–RF.
 - `photos/<NRE>.jpg`: 24 retratos recortados a 400×400 px (JPEG sRGB, sin metadatos), con nombre igual al NRE de cada alumno. Se versionan en el repositorio y su SHA256 queda fijado en `generate.mjs` (`fotoSha256`).
 - `photos.zip`: las mismas 24 imágenes en la raíz del ZIP (`<NRE>.jpg`), con entradas y marcas de tiempo fijas. Es el archivo que se carga en la app desde *Fotos de Plumier (ZIP)*.
 - `generate.mjs`: generador sin dependencias npm nuevas (Node), semilla fija `20261223`, URLs y SHA256 verificados. Reutiliza las fotos versionadas sin red; para regenerarlas usa ImageMagick (`magick`/`convert`) y las fuentes de Wikimedia Commons.
@@ -30,6 +30,12 @@ node --test tests/*.test.cjs
 ```
 
 El primer comando reutiliza las fotos versionadas en `demo-data/photos/` tras comprobar su `fotoSha256`, por lo que no necesita red ni ImageMagick. Solo si falta o ha cambiado alguna foto intenta regenerarla: descarga el retrato original desde la URL fijada (si no está en `demo-data/.cache-fuentes/`), verifica su SHA256 y recorta a 400×400 con ImageMagick. Si no hay red y falta el archivo en la caché, el generador **se detiene** en lugar de inventar imágenes.
+
+## Sustituciones y criterio de selección
+
+- **Hipatia → Sophie Germain → Laura Bassi (`9000014`):** Hipatia no tiene retrato realizado del natural. Se propuso Sophie Germain, pero en Wikimedia Commons solo hay retratos conmemorativos póstumos (el de Berthe Chégaray es de 1896, 65 años después de su muerte) o de autor/fecha desconocidos. Se ha sustituido finalmente por **Laura Bassi**, científica y matemática del siglo XVIII, con retrato pintado del natural por Carlo Vandi (c. 1750).
+- **Christopher Marlowe → Voltaire (`9000004`):** no existe retrato autentificado del natural de Marlowe; los que circulan son posteriores o atribuidos. Se sustituye por Voltaire, con retrato de la época según Maurice Quentin de La Tour (1736).
+- Algunos retratos del grupo de Letras son **atribuidos o copias de época** (Cervantes atribuido a Juan de Jáuregui, Shakespeare atribuido a John Taylor, Quevedo copia de Velázquez); se ha priorizado en todos los casos la imagen más cercana al natural y marcada `Public domain` en Commons. No se ha usado ninguna imagen con licencia CC BY-SA.
 
 ## Procedencia y licencias de las imágenes
 

@@ -12,6 +12,7 @@ const zlib = require('node:zlib');
 const BackupUtils = require('../backup-utils.js');
 const GradeEngine = require('../grade-engine.js');
 const GradeIntegrity = require('../grade-integrity.js');
+const PendingTaskUtils = require('../pending-task-utils.js');
 const ScheduleUtils = require('../schedule-utils.js');
 const StudentUtils = require('../student-utils.js');
 
@@ -48,6 +49,7 @@ function crearContextoAplicacion() {
         BackupUtils,
         GradeEngine,
         GradeIntegrity,
+        PendingTaskUtils,
         ScheduleUtils,
         AppointmentUtils: require('../appointment-utils.js'),
         StudentUtils,

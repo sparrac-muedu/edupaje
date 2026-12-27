@@ -6,18 +6,21 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 
 ## Estructura del proyecto
 
-- `index.html`: Interfaz, estilos y lógica principal; define `APP_VERSION` y la configuración de Tailwind.
+- `index.html`: Interfaz, estilos y lógica principal; define `APP_VERSION`.
 - `grade-engine.js`: Motor puro de cálculo de calificaciones y exportación CSV de notas.
 - `grade-integrity.js`: Validación y saneamiento de calificaciones y referencias al cargar o importar datos.
 - `backup-utils.js`: Utilidades puras de copias de seguridad: validación, *payloads* y restauración segura.
 - `schedule-utils.js`: Utilidades puras de horario, CSV y fechas lectivas.
 - `appointment-utils.js`: Utilidades puras de citas y agenda: filtros, solapes y propuestas de horarios.
 - `student-utils.js`: Utilidades puras de alumnado, CSV Plumier y migraciones.
+- `pending-task-utils.js`: Utilidades puras de tareas pendientes del docente (normalización, filtros, ordenación, conteo y detección de vencidas).
 - `manifest.json`: Metadatos e iconos para instalar la PWA.
 - `sw.js`: *Service worker* (caché para uso sin conexión y detección de versiones).
-- `vendor/`: Dependencias servidas localmente: Lucide, JSZip y Tailwind. Consulta [THIRD-PARTY.md](../THIRD-PARTY.md).
+- `tailwind.css`: Hoja de estilos generada con Tailwind CSS (artefacto de runtime precacheado).
+- `tools/tailwind/`: Fuente (`input.css`) y configuración (`tailwind.config.cjs`) para regenerar `tailwind.css`.
+- `vendor/`: Dependencias servidas localmente: Lucide y JSZip. Consulta [THIRD-PARTY.md](../THIRD-PARTY.md).
 - `icon.svg`, `icon-192.png`, `icon-512.png`: Iconos de la aplicación.
-- `tests/`: Pruebas automatizadas de calificaciones, copias, horario, citas, alumnado y versiones.
+- `tests/`: Pruebas automatizadas de calificaciones, copias, horario, citas, alumnado, tareas pendientes y versiones.
 - `demo-data/`: Generador `generate.mjs`, fotos versionadas con SHA256 y prueba `verify.test.cjs`.
 - `.github/workflows/release.yml`: Automatización de la publicación de releases a partir de tags.
 - `.github/workflows/demo-data-release.yml`: Empaquetado y adjunto del bundle de demostración a las releases.
@@ -53,7 +56,15 @@ No abras `index.html` directamente con `file://`, porque el *service worker* no 
 
 Tras cambios que afecten a la caché, prueba en una ventana de incógnito o borra el *service worker* desde las herramientas de desarrollo.
 
-No hay que compilar la aplicación. Las pruebas automatizadas requieren Node.js con soporte para el ejecutor integrado `node --test`; la versión mínima concreta debe determinarse a partir de los tests y del entorno real, no suponerse.
+No hay que compilar la aplicación para ejecutarla. Las pruebas automatizadas requieren Node.js con soporte para el ejecutor integrado `node --test`; la versión mínima concreta debe determinarse a partir de los tests y del entorno real, no suponerse.
+
+Para regenerar la hoja de estilos de Tailwind CSS (v3.4.19), desde la raíz del proyecto:
+
+```bash
+npx --yes tailwindcss@3.4.19 -c tools/tailwind/tailwind.config.cjs -i tools/tailwind/input.css -o tailwind.css --minify
+```
+
+Tras regenerar `tailwind.css`, revísalo como recurso cacheado y sigue las reglas del *service worker* antes de publicar.
 
 ## Arquitectura y datos persistentes
 
@@ -142,7 +153,7 @@ No es necesario invalidar la caché por cambios exclusivamente documentales si e
 
 1. Finaliza y revisa los cambios de código y documentación.
 2. Actualiza los cuatro lugares de versionado que correspondan a la nueva publicación.
-3. En `CHANGELOG.md`, convierte `## [Unreleased]` en `## [X.Y] - AAAA-MM-DD` y crea una nueva sección `## [Unreleased]` vacía. Mantén las entradas orientadas al usuario.
+3. En `CHANGELOG.md`, convierte `## [Unreleased]` en una entrada `- **vX.Y:**` (mismo formato y orden descendente que las versiones anteriores) y crea una nueva sección `## [Unreleased]` vacía. Mantén las entradas orientadas al usuario.
 4. Ejecuta las pruebas automatizadas, incluida `tests/version.test.cjs`, y las comprobaciones manuales pertinentes.
 5. Revisa `.github/workflows/release.yml` para confirmar cómo obtiene las notas de publicación: desde el changelog, desde la anotación del tag o mediante otro mecanismo. No presupongas ese detalle.
 6. Crea y sube un tag anotado con el formato `X.Y`, sin prefijo `v`. La creación local del tag no activa por sí sola el workflow remoto.

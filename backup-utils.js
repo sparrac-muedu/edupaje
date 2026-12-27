@@ -153,6 +153,19 @@
             .every(lista => Array.isArray(lista) && lista.every(esTareaValida));
     }
 
+    function esTareaPendienteValida(tarea) {
+        return esObjetoPlano(tarea)
+            && esTextoSimple(tarea.id) && tarea.id.trim() !== ''
+            && esTextoSimple(tarea.description) && tarea.description.trim() !== ''
+            && (tarea.dueDate === undefined || tarea.dueDate === '' || esFechaISOValida(tarea.dueDate))
+            && (tarea.done === undefined || typeof tarea.done === 'boolean')
+            && (tarea.createdAt === undefined || esTextoSimple(tarea.createdAt));
+    }
+
+    function esListaTareasPendientesValida(valor) {
+        return esListaDe(valor, esTareaPendienteValida);
+    }
+
     function esConfigCalificacionesValida(config) {
         if (!esObjetoPlano(config)) return false;
         if (config.id !== undefined && !esTextoSimple(config.id)) return false;
@@ -289,6 +302,7 @@
         }
         if (datos.settings !== undefined && !esSettingsValidos(datos.settings)) return 'las preferencias no son válidas';
         const opcionales = [
+            ['pendingTasks', esListaTareasPendientesValida, 'las tareas pendientes no son válidas'],
             ['gradeConfigs', esMapaConfigsCalificacionesValido, 'la configuración de calificaciones no es válida'],
             ['gradeActivities', esListaActividadesCalificacionValida, 'las actividades de evaluación no son válidas'],
             ['gradeValues', esMapaValoresCalificacionValido, 'las calificaciones no son válidas']
@@ -307,7 +321,8 @@
             `${num(datos.schedule)} franjas`,
             `${grupos} grupos`,
             `${num(datos.appointments)} citas`,
-            `${num(datos.calendarEvents)} eventos`
+            `${num(datos.calendarEvents)} eventos`,
+            `${num(datos.pendingTasks)} tareas pendientes`
         ].join(', ');
     }
 
@@ -402,6 +417,7 @@
             rosters: datos.rosters,
             appointments: datos.appointments,
             calendarEvents: datos.calendarEvents,
+            pendingTasks: Array.isArray(datos.pendingTasks) ? datos.pendingTasks : [],
             gradeConfigs: datos.gradeConfigs || {},
             gradeActivities: datos.gradeActivities || [],
             gradeValues: datos.gradeValues || {},
@@ -422,6 +438,7 @@
             rosters: datos.rosters,
             appointments: datos.appointments,
             calendarEvents: datos.calendarEvents,
+            pendingTasks: Array.isArray(datos.pendingTasks) ? datos.pendingTasks : [],
             gradeConfigs: datos.gradeConfigs || {},
             gradeActivities: datos.gradeActivities || [],
             gradeValues: datos.gradeValues || {},
@@ -435,6 +452,7 @@
         'aulahub_overrides',
         'aulahub_overrides_date',
         'edupaje_tasks',
+        'edupaje_pending_tasks',
         'edupaje_session_logs',
         'edupaje_rosters',
         'edupaje_appointments',
@@ -472,6 +490,7 @@
             'aulahub_overrides': JSON.stringify(esObjetoPlano(datos.overrides) ? datos.overrides : {}),
             'aulahub_overrides_date': overridesDate || '',
             'edupaje_tasks': JSON.stringify(esObjetoPlano(datos.tasks) ? datos.tasks : {}),
+            'edupaje_pending_tasks': JSON.stringify(esListaTareasPendientesValida(datos.pendingTasks) ? datos.pendingTasks : []),
             'edupaje_session_logs': JSON.stringify(esObjetoPlano(datos.sessionLogs) ? datos.sessionLogs : {}),
             'edupaje_rosters': JSON.stringify(esObjetoPlano(datos.rosters) ? datos.rosters : {}),
             'edupaje_appointments': JSON.stringify(Array.isArray(datos.appointments) ? datos.appointments : []),
@@ -571,6 +590,8 @@
         esFechaISOValida,
         esFranjaValida,
         esTareaValida,
+        esTareaPendienteValida,
+        esListaTareasPendientesValida,
         esEntradaLogValida,
         esAlumnoValido,
         esEntradaBitacoraAlumnoValida,

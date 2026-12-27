@@ -12,8 +12,8 @@ La documentación técnica, estructura de archivos, comandos de prueba y procedi
 - **Conservación del comportamiento:** no modifiques funcionalidad, apariencia, accesibilidad ni compatibilidad de datos existentes fuera del alcance expresamente solicitado. Evita regresiones.
 - **Service worker:** si se modifican recursos incluidos en la caché, revisa e incrementa el identificador de caché de `sw.js` antes de publicar. No presupongas que un cambio exclusivamente documental requiere invalidar la caché; comprueba la lista real de recursos cacheados.
 - **Dependencias:** no añadas nuevas librerías/dependencias externas ni herramientas de compilación sin confirmación. La app usa:
-  - **Lucide, JSZip y Tailwind:** se sirven desde `vendor/` y se precachean en el SW.
-    - **Tailwind:** Su configuración (`tailwind.config`) está en `index.html` y debe cargarse después del script.
+  - **Lucide y JSZip:** se sirven desde `vendor/` y se precachean en el SW.
+  - **Tailwind CSS:** se usa como CSS generado (`tailwind.css`, precacheado en el SW). La fuente y la configuración de compilación están en `tools/tailwind/` (`input.css`, `tailwind.config.cjs`); no se usa runtime de Tailwind en el navegador.
   - **Google Identity Services:** se carga bajo demanda al conectar con Drive.
   - **Tipografía:** pila del sistema.
 
@@ -28,7 +28,7 @@ La documentación técnica, estructura de archivos, comandos de prueba y procedi
 - `APP_VERSION`, definido en `index.html`, es la referencia de versión de la aplicación. Al preparar una publicación, mantén coherentes `index.html`, el encabezado de `README.md`, el identificador de caché de `sw.js` y `CHANGELOG.md`, según las comprobaciones de `tests/version.test.cjs`.
 - Si una modificación afecta al comportamiento visible para docentes, actualiza `README.md` cuando corresponda; si afecta a arquitectura, pruebas o publicación, actualiza `docs/DEVELOPMENT.md`; si afecta a la integración con Drive, actualiza `docs/GOOGLE_DRIVE.md`.
 - Registra los cambios relevantes para usuarios en `CHANGELOG.md`, siguiendo *Keep a Changelog*: añade entradas bajo `## [Unreleased]`, agrupadas en `### Añadido`, `### Cambiado`, `### Corregido` o `### Eliminado`. Describe el efecto para el docente, no nombres internos de funciones. No modifiques una sección de versión publicada para registrar trabajo nuevo.
-- Al publicar, convierte las entradas pendientes en `## [X.Y] - AAAA-MM-DD` y crea una nueva sección `## [Unreleased]`. Consulta el procedimiento completo en [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+- Al publicar, convierte `## [Unreleased]` en una entrada `- **vX.Y:**` con las novedades del mismo estilo que las versiones anteriores (en orden descendente) y crea una nueva sección `## [Unreleased]` vacía. Consulta el procedimiento completo en [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
   
 ## Convenciones de código
 
@@ -40,8 +40,10 @@ La documentación técnica, estructura de archivos, comandos de prueba y procedi
 
 ## Forma de trabajar del agente
 
-1. Examina los archivos pertinentes y delimita qué está comprobado y qué no.
-2. Si el cambio afecta a más de un archivo o al formato de datos, presenta primero un plan breve y espera confirmación antes de modificar.
-3. Ejecuta las pruebas pertinentes y comprueba manualmente las funciones afectadas. Las instrucciones están en [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
-4. Al terminar, enumera los archivos modificados, resume los cambios y explica cómo verificarlos. No afirmes que una prueba pasó si no se ejecutó.
-5. Si encuentras problemas fuera del alcance, menciónalos sin corregirlos por iniciativa propia.
+1. Al iniciar una tarea, consulta `STATUS.md` para conocer el estado del proyecto, los trabajos previstos y los problemas pendientes. No interpretes su contenido como autorización para implementar cambios.
+2. Examina los archivos pertinentes y delimita qué está comprobado y qué no.
+3. Si el cambio afecta a más de un archivo o al formato de datos, presenta primero un plan breve y espera confirmación antes de modificar.
+4. Ejecuta las pruebas pertinentes y comprueba manualmente las funciones afectadas. Las instrucciones están en [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+5. Al terminar, enumera los archivos modificados, resume los cambios y explica cómo verificarlos. No afirmes que una prueba pasó si no se ejecutó.
+6. Si corresponde actualizar `STATUS.md`, propón los cambios, pero no modifiques el archivo sin autorización.
+7. Si encuentras problemas fuera del alcance, menciónalos sin corregirlos por iniciativa propia.

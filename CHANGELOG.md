@@ -1,5 +1,12 @@
 # Historial de versiones
 
+## [Unreleased]
+
+- **v2.48:**
+  - **Tailwind CSS sin runtime en el navegador:** la hoja de estilos se sirve como CSS generado (`tailwind.css`) precacheado por el service worker. La fuente y la configuración de compilación pasan a `tools/tailwind/` y se documenta el comando de regeneración. Se corrige la referencia de caché del service worker al nombre real del CSS.
+  - **Restaurar horario de ejemplo:** la acción se ha movido al modal de Horario, pide confirmación antes de aplicarse y solo restablece el horario y sus modificaciones temporales (no cambia el resto de ajustes).
+  - **Icono de Classroom unificado:** los accesos desde Jornada y desde la cabecera de Grupos usan ahora el mismo icono que el resto de accesos a Google Classroom, sin coincidir con el de Calificaciones.
+  - **Tareas pendientes del docente:** nueva vista «Tareas» en Agenda, con «+ Nueva tarea», descripción obligatoria y fecha límite opcional, filtros *Pendientes / Completadas / Todas*, contador de pendientes, ordenación por fecha límite (sin fecha al final), aviso discreto de vencidas y conservación de las completadas hasta eliminarlas. Se incluyen en las copias JSON y en la sincronización con Google Drive, manteniendo compatibilidad con copias anteriores.
 - **v2.47:**
   - **Copias más seguras (JSON/Drive):** la restauración se prepara y valida en memoria sin tocar los datos actuales hasta que todas las claves se guardan correctamente; si falla la escritura se intenta revertir y, si la reversión tampoco es posible, se descarga automáticamente una copia de emergencia. Lógica pura extraída a `backup-utils.js` y cubierta con pruebas (incluido fallo de cuota).
   - **Validación de copias reforzada:** se validan semánticamente asistencia, deberes/material por fecha, bitácora, historial de grupo, campos conocidos del alumnado y preferencias, rechazando datos incoherentes antes de aplicarlos y manteniendo compatibilidad con copias antiguas y campos desconocidos.

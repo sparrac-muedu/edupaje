@@ -1,4 +1,4 @@
-# EduPaje (v2.47 PWA)
+# EduPaje (v2.48 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -50,9 +50,10 @@ Cada release publica un único archivo, `edupaje-demo-data.zip`, con un conjunto
 - **Reglas:** Las recuperaciones usan la mejor nota; una tarea pendiente no cuenta como cero; RF solo mejora la nota final global y no modifica E1/E2/E3.
 - **Consulta:** Resumen en la ficha del alumno y tabla adaptable del grupo, con leyenda de columnas, estados visibles y aviso de cambios sin guardar.
 
-### Agenda (Calendario, Eventos y Citas con Familias)
+### Agenda (Calendario, Eventos, Citas y Tareas)
 
-- **Sub-navegación en tres vistas:** Selector horizontal dividido en **Calendario**, **Eventos** (con contador y filtros por *Próximos*, *Mes actual* o *Todo el curso*) y **Citas** (con contador de entrevistas pendientes).
+- **Sub-navegación en cuatro vistas:** Selector horizontal dividido en **Calendario**, **Eventos** (con contador y filtros por *Próximos*, *Mes actual* o *Todo el curso*), **Citas** (con contador de entrevistas pendientes) y **Tareas** (con contador de tareas pendientes del docente).
+- **Tareas pendientes del docente:** Botón **+ Nueva tarea**, descripción obligatoria y fecha límite opcional. Filtros *Pendientes*, *Completadas* y *Todas*; ordenación por fecha límite con las tareas sin fecha al final y aviso visual discreto de las vencidas. Se pueden editar, marcar como completadas o eliminar; las completadas se conservan hasta que se borran.
 - **Calendario escolar del curso:** Vista mensual con festivos, evaluaciones y periodos no lectivos. Al pulsar cualquier día se despliega un resumen inferior con los eventos y citas de la fecha junto a accesos rápidos (`+ Evento` y `+ Cita`).
 - **Gestión de citas con familias:**
   - Creación directa desde la agenda o haciendo clic en tramos libres y horas de tutoría del horario.
@@ -78,7 +79,7 @@ Cada release publica un único archivo, `edupaje-demo-data.zip`, con un conjunto
 ### Privacidad y copias de seguridad
 
 - **Privado y local:** no hay servidor propio ni cuentas de EduPaje. Los datos se guardan en el navegador del dispositivo (`localStorage` para horario, grupos, asistencia, calificaciones y citas, e IndexedDB para las fotos del alumnado). La sincronización con Google Drive es opcional y, si la activas, envía copias a tu propia cuenta de Google.
-- **Copias de seguridad en JSON:** Exportación e importación de horario, grupos, alumnado, asistencia, calificaciones, bitácora y citas. Las fotos no se incluyen en el JSON y se gestionan aparte en *Ajustes*.
+- **Copias de seguridad en JSON:** Exportación e importación de horario, grupos, alumnado, asistencia, calificaciones, bitácora, citas y tareas pendientes. Las fotos no se incluyen en el JSON y se gestionan aparte en *Ajustes*.
 - **Sincronización con Google Drive (opcional):** Respaldo en tu propia cuenta de Google Drive. Consulta la guía de configuración en [`docs/GOOGLE_DRIVE.md`](docs/GOOGLE_DRIVE.md).
 
 ---
@@ -96,6 +97,14 @@ Cada release publica un único archivo, `edupaje-demo-data.zip`, con un conjunto
 - **Copias de seguridad:** EduPaje es una aplicación *local-first*. Todos los datos se almacenan únicamente en el navegador de tu dispositivo (`localStorage` para datos y calificaciones, e `IndexedDB` para las fotos del alumnado, que no se incluyen en el JSON ni en Google Drive). Si borras los datos del navegador, cambias de equipo o sufres un fallo técnico, la información se perderá si no dispones de una copia de seguridad previa (exportación JSON o sincronización con Google Drive) y del ZIP original de fotos.
 - **Protección de datos y normativa:** El usuario es responsable de valorar si el uso de la aplicación —y, en su caso, el almacenamiento de copias en Google Drive— cumple con la normativa de protección de datos vigente (RGPD) y con las directrices de su centro o administración educativa.
 - **Carácter no oficial:** EduPaje es un proyecto independiente de apoyo docente, sin vinculación ni respaldo oficial de Plumier XXI, Redar, Google ni de ninguna administración educativa.
+
+---
+
+### Desarrollo asistido por IA
+
+EduPaje es un proyecto desarrollado y mantenido por Salvador Parra Camacho, con asistencia de herramientas de *inteligencia artificial* como OpenCode.
+
+Las decisiones de diseño, la revisión del código y la publicación de versiones son responsabilidad del mantenedor del proyecto.
 
 ---
 
