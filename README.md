@@ -1,4 +1,4 @@
-# EduPaje (v2.49 PWA)
+# EduPaje (v2.50 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -42,6 +42,7 @@ Cada release publica un único archivo, `edupaje-demo-data.zip`, con un conjunto
 - **Control en tiempo real:** Muestra la clase en curso, el aula, la cuenta atrás hasta el timbre y la siguiente sesión; cuando no hay sesión activa ni próxima (jornada finalizada, día no lectivo o al consultar otra fecha), indica «Lectivo: En N días» con la fecha del próximo día lectivo en el tooltip.
 - **Vista semanal interactiva:** Horario completo de lunes a viernes con acceso rápido a cada grupo, pase de lista rápido o tramo horario. El botón «Hoy» lleva siempre al día real; en fin de semana muestra el viernes de la semana en curso y ofrece un acceso explícito a «Próximo día lectivo».
 - **Notas rápidas de clase:** Bloc integrado en la tarjeta de sesión para apuntar incidencias o tareas del momento.
+- **Acciones rápidas por sesión:** Cada tarjeta de clase incluye acceso directo al **plano del aula** (`layout-grid`, en modal sincronizado con *Grupos*) y un único botón con icono de usuarios (`users`) que abre Plumier XXI directamente en la sesión correspondiente para pasar lista (también disponible en guardias).
 
 ### Calificaciones
 

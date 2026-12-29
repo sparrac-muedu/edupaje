@@ -1,9 +1,11 @@
 # Historial de versiones
 
-## [Unreleased]
-
-### Añadido
-- **Plano del aula en Grupos:** nueva subpestaña «Plano» con mapa de pupitres configurable por filas y columnas, barra de «PIZARRA» alternable arriba/abajo, bandeja «Sin asignar», intercambio con dos toques, rellenado alfabético, modo «Marcar pasillos» y modo consulta que abre la ficha del alumno. El plano se guarda por grupo como dato opcional y compatible, sin alterar las fichas del alumnado ni los formatos de copias ni de sincronización.
+- **v2.50:**
+  - **Modularización de JavaScript:** todo el código JS integrado en `index.html` se extrae a varios ficheros independientes para facilitar su mantenimiento y rendimiento, manteniendo el alcance global sin empaquetadores.
+  - **Plano del aula en Grupos y acceso desde Horario:** nueva subpestaña «Plano» con mapa de pupitres configurable por filas y columnas, bandeja «Sin asignar», intercambio con dos toques, rellenado alfabético, modo «Marcar pasillos» y modo consulta que abre la ficha del alumno. Además, se añade un botón de acceso directo (`layout-grid`) en cada tarjeta de clase del horario que abre el plano en un modal sincronizado. El plano se guarda por grupo como dato opcional y compatible, sin alterar las fichas del alumnado ni los formatos de copias ni de sincronización.
+  - **Currículo LOMLOE (cabecera compacta):** se unifican la cabecera, los selectores y la barra de subpestañas en una sola tarjeta más compacta. Los botones de importación se agrupan en un desplegable «Importar currículo» («Marco autonómico» y «Marco estatal») siguiendo el mismo patrón que «Cargar alumnado». Los selectores de *Grupo* y *Currículo asignado* se alinean en dos columnas en la misma fila tanto en móvil como en escritorio, y el botón «Quitar» pasa a solo icono en pantallas estrechas.
+  - **Horario (acciones de sesión unificadas):** se elimina la píldora «Faltas» y el icono redundante de usuarios en las tarjetas de clase; ahora un único botón con icono de usuarios (`users`) abre Plumier XXI directamente en la sesión correspondiente (tanto en clases como en guardias), liberando espacio horizontal para el título de la asignatura y el nuevo botón del plano del aula.
+  - **Grupos (navegación adaptable):** el contenedor de la fila superior usa `flex-wrap` para que, en pantallas medianas o anchas con varios grupos, los botones de acción salten a la siguiente línea sin tapar ni ocultar las píldoras de grupo.
 
 - **v2.49:**
   - **Currículo:** nueva pestaña para importar currículos LOMLOE desde JSON local (currículo de materia/CCAA y marco estatal opcional), consultarlos por grupo y registrar seguimiento manual por criterio y saber básico (no iniciado/en proceso/trabajado). En escritorio se abre desde la barra de pestañas y en pantallas estrechas desde «Más vistas» (`⋯`).

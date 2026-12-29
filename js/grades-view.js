@@ -124,6 +124,10 @@
             const activities = getGroupGradeActivities(groupKey);
             const listaAlumnos = Array.isArray(students) ? students : [];
             const studentIds = listaAlumnos.map(s => s.id);
+            const periodView = (['E1', 'E2', 'E3'].includes(state.selectedGradePeriodView)) ? state.selectedGradePeriodView : 'summary';
+            state.selectedGradePeriodView = periodView;
+            const periodoKey = (p) => `E${String(p || '').match(/[123]/)?.[0] || '1'}`;
+            const recoveryByPeriod = { E1: 'R1', E2: 'R2', E3: 'R3' };
 
             const actividadesOrdenadas = activities.slice().sort((a, b) => {
                 const ordenPeriodo = { E1: 1, R1: 2, E2: 3, R2: 4, E3: 5, R3: 6, RF: 7 };
@@ -145,6 +149,9 @@
             const actividadesFiltradas = activeSubjFilter === 'all'
                 ? actividadesOrdenadas
                 : actividadesOrdenadas.filter(a => !a.subject || a.subject === activeSubjFilter);
+            const actividadesPorPeriodo = periodView === 'summary'
+                ? actividadesFiltradas
+                : actividadesFiltradas.filter(a => periodoKey(a.periodId) === periodView);
 
             const filtroAsignaturasHtml = groupSubjects.length > 1 ? `
                 <div class="flex flex-wrap items-center gap-1.5 mb-2">
@@ -154,6 +161,44 @@
                     `).join('')}
                 </div>
             ` : '';
+
+            const actividadesContenidoHtml = actividadesPorPeriodo.length === 0
+                ? `<p class="text-[11px] text-[#475569] dark:text-gray-400">${periodView === 'summary' ? 'No hay actividades para este filtro.' : `No hay actividades en ${periodView}.`}</p>`
+                : `
+                    <div class="space-y-1.5">
+                        ${actividadesPorPeriodo.map(act => {
+                            const puestas = contarNotasPuestasActividad(act.id, studentIds);
+                            const total = studentIds.length;
+                            const completa = total > 0 && puestas >= total;
+                            const badgeClase = completa
+                                ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                                : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
+                            const tipoClase = act.kind === 'exam' ? 'bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA]' : 'bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300';
+                            return `
+                                <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-2.5 py-2 flex items-center gap-2">
+                                    <button type="button" onclick="openGradeEntryModal(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(act.id)})" class="flex-1 min-w-0 text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 rounded-lg">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${tipoClase}">${act.kind === 'exam' ? 'Examen' : 'Tarea'}</span>
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-[#1A1D24] text-[#475569] dark:text-gray-300">${escapeHTML(getPeriodLabel(act.periodId))}</span>
+                                            ${act.date ? `<span class="text-[10px] text-[#475569] dark:text-gray-400">${escapeHTML(formatViewingDate(act.date))}</span>` : ''}
+                                            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${badgeClase}">${puestas}/${total} notas</span>
+                                        </div>
+                                        <p class="text-xs font-semibold text-[#0F172A] dark:text-white mt-1 truncate">${escapeHTML(act.title || 'Actividad')}</p>
+                                    </button>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <button type="button" onclick="openGradeEntryModal(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(act.id)})" class="px-2.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] text-[11px] font-semibold hover:bg-blue-100 dark:hover:bg-blue-900/60">Poner notas</button>
+                                        <button type="button" onclick="openGroupGradeActivityModal(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(act.id)})" aria-label="Editar actividad: ${escapeHTML(act.title || 'Actividad')}" title="Editar actividad" class="text-slate-400 hover:text-[#2563EB] dark:hover:text-[#60A5FA] p-1.5 shrink-0 focus:outline-none focus:ring-2 focus:ring-blue-500/30 rounded">
+                                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                        <button type="button" onclick="deleteGradeActivity(${valorJSParaAtributo(act.id)})" aria-label="Eliminar actividad: ${escapeHTML(act.title || 'Actividad')}" title="Eliminar actividad" class="text-slate-400 hover:text-red-500 p-1.5 shrink-0 focus:outline-none focus:ring-2 focus:ring-red-500/30 rounded">
+                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
 
             const listaActividadesHtml = actividadesOrdenadas.length === 0
                 ? `
@@ -169,78 +214,45 @@
                     </div>
                 `
                 : `
-                    <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3 space-y-2">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
+                    <details class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3" ${actividadesOrdenadas.length === 0 ? 'open' : ''}>
+                        <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block">Actividades del grupo</span>
+                                <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 block">Actividades del grupo${periodView !== 'summary' ? ` · ${periodView}` : ''}</span>
                                 <p class="text-[10px] text-[#475569] dark:text-gray-400">Pulsa una actividad para poner o revisar las notas de todo el alumnado.</p>
                             </div>
+                            <span class="text-[10px] text-[#475569] dark:text-gray-400">${actividadesPorPeriodo.length} actividades</span>
+                        </summary>
+                        <div class="mt-2 space-y-2">
+                            ${actividadesContenidoHtml}
                         </div>
-                        <div class="space-y-1.5">
-                            ${actividadesFiltradas.map(act => {
-                                const puestas = contarNotasPuestasActividad(act.id, studentIds);
-                                const total = studentIds.length;
-                                const completa = total > 0 && puestas >= total;
-                                const badgeClase = completa
-                                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-                                    : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
-                                const tipoClase = act.kind === 'exam' ? 'bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA]' : 'bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300';
-                                return `
-                                    <div class="bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-2.5 py-2 flex items-center gap-2">
-                                        <button type="button" onclick="openGradeEntryModal(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(act.id)})" class="flex-1 min-w-0 text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 rounded-lg">
-                                            <div class="flex flex-wrap items-center gap-1.5">
-                                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${tipoClase}">${act.kind === 'exam' ? 'Examen' : 'Tarea'}</span>
-                                                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-[#1A1D24] text-[#475569] dark:text-gray-300">${escapeHTML(getPeriodLabel(act.periodId))}</span>
-                                                ${act.date ? `<span class="text-[10px] text-[#475569] dark:text-gray-400">${escapeHTML(formatViewingDate(act.date))}</span>` : ''}
-                                                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${badgeClase}">${puestas}/${total} notas</span>
-                                            </div>
-                                            <p class="text-xs font-semibold text-[#0F172A] dark:text-white mt-1 truncate">${escapeHTML(act.title || 'Actividad')}</p>
-                                        </button>
-                                        <div class="flex items-center gap-1 shrink-0">
-                                            <button type="button" onclick="openGradeEntryModal(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(act.id)})" class="px-2.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] text-[11px] font-semibold hover:bg-blue-100 dark:hover:bg-blue-900/60">Poner notas</button>
-                                            <button type="button" onclick="openGroupGradeActivityModal(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(act.id)})" aria-label="Editar actividad: ${escapeHTML(act.title || 'Actividad')}" title="Editar actividad" class="text-slate-400 hover:text-[#2563EB] dark:hover:text-[#60A5FA] p-1.5 shrink-0 focus:outline-none focus:ring-2 focus:ring-blue-500/30 rounded">
-                                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                            </button>
-                                            <button type="button" onclick="deleteGradeActivity(${valorJSParaAtributo(act.id)})" aria-label="Eliminar actividad: ${escapeHTML(act.title || 'Actividad')}" title="Eliminar actividad" class="text-slate-400 hover:text-red-500 p-1.5 shrink-0 focus:outline-none focus:ring-2 focus:ring-red-500/30 rounded">
-                                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
+                    </details>
                 `;
 
             const filas = listaAlumnos.map((stu, index) => {
                 const resultado = calcularResultadosAlumno(groupKey, stu.id) || {};
                 const fmt = (valor) => formatGradeValue(valor, config);
-                return {
-                    stu,
-                    index,
-                    r: resultado,
-                    fmt,
-                    estado: formatEstadoCalificaciones(resultado.estadoGeneral)
-                };
+                return { stu, index, r: resultado, fmt, estado: formatEstadoCalificaciones(resultado.estadoGeneral) };
             });
+            const notaClase = (valor) => (esNumeroSeguro(valor) && valor < 5 ? 'text-rose-600 dark:text-rose-400' : '');
             const filasTabla = filas.map(({ stu, index, r, fmt, estado }) => `
                 <tr class="border-t border-[#E2E8F0] dark:border-[#1E222A]">
                     <th scope="row" class="px-2 py-2 text-xs text-[#0F172A] dark:text-white whitespace-nowrap sticky left-0 bg-white dark:bg-[#111317] font-medium text-left">
                         <button type="button" onclick="openStudentProfileModal(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(stu.id)}, 'grades')" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 rounded">${index + 1}. ${escapeHTML(stu.name || 'Alumno')}</button>
                     </th>
-                    <td class="px-2 py-2 text-xs text-center tabular-nums">${fmt(r.E1?.definitiva)}</td>
-                    <td class="px-2 py-2 text-xs text-center tabular-nums">${fmt(r.E2?.definitiva)}</td>
-                    <td class="px-2 py-2 text-xs text-center tabular-nums">${fmt(r.E3?.definitiva)}</td>
-                    <td class="px-2 py-2 text-xs text-center tabular-nums font-semibold">${fmt(r.FCalculada)}</td>
-                    <td class="px-2 py-2 text-xs text-center tabular-nums">${fmt(r.RF?.valor)}</td>
-                    <td class="px-2 py-2 text-xs text-center tabular-nums font-bold text-[#2563EB] dark:text-[#60A5FA]">${fmt(r.FDefinitiva)}</td>
+                    <td class="px-2 py-2 text-xs text-center tabular-nums ${notaClase(r.E1?.definitiva)}">${fmt(r.E1?.definitiva)}</td>
+                    <td class="px-2 py-2 text-xs text-center tabular-nums ${notaClase(r.E2?.definitiva)}">${fmt(r.E2?.definitiva)}</td>
+                    <td class="px-2 py-2 text-xs text-center tabular-nums ${notaClase(r.E3?.definitiva)}">${fmt(r.E3?.definitiva)}</td>
+                    <td class="px-2 py-2 text-xs text-center tabular-nums font-semibold ${notaClase(r.FCalculada)}">${fmt(r.FCalculada)}</td>
+                    <td class="px-2 py-2 text-xs text-center tabular-nums ${notaClase(r.RF?.valor)}">${fmt(r.RF?.valor)}</td>
+                    <td class="px-2 py-2 text-xs text-center tabular-nums font-bold ${notaClase(r.FDefinitiva) || 'text-[#2563EB] dark:text-[#60A5FA]'}">${fmt(r.FDefinitiva)}</td>
                     <td class="px-2 py-2 text-center">${estado}</td>
                 </tr>
             `).join('');
-            const celulaMovil = (etiqueta, valor, extraClases = '') => `
+            const celulaMovil = (etiqueta, valor, extraClases = '', clickable = '') => `
                 <div class="rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] px-2 py-1.5">
-                    <div class="text-[9px] font-semibold text-[#475569] dark:text-gray-400">${etiqueta}</div>
+                    ${clickable ? `<button type="button" onclick="${clickable}" class="w-full text-left"><div class="text-[9px] font-semibold text-[#2563EB] dark:text-[#60A5FA] underline decoration-dotted">${etiqueta}</div>` : `<div class="text-[9px] font-semibold text-[#475569] dark:text-gray-400">${etiqueta}</div>`}
                     <div class="text-xs font-semibold text-[#0F172A] dark:text-white tabular-nums ${extraClases}">${valor}</div>
+                    ${clickable ? `</button>` : ''}
                 </div>
             `;
             const tarjetasMovil = filas.map(({ stu, index, r, fmt, estado }) => `
@@ -252,18 +264,124 @@
                         ${estado}
                     </div>
                     <div class="grid grid-cols-3 gap-1.5 mt-2">
-                        ${celulaMovil('E1 def.', fmt(r.E1?.definitiva))}
-                        ${celulaMovil('E2 def.', fmt(r.E2?.definitiva))}
-                        ${celulaMovil('E3 def.', fmt(r.E3?.definitiva))}
-                        ${celulaMovil('F calc.', fmt(r.FCalculada), 'font-semibold')}
-                        ${celulaMovil('RF', fmt(r.RF?.valor))}
+                        ${celulaMovil('E1 def.', fmt(r.E1?.definitiva), notaClase(r.E1?.definitiva), `state.selectedGradePeriodView='E1'; renderGroupsView();`)}
+                        ${celulaMovil('E2 def.', fmt(r.E2?.definitiva), notaClase(r.E2?.definitiva), `state.selectedGradePeriodView='E2'; renderGroupsView();`)}
+                        ${celulaMovil('E3 def.', fmt(r.E3?.definitiva), notaClase(r.E3?.definitiva), `state.selectedGradePeriodView='E3'; renderGroupsView();`)}
+                        ${celulaMovil('F calc.', fmt(r.FCalculada), `font-semibold ${notaClase(r.FCalculada)}`)}
+                        ${celulaMovil('RF', fmt(r.RF?.valor), notaClase(r.RF?.valor))}
                     </div>
                     <div class="mt-1.5 flex items-center justify-between gap-2 rounded-lg bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/50 px-2 py-1.5">
                         <span class="text-[10px] font-semibold text-[#1E40AF] dark:text-blue-200">F definitiva</span>
-                        <span class="text-sm font-bold text-[#2563EB] dark:text-[#60A5FA] tabular-nums">${fmt(r.FDefinitiva)}</span>
+                        <span class="text-sm font-bold ${notaClase(r.FDefinitiva) || 'text-[#2563EB] dark:text-[#60A5FA]'} tabular-nums">${fmt(r.FDefinitiva)}</span>
                     </div>
                 </div>
             `).join('');
+
+            const cabeceraPeriodoBtn = (label, periodo) => `
+                <th scope="col" class="px-2 py-2 text-[10px] font-bold text-center">
+                    <button type="button" onclick="state.selectedGradePeriodView='${periodo}'; renderGroupsView();" class="text-[#2563EB] dark:text-[#60A5FA] hover:underline focus:outline-none focus:ring-2 focus:ring-blue-500/20 rounded">${label}</button>
+                </th>`;
+
+            const resumenHtml = `
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200">Resumen del alumnado</span>
+                        <span class="text-[10px] text-[#475569] dark:text-gray-400">Pulsa E1/E2/E3 para ver el desglose.</span>
+                    </div>
+                    <div class="hidden md:block overflow-x-auto border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl">
+                        <table class="w-full min-w-[620px] text-left">
+                            <caption class="sr-only">Calificaciones del grupo ${escapeHTML(state.rosters[groupKey]?.label || groupKey)}</caption>
+                            <thead class="bg-[#F8FAFC] dark:bg-[#090A0C]">
+                                <tr>
+                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 sticky left-0 bg-[#F8FAFC] dark:bg-[#090A0C]">Alumno/a</th>
+                                    ${cabeceraPeriodoBtn('E1 def.', 'E1')}
+                                    ${cabeceraPeriodoBtn('E2 def.', 'E2')}
+                                    ${cabeceraPeriodoBtn('E3 def.', 'E3')}
+                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">F calc.</th>
+                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">RF</th>
+                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">F def.</th>
+                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>${filasTabla || '<tr><td colspan="8" class="px-3 py-4 text-xs text-center text-[#475569] dark:text-gray-400">No hay alumnado.</td></tr>'}</tbody>
+                        </table>
+                    </div>
+                    <div class="md:hidden space-y-1.5">
+                        ${tarjetasMovil || '<p class="text-xs text-center text-[#475569] dark:text-gray-400 py-4">No hay alumnado.</p>'}
+                    </div>
+                </div>
+            `;
+
+            const periodo = periodView !== 'summary' ? periodView : null;
+            const actividadesPeriodo = periodo ? actividadesOrdenadas.filter(a => periodoKey(a.periodId) === periodo && (activeSubjFilter === 'all' || !a.subject || a.subject === activeSubjFilter)) : [];
+            const recuperacionId = periodo ? recoveryByPeriod[periodo] : null;
+            const actividadRec = recuperacionId ? actividadesOrdenadas.find(a => a.periodId === recuperacionId && (activeSubjFilter === 'all' || !a.subject || a.subject === activeSubjFilter)) : null;
+            const fmtNotaActividad = (entrada, act) => {
+                if (!entrada) return '—';
+                if (act && act.kind === 'task' && (act.taskMode || config.taskMode) === 'binary') {
+                    if (entrada.state === 'done') return 'Hecha';
+                    if (entrada.state === 'notDone') return 'No hecha';
+                    return '—';
+                }
+                return formatGradeValue(entrada.value, config);
+            };
+            const detalleHtml = periodo ? `
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="state.selectedGradePeriodView='summary'; renderGroupsView();" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline">← Volver al resumen</button>
+                            <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200">Desglose ${periodo}</span>
+                        </div>
+                        <span class="text-[10px] text-[#475569] dark:text-gray-400">${actividadesPeriodo.length} act. + ${recuperacionId} + def.</span>
+                    </div>
+                    <div class="hidden md:block overflow-x-auto border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl">
+                        <table class="w-full min-w-[520px] text-left">
+                            <caption class="sr-only">Desglose ${periodo} del grupo ${escapeHTML(state.rosters[groupKey]?.label || groupKey)}</caption>
+                            <thead class="bg-[#F8FAFC] dark:bg-[#090A0C]">
+                                <tr>
+                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 sticky left-0 bg-[#F8FAFC] dark:bg-[#090A0C]">Alumno/a</th>
+                                    ${actividadesPeriodo.map(act => `
+                                        <th scope="col" class="px-2 py-2 text-[10px] font-bold text-center">
+                                            <button type="button" onclick="openGradeEntryModal(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(act.id)})" class="text-[#2563EB] dark:text-[#60A5FA] hover:underline focus:outline-none focus:ring-2 focus:ring-blue-500/20 rounded" title="Poner notas: ${escapeHTML(act.title || 'Actividad')}">${escapeHTML((act.title || 'Act.').slice(0, 18))}</button>
+                                        </th>`).join('')}
+                                    ${actividadRec ? `<th scope="col" class="px-2 py-2 text-[10px] font-bold text-center"><button type="button" onclick="openGradeEntryModal(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(actividadRec.id)})" class="text-[#2563EB] dark:text-[#60A5FA] hover:underline focus:outline-none focus:ring-2 focus:ring-blue-500/20 rounded">${recuperacionId}</button></th>` : `<th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">${recuperacionId}</th>`}
+                                    <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">${periodo} def.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${filas.map(({ stu, index, r, fmt }) => `
+                                    <tr class="border-t border-[#E2E8F0] dark:border-[#1E222A]">
+                                        <th scope="row" class="px-2 py-2 text-xs text-[#0F172A] dark:text-white whitespace-nowrap sticky left-0 bg-white dark:bg-[#111317] font-medium text-left">
+                                            <button type="button" onclick="openStudentProfileModal(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(stu.id)}, 'grades')" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 rounded">${index + 1}. ${escapeHTML(stu.name || 'Alumno')}</button>
+                                        </th>
+                                        ${actividadesPeriodo.map(act => {
+                                            const entrada = getStudentGradeValue(stu.id, act.id);
+                                            const num = entrada && esNumeroSeguro(Number(entrada.value)) ? Number(entrada.value) : null;
+                                            return `<td class="px-2 py-2 text-xs text-center tabular-nums ${notaClase(num)}">${escapeHTML(fmtNotaActividad(entrada, act))}</td>`;
+                                        }).join('')}
+                                        ${(() => { const v = r[periodo]?.recuperacion; return `<td class="px-2 py-2 text-xs text-center tabular-nums ${notaClase(v)}">${fmt(v)}</td>`; })()}
+                                        ${(() => { const v = r[periodo]?.definitiva; return `<td class="px-2 py-2 text-xs text-center tabular-nums font-semibold ${notaClase(v)}">${fmt(v)}</td>`; })()}
+                                    </tr>`).join('') || `<tr><td colspan="${actividadesPeriodo.length + 3}" class="px-3 py-4 text-xs text-center text-[#475569] dark:text-gray-400">No hay alumnado.</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="md:hidden space-y-1.5">
+                        ${filas.map(({ stu, index, r, fmt }) => `
+                            <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-2.5">
+                                <div class="text-xs font-semibold text-[#0F172A] dark:text-white mb-1.5"><span class="text-[10px] font-mono text-slate-400 dark:text-gray-500">${index + 1}.</span> ${escapeHTML(stu.name || 'Alumno')}</div>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    ${actividadesPeriodo.map(act => {
+                                        const entrada = getStudentGradeValue(stu.id, act.id);
+                                        const num = entrada && esNumeroSeguro(Number(entrada.value)) ? Number(entrada.value) : null;
+                                        return celulaMovil((act.title || 'Act.').slice(0, 14), escapeHTML(fmtNotaActividad(entrada, act)), notaClase(num));
+                                    }).join('')}
+                                    ${celulaMovil(recuperacionId, fmt(r[periodo]?.recuperacion), notaClase(r[periodo]?.recuperacion))}
+                                    ${celulaMovil(`${periodo} def.`, fmt(r[periodo]?.definitiva), `font-semibold ${notaClase(r[periodo]?.definitiva)}`)}
+                                </div>
+                            </div>`).join('') || '<p class="text-xs text-center text-[#475569] dark:text-gray-400 py-4">No hay alumnado.</p>'}
+                    </div>
+                </div>
+            ` : '';
 
             return `
                 <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl overflow-hidden">
@@ -282,44 +400,17 @@
                                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                                 <span>Nueva actividad</span>
                             </button>
+                            <button type="button" onclick="exportGroupGradesCSV()" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-[11px] font-semibold inline-flex items-center gap-1">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>Exportar notas (CSV)</span>
+                            </button>
                         </div>
                     </div>
                     <div class="p-3 sm:p-4 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                            ${filtroAsignaturasHtml || '<div></div>'}
-                            <button type="button" onclick="exportGroupGradesCSV()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                Exportar notas (CSV)
-                            </button>
-                        </div>
+                        ${filtroAsignaturasHtml}
+                        ${resumenHtml}
+                        ${detalleHtml}
                         ${listaActividadesHtml}
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="text-xs font-semibold text-[#0F172A] dark:text-gray-200">Resumen del alumnado</span>
-                                <span class="text-[10px] text-[#475569] dark:text-gray-400">E1/E2/E3: definitivas · F calc. · RF · F def.</span>
-                            </div>
-                            <div class="hidden md:block overflow-x-auto border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl">
-                                <table class="w-full min-w-[620px] text-left">
-                                    <caption class="sr-only">Calificaciones del grupo ${escapeHTML(state.rosters[groupKey]?.label || groupKey)}</caption>
-                                    <thead class="bg-[#F8FAFC] dark:bg-[#090A0C]">
-                                        <tr>
-                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 sticky left-0 bg-[#F8FAFC] dark:bg-[#090A0C]">Alumno/a</th>
-                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">E1 def.</th>
-                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">E2 def.</th>
-                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">E3 def.</th>
-                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">F calc.</th>
-                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">RF</th>
-                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">F def.</th>
-                                            <th scope="col" class="px-2 py-2 text-[10px] font-bold text-[#475569] dark:text-gray-400 text-center">Estado</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>${filasTabla || '<tr><td colspan="8" class="px-3 py-4 text-xs text-center text-[#475569] dark:text-gray-400">No hay alumnado.</td></tr>'}</tbody>
-                                </table>
-                            </div>
-                            <div class="md:hidden space-y-1.5">
-                                ${tarjetasMovil || '<p class="text-xs text-center text-[#475569] dark:text-gray-400 py-4">No hay alumnado.</p>'}
-                            </div>
-                        </div>
                     </div>
                 </div>
             `;

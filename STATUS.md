@@ -13,9 +13,9 @@ para implementar cambios.
 - Persistencia local mediante localStorage e IndexedDB.
 - Dependencias vendorizadas en runtime: Lucide y JSZip (`vendor/`).
 - Estilos con Tailwind CSS generado (`tailwind.css`; fuente/config en `tools/tailwind/`) y estilos propios en `styles.css`, ambos precacheados en el service worker.
-- Lógica principal en scripts clásicos de scope global bajo `js/` (`core.js`, `storage.js`, `gdrive.js`, `curriculum-view.js`, `schedule-view.js`, `agenda-view.js`, `groups-view.js`, `grades-view.js`, `student-profile.js` e `init.js`), cargados en orden desde `index.html` y precacheados en el service worker.
+- Lógica principal en scripts clásicos de scope global bajo `js/` (`core.js`, `storage.js`, `gdrive.js`, `curriculum-view.js`, `schedule-view.js`, `agenda-view.js`, `groups-view.js`, `seating-view.js`, `grades-view.js`, `student-profile.js` e `init.js`), cargados en orden desde `index.html` y precacheados en el service worker.
 - Sincronización opcional con Google Drive.
-- Versión local (árbol de trabajo): 2.49.
+- Versión local (árbol de trabajo): 2.50.
 - Última versión publicada (tag): 2.48.
 
 ## Mejoras previstas
@@ -63,18 +63,23 @@ para implementar cambios.
 
 ## Trabajo en curso
 
-- Preparación de v2.49 en el árbol de trabajo (Currículo LOMLOE, inclusión del currículo en copias y sincronización con Drive, y acceso en pantallas estrechas a Semana y Currículo).
-- Acceso en pantallas estrechas a “Semana” y “Currículo” mediante el botón «Más vistas» (`⋯`) en la barra principal, manteniendo el escritorio sin cambios (implementado).
-- Estilos propios extraídos de `index.html` a `styles.css` (precacheado en `sw.js`); verificado manualmente en navegador, incluido el funcionamiento sin conexión.
-- JavaScript principal extraído de `index.html` a los módulos clásicos en `js/` (`index.html` conserva solo `APP_VERSION` y la llamada `paintAppVersion()`); `sw.js` precachea los 10 ficheros de `js/` con caché `edupaje-v2.49.2`, y `demo-data/verify.test.cjs` quedó adaptado para cargar los `js/`.
+- Preparación de **v2.50** en el árbol de trabajo:
+  - **Modularización de JavaScript:** extraído de `index.html` a los módulos clásicos en `js/` (manteniendo el alcance global sin empaquetadores); actualizar `sw.js` si se añade o modifica algún fichero en `js/`.
+  - **Plano del aula:** nueva subpestaña «Plano» en Grupos y modal de acceso rápido desde el horario (`layout-grid`), con pizarra alternable (`PIZARRA` con icono `arrow-up-down` y estilos coherentes con claro/oscuro) e inversión visual del orden de filas al hacer `flip`.
+  - **Currículo LOMLOE:** cabecera y subpestañas unificadas en una sola tarjeta compacta, desplegable «Importar currículo» («Marco autonómico» / «Marco estatal») al estilo de «Cargar alumnado», y selectores de *Grupo* y *Currículo asignado* alineados en 2 columnas (`grid-cols-2`).
+  - **Horario (tarjetas de sesión):** unificado el botón de faltas en un único icono `users` que abre Plumier XXI en la sesión exacta (en clases y guardias), eliminando la píldora «Faltas» redundante y dejando espacio al botón del plano.
+  - **Grupos:** fila superior con `flex-wrap` para evitar que los botones de acción tapen las píldoras de grupo en pantallas medianas o anchas.
+- Funcionalidades ya implementadas en **v2.49** pendientes de publicación junto con v2.50: Currículo LOMLOE (copias y sincronización en Drive), menú «Más vistas» (`⋯`) para *Semana* y *Currículo* en pantallas estrechas y extracción de estilos a `styles.css`.
 
 ## Verificaciones pendientes
 
-- [ ] Comprobar la aplicación en pantallas estrechas y anchas antes de publicar (incluido el menú «Más vistas»).
-- [ ] Repetir la verificación sin conexión antes de publicar (la caché del service worker `edupaje-v2.49.2` incluye ahora `styles.css` y los 10 ficheros de `js/`; comprobar también la actualización desde cachés anteriores).
-- [ ] Comprobar en navegador la modularización de `js/`: carga sin errores en consola, versión pintada (`EduPaje v2.49 PWA`), navegación por vistas y modales mediante `onclick` y eventos inline.
+- [ ] Comprobar la aplicación en pantallas estrechas y anchas antes de publicar (menú «Más vistas», desplegable «Importar currículo», selectores en 2 columnas y `flex-wrap` en Grupos).
+- [ ] Verificar el plano del aula tanto en la pestaña *Grupos* como en el modal desde *Horario* (contraste de `PIZARRA` en ambos temas, inversión de filas al hacer `flip`, *tap-to-swap*, pasillos y modo consulta).
+- [ ] Verificar que el botón `users` en las tarjetas de *Horario* abre Plumier XXI en la sesión correcta tanto en clases como en guardias, y que la tarjeta conserva toda su información izquierda.
+- [ ] Repetir la verificación sin conexión antes de publicar (confirmar que `sw.js` precachea `styles.css` y todos los ficheros de `js/`, incluido `seating-view.js`, y comprobar la actualización desde cachés anteriores).
+- [ ] Comprobar en navegador la modularización de `js/`: carga sin errores en consola, versión pintada (`EduPaje v2.50 PWA`), navegación por vistas y modales mediante `onclick` y eventos inline.
 - [ ] Comprobar la exportación e importación de datos.
-- [x] Ejecutar las pruebas automatizadas (125/125 en `tests/*.test.cjs` y 3/3 en `demo-data/verify.test.cjs`, ejecutadas tras la modularización); repetir antes de publicar.
+- [ ] Volver a ejecutar las pruebas automatizadas (`tests/*.test.cjs` y `demo-data/verify.test.cjs`) tras los últimos cambios antes de publicar.
 
 ## Última actualización
 

@@ -83,7 +83,7 @@
 
             if (session.type === 'class') {
                 barColor = 'bg-[#2563EB] dark:bg-[#3B82F6]';
-                rightIcon = `<i data-lucide="users" class="w-4 h-4 text-[#2563EB] dark:text-[#3B82F6]"></i>`;
+                rightIcon = ``;
             } else if (session.type === 'guard') {
                 barColor = 'bg-[#16A34A] dark:bg-[#22C55E]';
                 rightIcon = `<div class="flex items-center gap-1 text-[#16A34A] dark:text-[#22C55E]"><i data-lucide="shield-check" class="w-4 h-4"></i><i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-75"></i></div>`;
@@ -142,10 +142,15 @@
             const fechaSesionIso = getDateForSelectedWeekday(session.day);
             const numeroSesionPlumier = obtenerNumeroSesion(session);
             const enlacePlumierHtml = (session.type === 'class' || session.type === 'guard') && numeroSesionPlumier > 0 && !esFechaVistaNoLectiva(fechaSesionIso) ? `
-                <a href="${escapeHTML(construirUrlPlumier(fechaSesionIso, numeroSesionPlumier))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Abrir faltas en Plumier: ${escapeHTML(formatearFechaPlumier(fechaSesionIso))}, sesión ${numeroSesionPlumier}" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-blue-50/90 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] border border-blue-200/80 dark:border-blue-800/50 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors flex items-center gap-1">
-                    <i data-lucide="external-link" class="w-3 h-3"></i>
-                    <span>Faltas</span>
+                <a href="${escapeHTML(construirUrlPlumier(fechaSesionIso, numeroSesionPlumier))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Abrir faltas en Plumier: ${escapeHTML(formatearFechaPlumier(fechaSesionIso))}, sesión ${numeroSesionPlumier}" aria-label="Pasar lista en Plumier XXI" class="p-1.5 rounded-lg text-[#2563EB] dark:text-[#3B82F6] hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-colors">
+                    <i data-lucide="users" class="w-4 h-4"></i>
                 </a>
+            ` : '';
+
+            const seatingBtnHtml = session.type === 'class' ? `
+                <button type="button"${disabledAttr} ${controlesBloqueados ? '' : `onclick="event.stopPropagation(); openSeatingModalForSession(${valorJSParaAtributo(session.id)})"`} title="${controlesBloqueados ? 'Día no lectivo' : 'Plano del aula'}" aria-label="Plano del aula" class="p-1.5 rounded-lg text-[#2563EB] dark:text-[#60A5FA] ${controlesBloqueados ? '' : 'hover:bg-blue-50 dark:hover:bg-blue-950/50'} transition-colors${disabledClass}">
+                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                </button>
             ` : '';
 
             const quickApptBtnHtml = canHostFamilyAppt ? `
@@ -195,6 +200,7 @@
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                     ${rosterButtonHtml}
+                    ${seatingBtnHtml}
                     ${enlacePlumierHtml}
                     ${classroomBtnHtml}
                     ${quickApptBtnHtml}
@@ -202,7 +208,7 @@
                         <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                         ${(sessionTasks.length > 0 || latestLog) ? `<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${sessionTasks.length > 0 ? 'bg-[#2563EB]' : 'bg-[#16A34A]'}"></span>` : ''}
                     </button>
-                    <div class="pl-0.5">${rightIcon}</div>
+                    ${rightIcon ? `<div class="pl-0.5">${rightIcon}</div>` : ''}
                 </div>
             `;
             return card;

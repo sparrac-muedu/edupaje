@@ -384,3 +384,25 @@
             }
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
+
+        function toggleCurriculumImportMenu() {
+            const menu = document.getElementById('curriculum-import-menu');
+            const btn = document.getElementById('btn-curriculum-import-menu');
+            if (!menu || !btn) return;
+            const estaOculto = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !estaOculto);
+            btn.setAttribute('aria-expanded', String(estaOculto));
+        }
+        
+        function elegirImportacionCurriculo(tipo) {
+            const menu = document.getElementById('curriculum-import-menu');
+            const btn = document.getElementById('btn-curriculum-import-menu');
+            if (menu) menu.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        
+            const inputId = tipo === 'estatal'
+                ? 'curriculum-framework-file-input'
+                : 'curriculum-file-input';
+            const input = document.getElementById(inputId);
+            if (input) input.click();
+        }

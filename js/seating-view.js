@@ -111,13 +111,12 @@
             return stu ? `${stu.name} (${ubicacion})` : `Pupitre (${ubicacion})`;
         }
 
-        function renderSeatingBarraPizarra(seating) {
+        function renderSeatingBarraPizarra(seating, botonBase, botonInactivo) {
             return `
-                <div class="flex items-center justify-between gap-2 rounded-xl bg-[#1E293B] dark:bg-[#1C212B] text-white px-4 py-2 shadow-2xs">
-                    <span class="text-xs font-bold tracking-[0.25em]">PIZARRA</span>
-                    <button type="button" onclick="flipSeatingPizarra()" title="Alternar posición de la pizarra" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors">
+                <div class="flex justify-center">
+                    <button type="button" onclick="flipSeatingPizarra()" title="Alternar posición de la pizarra" aria-label="Alternar posición de la pizarra" class="${botonBase} ${botonInactivo} tracking-[0.15em]">
+                        <span>PIZARRA</span>
                         <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
-                        <span>${seating.flip ? 'Mover arriba' : 'Mover abajo'}</span>
                     </button>
                 </div>
             `;
@@ -197,7 +196,10 @@
 
             const cabeceraColumnas = `<span class="w-5 shrink-0"></span>`
                 + Array.from({ length: seating.cols }, (_, c) => `<span class="text-center text-[10px] font-semibold text-[#64748B] dark:text-gray-500">P${c + 1}</span>`).join('');
-            const filasHtml = Array.from({ length: seating.rows }, (_, r) => {
+            const indicesFilas = Array.from({ length: seating.rows }, (_, r) => r);
+            if (seating.flip) indicesFilas.reverse();
+
+            const filasHtml = indicesFilas.map(r => {
                 const celdas = Array.from({ length: seating.cols }, (_, c) => renderSeatingCeldaHTML(groupKey, seating, r, c)).join('');
                 return `
                     <div class="flex items-stretch gap-1.5">
@@ -206,7 +208,7 @@
                     </div>
                 `;
             }).join('');
-            const pizarraHtml = renderSeatingBarraPizarra(seating);
+            const pizarraHtml = renderSeatingBarraPizarra(seating, botonBase, botonInactivo);
 
             return `
                 <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
@@ -280,9 +282,18 @@
         }
 
         function renderSeatingView() {
+            if (!state.selectedGroupViewKey) return;
+            const html = renderSeatingPanel(state.selectedGroupViewKey);
+        
             const root = document.getElementById('seating-panel-root');
-            if (!root || !state.selectedGroupViewKey) return;
-            root.innerHTML = renderSeatingPanel(state.selectedGroupViewKey);
+            if (root) root.innerHTML = html;
+        
+            const modal = document.getElementById('modal-seating');
+            const modalBody = document.getElementById('modal-seating-body');
+            if (modal && modalBody && !modal.classList.contains('hidden')) {
+                modalBody.innerHTML = html;
+            }
+        
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
@@ -445,4 +456,27 @@
                 return;
             }
             aplicarToqueSeating(groupKey, { kind: 'tray', key: `tray:${studentId}`, studentId });
+        }
+
+        function openSeatingModalForSession(sessionId) {
+            const session = (state.schedule || []).find(s => s.id === sessionId);
+            if (!session || !session.group) {
+                showToast('Esta sesión no tiene un grupo asignado');
+                return;
+            }
+            const groupKey = typeof encontrarClaveGrupoPorNombre === 'function'
+                ? encontrarClaveGrupoPorNombre(session.group)
+                : session.group;
+            if (!groupKey || !state.rosters || !state.rosters[groupKey]) {
+                showToast(`No hay lista de alumnos para ${session.group}`);
+                return;
+            }
+        
+            state.selectedGroupViewKey = groupKey;
+            const titleEl = document.getElementById('modal-seating-title');
+            if (titleEl) {
+                titleEl.innerHTML = `<i data-lucide="layout-grid" class="w-4 h-4 text-[#2563EB] dark:text-[#3B82F6]"></i><span>Plano del aula · ${escapeHTML(session.group)}</span>`;
+            }
+            openModal('modal-seating');
+            renderSeatingView();
         }

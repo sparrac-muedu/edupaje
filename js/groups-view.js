@@ -496,10 +496,14 @@
         function renderGroupsView() {
             const pillsEl = document.getElementById('groups-selector-pills');
             const panelEl = document.getElementById('groups-active-panel');
+            const subtabsEl = document.getElementById('groups-subtabs');
+            const activeActionsEl = document.getElementById('groups-header-active-actions');
             if (!pillsEl || !panelEl) return;
 
             const groups = getAllTeachingGroups();
             if (groups.length === 0) {
+                if (subtabsEl) subtabsEl.innerHTML = '';
+                if (activeActionsEl) activeActionsEl.innerHTML = '';
                 pillsEl.innerHTML = `<span class="text-xs text-[#475569] dark:text-gray-400">No hay grupos configurados todavía.</span>`;
                 panelEl.innerHTML = `
                     <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-8 text-center">
@@ -551,12 +555,6 @@
                 : '';
             const modoSoloListado = esModoSoloListadoEnGrupos(dateIso);
             const hoyLectivoIso = esDiaNoLectivo(todayIso) ? findNextSchoolDay().isoDate : todayIso;
-
-            const metaParts = [
-                currentGroup.subjects.join(' / '),
-                currentGroup.rooms.join(', '),
-                currentGroup.days.length > 0 ? currentGroup.days.join(' · ') : ''
-            ].filter(Boolean).join(' · ');
 
             const logBucketKey = `log_group::${currentGroup.key}`;
             const groupLogs = state.sessionLogs[logBucketKey] || [];
@@ -884,38 +882,86 @@
             const activePanel = subView === 'grades' ? panelGrades : (subView === 'diary' ? panelDiary : (subView === 'seating' ? panelSeating : panelList));
             const classroomConfigCount = Object.values(obtenerMapaUrlsClassroomGrupo(currentGroup.key)).filter(v => typeof v === 'string' && v.trim()).length;
 
-            panelEl.innerHTML = `
-                <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
-                    <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <h3 class="text-base font-bold text-[#0F172A] dark:text-white">${escapeHTML(currentGroup.label)}</h3>
-                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA]">${students.length} alum.</span>
-                                ${(!currentGroup.fromSchedule && students.length === 0) ? `
-                                    <button type="button" onclick="deleteEmptyCustomGroup(${valorJSParaAtributo(currentGroup.key)})" class="text-[11px] text-rose-600 dark:text-rose-400 hover:underline">Eliminar grupo</button>
-                                ` : ''}
-                            </div>
-                            <p class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">${escapeHTML(metaParts) || 'Grupo personalizado'}</p>
-                        </div>
-                        <div class="inline-flex items-stretch rounded-lg border border-amber-200/80 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/60 overflow-hidden shrink-0">
-                            <button type="button" onclick="abrirClassroomParaGrupo(${valorJSParaAtributo(currentGroup.key)})" class="px-2.5 py-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors flex items-center gap-1.5" title="Abrir Classroom">
-                                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-                                <span>Classroom</span>
-                            </button>
-                            <button type="button" onclick="abrirModalClassroomGrupo(${valorJSParaAtributo(currentGroup.key)})" class="px-2 py-1.5 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors border-l border-amber-200/80 dark:border-amber-800/50 flex items-center" title="${classroomConfigCount > 0 ? 'Editar enlaces de Classroom por asignatura' : 'Configurar enlaces de Classroom por asignatura'}">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
+            if (activeActionsEl) {
+                activeActionsEl.innerHTML = `
+                    <button type="button" onclick="openGroupScheduleModal(${valorJSParaAtributo(currentGroup.key)})" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-[#F8FAFC] dark:bg-[#181B22] hover:bg-slate-100 dark:hover:bg-[#20242E] border border-[#E2E8F0] dark:border-[#262B36] text-xs font-semibold text-[#0F172A] dark:text-white flex items-center gap-1.5 transition-colors" title="Ver horario del grupo" aria-label="Ver horario del grupo">
+                        <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]"></i>
+                        <span class="hidden sm:inline">Horario</span>
+                    </button>
+                    <div class="inline-flex items-stretch rounded-lg border border-amber-200/80 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/60 overflow-hidden">
+                        <button type="button" onclick="abrirClassroomParaGrupo(${valorJSParaAtributo(currentGroup.key)})" class="p-2 sm:px-2.5 sm:py-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors flex items-center gap-1.5" title="Abrir Classroom" aria-label="Abrir Classroom">
+                            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Classroom</span>
+                        </button>
+                        <button type="button" onclick="abrirModalClassroomGrupo(${valorJSParaAtributo(currentGroup.key)})" class="p-2 sm:px-2 sm:py-1.5 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors border-l border-amber-200/80 dark:border-amber-800/50 flex items-center" title="${classroomConfigCount > 0 ? 'Editar enlaces de Classroom por asignatura' : 'Configurar enlaces de Classroom por asignatura'}" aria-label="${classroomConfigCount > 0 ? 'Editar enlaces de Classroom por asignatura' : 'Configurar enlaces de Classroom por asignatura'}">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
                     </div>
-                    <div class="grid grid-cols-2 sm:flex sm:items-center gap-1 bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-1">
-                        ${subBtn('list', 'Listado', 'users', null, null)}
-                        ${subBtn('grades', 'Calificaciones', 'graduation-cap', activitiesCount, 'grades')}
-                        ${subBtn('diary', 'Diario', 'book-marked', pendingTasksCount, 'diary')}
-                        ${subBtn('seating', 'Plano', 'layout-grid', null, null)}
-                    </div>
-                </div>
+                    ${(!currentGroup.fromSchedule && students.length === 0) ? `
+                        <button type="button" onclick="deleteEmptyCustomGroup(${valorJSParaAtributo(currentGroup.key)})" class="text-[11px] text-rose-600 dark:text-rose-400 hover:underline">Eliminar grupo</button>
+                    ` : ''}
+                `;
+            }
+            if (subtabsEl) {
+                subtabsEl.innerHTML = `
+                    ${subBtn('list', 'Listado', 'users', null, null)}
+                    ${subBtn('grades', 'Calificaciones', 'graduation-cap', activitiesCount, 'grades')}
+                    ${subBtn('diary', 'Diario', 'book-marked', pendingTasksCount, 'diary')}
+                    ${subBtn('seating', 'Plano', 'layout-grid', null, null)}
+                `;
+            }
 
-                ${activePanel}
-            `;
+            panelEl.innerHTML = activePanel;
             if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+        function openGroupScheduleModal(groupKey) {
+            const key = String(groupKey || '').toLowerCase();
+            const groupLabel = state.rosters?.[key]?.label || getAllTeachingGroups().find(g => g.key === key)?.label || key;
+            const titulo = document.getElementById('group-schedule-modal-title');
+            const body = document.getElementById('group-schedule-modal-body');
+            if (titulo) titulo.textContent = `Horario · ${groupLabel}`;
+            if (!body) return;
+
+            const dias = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
+            const franjasMap = new Map();
+            (state.schedule || []).forEach(s => {
+                const idFranja = `${s.start}–${s.end}`;
+                if (!franjasMap.has(idFranja)) franjasMap.set(idFranja, { start: s.start, end: s.end });
+            });
+            const franjas = Array.from(franjasMap.values())
+                .sort((a, b) => timeToMinutes(a.start) - timeToMinutes(b.start) || timeToMinutes(a.end) - timeToMinutes(b.end));
+
+            const cabecera = `
+                <div class="grid grid-cols-5 gap-1 mb-1">
+                    ${dias.map(dia => `
+                        <div class="text-center text-[10px] font-bold text-[#475569] dark:text-gray-400 py-1">${escapeHTML(dia)}</div>
+                    `).join('')}
+                </div>
+            `;
+            const filas = franjas.length === 0
+                ? `<p class="text-xs text-center text-[#475569] dark:text-gray-400 py-6">No hay sesiones registradas en el horario.</p>`
+                : franjas.map(franja => `
+                    <div class="grid grid-cols-5 gap-1 mb-1">
+                        ${dias.map(dia => {
+                            const sesion = (state.schedule || []).find(s => s.day === dia && s.start === franja.start && s.end === franja.end);
+                            const intervalo = `${escapeHTML(franja.start)}–${escapeHTML(franja.end)}`;
+                            if (!sesion || getGroupRosterKey(sesion) !== key) {
+                                return `<div class="rounded-lg border border-[#E2E8F0] dark:border-[#1E222A] bg-[#F8FAFC]/60 dark:bg-[#090A0C]/60 px-1 py-1.5 text-center opacity-45">
+                                    <div class="text-[9px] text-[#475569] dark:text-gray-400 tabular-nums leading-tight">${intervalo}</div>
+                                </div>`;
+                            }
+                            const nombreCompleto = sesion.title || '';
+                            const siglas = nombreCompleto.slice(0, 3).toUpperCase();
+                            const aula = sesion.room || '';
+                            return `<div class="rounded-lg border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/50 px-1 py-1.5 text-center" title="${escapeHTML(nombreCompleto)}${aula ? ` · ${aula}` : ''}">
+                                <div class="text-[9px] text-[#475569] dark:text-gray-400 tabular-nums leading-tight">${intervalo}</div>
+                                <div class="text-[10px] font-bold text-[#0F172A] dark:text-white leading-tight truncate">${escapeHTML(siglas)}</div>
+                                <div class="text-[9px] text-[#2563EB] dark:text-[#60A5FA] leading-tight truncate">${escapeHTML(aula)}</div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                `).join('');
+
+            body.innerHTML = `<div class="overflow-x-auto"><div class="min-w-[360px]">${cabecera}${filas}</div></div>`;
+            openModal('modal-group-schedule');
         }
