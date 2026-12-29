@@ -6,7 +6,18 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 
 ## Estructura del proyecto
 
-- `index.html`: Interfaz y lógica principal; define `APP_VERSION`.
+- `index.html`: Interfaz HTML y punto de entrada; define `APP_VERSION` en un `<script>` inline, carga los scripts de `js/` en orden y llama a `paintAppVersion()` después.
+- `js/`: lógica principal de la aplicación dividida en scripts clásicos de scope global (sin `type="module"` ni IIFE, para mantener la compatibilidad con los `onclick` y eventos inline de `index.html`); todos están precacheados en `sw.js` y se cargan desde `index.html` en este orden:
+  - `js/core.js`: estado global (`state`), constantes por defecto (`DEFAULT_SETTINGS`, `DEFAULT_SCHEDULE`, `DEFAULT_SCHOOL_CALENDAR`, `DAY_NAMES_FULL`), utilidades transversales (escape, fechas, modales, avisos, tema, PWA) y varias funciones compartidas de interfaz (`updateUI`, `setLayoutView`, `toggleMoreViewsMenu`, `toggleLeftSidebar`, utilidades de traslado de alumnos).
+  - `js/storage.js`: persistencia en `localStorage`, guardado seguro, validación y restauración de copias JSON (`loadFromStorage`, `saveToStorage`, `restaurarBackupSeguro`, `exportBackupJSON`, `importBackupJSON`).
+  - `js/gdrive.js`: conexión OAuth y sincronización (subida/bajada) con Google Drive.
+  - `js/curriculum-view.js`: vista de currículo LOMLOE, importación de JSON, asignación a grupos y seguimiento.
+  - `js/schedule-view.js`: vistas Día/Semana, horario y franjas, overrides, diario/registro de sesión, notificaciones, CSV de horario y enlaces externos/Classroom.
+  - `js/agenda-view.js`: calendario escolar, eventos, citas con familias y tareas pendientes del docente.
+  - `js/groups-view.js`: vista Grupos, listas de clase, asistencia/control diario, CSV/JSON de grupo y gestión de grupos.
+  - `js/grades-view.js`: configuración de calificaciones, tabla, actividades, introducción de notas y exportación CSV de calificaciones.
+  - `js/student-profile.js`: ficha individual del alumno, logs/bitácora, fotos en IndexedDB y traslados de grupo.
+  - `js/init.js`: bloque `DOMContentLoaded` y `setInterval` de arranque (se carga el último, después de los anteriores módulos).
 - `styles.css`: Estilos propios adicionales a Tailwind (precacheados en el service worker).
 - `grade-engine.js`: Motor puro de cálculo de calificaciones y exportación CSV de notas.
 - `grade-integrity.js`: Validación y saneamiento de calificaciones y referencias al cargar o importar datos.
@@ -111,10 +122,13 @@ node --test demo-data/verify.test.cjs
 
 Estas órdenes presuponen que los archivos de prueba indicados existen en la copia local. No des por superada ninguna prueba que no hayas ejecutado.
 
+`demo-data/verify.test.cjs` ejecuta en un contexto VM los scripts de la aplicación leyendo `index.html` (el `APP_VERSION` inline, los `./js/*.js` en orden y los demás inline). Cualquier otra prueba o herramienta que cargue la lógica de la aplicación debe hacer lo mismo, no solo ejecutar los bloques `<script>` inline de `index.html`.
+
 ## Pruebas manuales
 
 Además de los tests, revisa las áreas afectadas por cada cambio. Antes de una publicación, comprueba al menos:
 
+- Carga inicial sin errores en consola, pintado correcto de la versión (`EduPaje v… PWA`) y funcionamiento de botones con `onclick`/eventos inline tras cargar los módulos `js/`.
 - Horario semanal, sesión actual y navegación entre fechas.
 - Agenda: calendario, eventos, citas y detección de solapes.
 - Grupos, listado, asistencia y ficha individual del alumnado.

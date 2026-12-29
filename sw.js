@@ -1,7 +1,17 @@
-const CACHE_NAME = 'edupaje-v2.49';
+const CACHE_NAME = 'edupaje-v2.49.2';
 const STATIC_ASSETS = [
   './',
   './index.html',
+  './js/core.js',
+  './js/storage.js',
+  './js/gdrive.js',
+  './js/curriculum-view.js',
+  './js/schedule-view.js',
+  './js/agenda-view.js',
+  './js/groups-view.js',
+  './js/grades-view.js',
+  './js/student-profile.js',
+  './js/init.js',
   './grade-engine.js',
   './grade-integrity.js',
   './backup-utils.js',

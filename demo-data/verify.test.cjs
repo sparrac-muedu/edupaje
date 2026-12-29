@@ -22,13 +22,24 @@ const BACKUP_JSON = path.join(CARPETA, 'backup.json');
 const ZIP_FOTOS = path.join(CARPETA, 'photos.zip');
 const CARPETA_FOTOS = path.join(CARPETA, 'photos');
 
-function leerScriptAplicacion() {
+function cargarScriptsAplicacion(contexto) {
     const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
-    const bloques = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)]
-        .map(m => m[1])
-        .filter(t => t.trim().length > 0);
-    assert.ok(bloques.length >= 1, 'No se encontró el script inline de index.html');
-    return bloques[bloques.length - 1];
+    let encontrados = 0;
+    for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
+        const srcMatch = m[1].match(/\bsrc=["']([^"']+)["']/);
+        if (srcMatch) {
+            const src = srcMatch[1];
+            // Las utilidades puras y vendor ya se inyectan en el contexto; se cargan los módulos js/ en orden.
+            if (!src.startsWith('./js/')) continue;
+            const ruta = path.join(RAIZ, src);
+            vm.runInContext(fs.readFileSync(ruta, 'utf8'), contexto, { filename: src });
+            encontrados++;
+        } else if (m[2].trim().length > 0) {
+            vm.runInContext(m[2], contexto, { filename: 'index.html (script inline)' });
+            encontrados++;
+        }
+    }
+    assert.ok(encontrados > 0, 'No se encontraron scripts de aplicación en index.html');
 }
 
 function crearContextoAplicacion() {
@@ -67,8 +78,8 @@ function crearContextoAplicacion() {
     contexto.window = contexto;
 
     vm.createContext(contexto);
-    vm.runInContext(leerScriptAplicacion(), contexto, { filename: 'index.html (script inline)' });
-    // Las declaraciones de función del script sustituyen a los stubs del contexto:
+    cargarScriptsAplicacion(contexto);
+    // Las declaraciones de función de los scripts sustituyen a los stubs del contexto:
     // se reasignan tras cargar el script para aislar la lógica de importación del DOM.
     vm.runInContext(`
         showToast = mensaje => __registro.toasts.push(mensaje);
@@ -160,7 +171,7 @@ function nresDelBackup(datos) {
     return Object.values(datos.rosters).flatMap(grupo => grupo.students.map(stu => String(stu.nre).trim()));
 }
 
-test('backup.json se importa por el código real de validación e importación de index.html', () => {
+test('backup.json se importa por el código real de validación e importación de la aplicación', () => {
     const texto = fs.readFileSync(BACKUP_JSON, 'utf8');
     const crudo = JSON.parse(texto);
     const { contexto, almacen, registro } = crearContextoAplicacion();
