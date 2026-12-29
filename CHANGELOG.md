@@ -1,5 +1,10 @@
 # Historial de versiones
 
+## [Unreleased]
+
+### Añadido
+- **Plano del aula en Grupos:** nueva subpestaña «Plano» con mapa de pupitres configurable por filas y columnas, barra de «PIZARRA» alternable arriba/abajo, bandeja «Sin asignar», intercambio con dos toques, rellenado alfabético, modo «Marcar pasillos» y modo consulta que abre la ficha del alumno. El plano se guarda por grupo como dato opcional y compatible, sin alterar las fichas del alumnado ni los formatos de copias ni de sincronización.
+
 - **v2.49:**
   - **Currículo:** nueva pestaña para importar currículos LOMLOE desde JSON local (currículo de materia/CCAA y marco estatal opcional), consultarlos por grupo y registrar seguimiento manual por criterio y saber básico (no iniciado/en proceso/trabajado). En escritorio se abre desde la barra de pestañas y en pantallas estrechas desde «Más vistas» (`⋯`).
   - **Semana y Currículo en pantallas estrechas:** la barra principal mantiene *Jornada*, *Agenda* y *Grupos* y añade el botón «Más vistas» (`⋯`) con acceso a *Semana* y *Currículo*, sin sobrecargar la navegación. En *Semana* sobre pantalla estrecha se oculta el selector de día (la vista ya muestra toda la semana) conservando la navegación entre semanas y «Hoy». En escritorio la barra no cambia.

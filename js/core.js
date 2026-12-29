@@ -1549,7 +1549,7 @@
         }
 
         function setGroupsSubView(view) {
-            const next = ['list', 'grades', 'diary'].includes(view) ? view : 'list';
+            const next = ['list', 'grades', 'diary', 'seating'].includes(view) ? view : 'list';
             state.groupsSubView = next;
             if (state.settings && typeof state.settings === 'object') state.settings.groupsSubView = next;
             saveToStorage();

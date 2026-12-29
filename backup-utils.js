@@ -470,7 +470,7 @@
                 return;
             }
             if (clave === 'groupsSubView') {
-                if (['list', 'grades', 'diary'].includes(valor)) resultado[clave] = valor;
+                if (['list', 'grades', 'diary', 'seating'].includes(valor)) resultado[clave] = valor;
                 return;
             }
             if (clave === 'curriculumSubView') {
@@ -488,7 +488,7 @@
                 return;
             }
             if (clave === 'groupsSubView') {
-                if (['list', 'grades', 'diary'].includes(valor)) resultado[clave] = valor;
+                if (['list', 'grades', 'diary', 'seating'].includes(valor)) resultado[clave] = valor;
                 return;
             }
             if (clave === 'curriculumSubView') {
@@ -589,7 +589,7 @@
         const datos = esObjetoPlano(estado) ? estado : {};
         const ajustes = esObjetoPlano(datos.settings) ? datos.settings : {};
         const todayKey = typeof opciones.todayKey === 'string' && opciones.todayKey ? opciones.todayKey : '';
-        const groupsSubView = opciones.groupsSubView === 'list' || opciones.groupsSubView === 'grades' || opciones.groupsSubView === 'diary'
+        const groupsSubView = ['list', 'grades', 'diary', 'seating'].includes(opciones.groupsSubView)
             ? opciones.groupsSubView
             : 'list';
         const settingsParaGuardar = { ...ajustes, groupsSubView };

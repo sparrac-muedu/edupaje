@@ -108,7 +108,7 @@
             const temaGuardado = leerTextoStorage('aulahub_theme', 'el tema');
             if (temaGuardado) state.settings.theme = temaGuardado;
             state.settings.sidebarCollapsed = state.settings.sidebarCollapsed === true;
-            state.groupsSubView = ['list', 'grades', 'diary'].includes(state.settings.groupsSubView) ? state.settings.groupsSubView : (state.groupsSubView || 'list');
+            state.groupsSubView = ['list', 'grades', 'diary', 'seating'].includes(state.settings.groupsSubView) ? state.settings.groupsSubView : (state.groupsSubView || 'list');
             const lastExportAt = leerTextoStorage('edupaje_last_export_at', 'la fecha de última copia');
             state.lastExportAt = lastExportAt || null;
             if (state.settings.plumierUrl === 'https://plumierxxi.murciaeduca.es/') state.settings.plumierUrl = DEFAULT_SETTINGS.plumierUrl;
@@ -240,7 +240,7 @@
             }
         }
         function guardarEstadoActualSeguro() {
-            state.settings.groupsSubView = ['list', 'grades', 'diary'].includes(state.groupsSubView) ? state.groupsSubView : 'list';
+            state.settings.groupsSubView = ['list', 'grades', 'diary', 'seating'].includes(state.groupsSubView) ? state.groupsSubView : 'list';
             const mapa = construirMapaPersistenciaActual(state);
             const resultado = persistirMapaConSeguridad(mapa);
             if (resultado.ok) {
@@ -366,7 +366,7 @@
                 overrides: clonarEstadoJSON(estadoBase.overrides, {}),
                 overridesDate: typeof estadoBase.overridesDate === 'string' ? estadoBase.overridesDate : getTodayDateKey(),
                 notifiedSessions: clonarEstadoJSON(estadoBase.notifiedSessions, {}),
-                groupsSubView: opciones.groupsSubView || (['list', 'grades', 'diary'].includes(estadoBase.groupsSubView) ? estadoBase.groupsSubView : 'list')
+                groupsSubView: opciones.groupsSubView || (['list', 'grades', 'diary', 'seating'].includes(estadoBase.groupsSubView) ? estadoBase.groupsSubView : 'list')
             };
         }
         function aplicarEstadoRestauradoEnMemoria(estadoRestaurado) {

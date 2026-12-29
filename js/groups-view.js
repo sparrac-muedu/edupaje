@@ -676,7 +676,7 @@
                         `;
                     }).join(''));
 
-            const subView = ['list', 'grades', 'diary'].includes(state.groupsSubView) ? state.groupsSubView : 'list';
+            const subView = ['list', 'grades', 'diary', 'seating'].includes(state.groupsSubView) ? state.groupsSubView : 'list';
             state.groupsSubView = subView;
             const activitiesCount = getGroupGradeActivities(currentGroup.key).length;
             const pendingTasksCount = groupTasks.length;
@@ -692,10 +692,10 @@
                 }
                 return `
                     <button type="button" onclick="setGroupsSubView('${id}')" id="btn-groups-sub-${id}" class="${active
-                        ? 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-[#2563EB] text-white transition-all flex items-center justify-center gap-1.5 shadow-2xs'
-                        : 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5'}">
-                        <i data-lucide="${icon}" class="w-3.5 h-3.5"></i>
-                        <span>${label}</span>
+                        ? 'min-w-0 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-[#2563EB] text-white transition-all flex items-center justify-center gap-1.5 shadow-2xs'
+                        : 'min-w-0 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5'}">
+                        <i data-lucide="${icon}" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span class="truncate">${label}</span>
                         ${badge}
                     </button>
                 `;
@@ -879,7 +879,9 @@
                 </div>
             `;
 
-            const activePanel = subView === 'grades' ? panelGrades : (subView === 'diary' ? panelDiary : panelList);
+            const panelSeating = subView === 'seating' ? `<div id="seating-panel-root">${renderSeatingPanel(currentGroup.key)}</div>` : '';
+
+            const activePanel = subView === 'grades' ? panelGrades : (subView === 'diary' ? panelDiary : (subView === 'seating' ? panelSeating : panelList));
             const classroomConfigCount = Object.values(obtenerMapaUrlsClassroomGrupo(currentGroup.key)).filter(v => typeof v === 'string' && v.trim()).length;
 
             panelEl.innerHTML = `
@@ -905,10 +907,11 @@
                             </button>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1 bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-1">
+                    <div class="grid grid-cols-2 sm:flex sm:items-center gap-1 bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-1">
                         ${subBtn('list', 'Listado', 'users', null, null)}
                         ${subBtn('grades', 'Calificaciones', 'graduation-cap', activitiesCount, 'grades')}
                         ${subBtn('diary', 'Diario', 'book-marked', pendingTasksCount, 'diary')}
+                        ${subBtn('seating', 'Plano', 'layout-grid', null, null)}
                     </div>
                 </div>
 
