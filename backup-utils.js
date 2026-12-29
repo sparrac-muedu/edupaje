@@ -262,6 +262,88 @@
         return Object.values(valor).every(mapaAlumno => esObjetoPlano(mapaAlumno));
     }
 
+    function esEstadoSeguimientoCurricularValido(valor) {
+        return valor === 'not_started' || valor === 'in_progress' || valor === 'done';
+    }
+
+    function esEntradaSeguimientoCurricularValida(valor) {
+        if (!esObjetoPlano(valor)) return false;
+        if (valor.status !== undefined && !esEstadoSeguimientoCurricularValido(valor.status)) return false;
+        if (valor.note !== undefined && !esTextoSimple(valor.note)) return false;
+        if (valor.updatedAt !== undefined && !esTextoSimple(valor.updatedAt)) return false;
+        return true;
+    }
+
+    function esMapaSeguimientoCurricularItemsValido(valor) {
+        return esObjetoPlano(valor) && Object.keys(valor).every(clave => esTextoSimple(clave) && esEntradaSeguimientoCurricularValida(valor[clave]));
+    }
+
+    function esProgresoCurriculoValido(valor) {
+        if (!esObjetoPlano(valor)) return false;
+        if (valor.criteria !== undefined && !esMapaSeguimientoCurricularItemsValido(valor.criteria)) return false;
+        if (valor.knowledge !== undefined && !esMapaSeguimientoCurricularItemsValido(valor.knowledge)) return false;
+        return Object.keys(valor).every(clave => clave === 'criteria' || clave === 'knowledge');
+    }
+
+    function esProgresoGrupoCurriculoValido(valor) {
+        return esObjetoPlano(valor) && Object.keys(valor).every(clave => esTextoSimple(clave) && clave.trim() !== '' && esProgresoCurriculoValido(valor[clave]));
+    }
+
+    function esMapaProgresoCurriculoValido(valor) {
+        return esObjetoPlano(valor) && Object.keys(valor).every(clave => esTextoSimple(clave) && clave.trim() !== '' && esProgresoGrupoCurriculoValido(valor[clave]));
+    }
+
+    function esMapaAsignacionesCurriculoValido(valor) {
+        return esObjetoPlano(valor) && Object.keys(valor).every(clave => esTextoSimple(clave) && clave.trim() !== '' && esTextoSimple(valor[clave]) && valor[clave].trim() !== '');
+    }
+
+    function esCurriculoImportadoValido(valor) {
+        if (!esObjetoPlano(valor)) return false;
+        if (!esTextoSimple(valor.id) || !valor.id.trim()) return false;
+        if (valor.type !== undefined && valor.type !== 'subject') return false;
+        if (valor.label !== undefined && !esTextoSimple(valor.label)) return false;
+        if (valor.meta !== undefined && !esObjetoPlano(valor.meta)) return false;
+        if (valor.source !== undefined && !esObjetoPlano(valor.source)) return false;
+        if (valor.keyCompetences !== undefined && !Array.isArray(valor.keyCompetences)) return false;
+        if (valor.descriptors !== undefined && !Array.isArray(valor.descriptors)) return false;
+        if (valor.specificCompetences !== undefined && !Array.isArray(valor.specificCompetences)) return false;
+        if (valor.evaluationCriteria !== undefined && !Array.isArray(valor.evaluationCriteria)) return false;
+        if (valor.knowledgeBlocks !== undefined && !Array.isArray(valor.knowledgeBlocks)) return false;
+        if (valor.basicKnowledge !== undefined && !Array.isArray(valor.basicKnowledge)) return false;
+        if (valor.stateFramework !== undefined && !esObjetoPlano(valor.stateFramework)) return false;
+        const tieneContenido = (Array.isArray(valor.specificCompetences) && valor.specificCompetences.length > 0)
+            || (Array.isArray(valor.evaluationCriteria) && valor.evaluationCriteria.length > 0)
+            || (Array.isArray(valor.basicKnowledge) && valor.basicKnowledge.length > 0);
+        return tieneContenido;
+    }
+
+    function esMapaCurriculumLibraryValido(valor) {
+        return esObjetoPlano(valor) && Object.keys(valor).every(clave => esTextoSimple(clave) && clave.trim() !== '' && esCurriculoImportadoValido(valor[clave]));
+    }
+
+    function esMarcoCurricularValido(valor) {
+        if (!esObjetoPlano(valor)) return false;
+        if (!esTextoSimple(valor.id) || !valor.id.trim()) return false;
+        if (valor.type !== undefined && valor.type !== 'state_framework') return false;
+        if (valor.meta !== undefined && !esObjetoPlano(valor.meta)) return false;
+        if (valor.keyCompetences !== undefined && !Array.isArray(valor.keyCompetences)) return false;
+        if (valor.descriptors !== undefined && !Array.isArray(valor.descriptors)) return false;
+        return (Array.isArray(valor.keyCompetences) && valor.keyCompetences.length > 0) || (Array.isArray(valor.descriptors) && valor.descriptors.length > 0);
+    }
+
+    function esMapaMarcosCurricularesValido(valor) {
+        return esObjetoPlano(valor) && Object.keys(valor).every(clave => esTextoSimple(clave) && clave.trim() !== '' && esMarcoCurricularValido(valor[clave]));
+    }
+
+    function normalizarSeccionesCurriculo(datos) {
+        return {
+            curriculumLibrary: esMapaCurriculumLibraryValido(datos && datos.curriculumLibrary) ? datos.curriculumLibrary : {},
+            curriculumAssignments: esMapaAsignacionesCurriculoValido(datos && datos.curriculumAssignments) ? datos.curriculumAssignments : {},
+            curriculumProgress: esMapaProgresoCurriculoValido(datos && datos.curriculumProgress) ? datos.curriculumProgress : {},
+            curriculumFrameworks: esMapaMarcosCurricularesValido(datos && datos.curriculumFrameworks) ? datos.curriculumFrameworks : {}
+        };
+    }
+
     function prepararCopiaParaValidar(datos) {
         if (!esObjetoPlano(datos)) return { datos, motivo: 'el archivo no contiene un objeto JSON' };
         const version = datos.schemaVersion === undefined ? 1 : datos.schemaVersion;
@@ -305,7 +387,11 @@
             ['pendingTasks', esListaTareasPendientesValida, 'las tareas pendientes no son válidas'],
             ['gradeConfigs', esMapaConfigsCalificacionesValido, 'la configuración de calificaciones no es válida'],
             ['gradeActivities', esListaActividadesCalificacionValida, 'las actividades de evaluación no son válidas'],
-            ['gradeValues', esMapaValoresCalificacionValido, 'las calificaciones no son válidas']
+            ['gradeValues', esMapaValoresCalificacionValido, 'las calificaciones no son válidas'],
+            ['curriculumLibrary', esMapaCurriculumLibraryValido, 'la biblioteca de currículos no es válida'],
+            ['curriculumAssignments', esMapaAsignacionesCurriculoValido, 'las asignaciones de currículo no son válidas'],
+            ['curriculumProgress', esMapaProgresoCurriculoValido, 'el seguimiento curricular no es válido'],
+            ['curriculumFrameworks', esMapaMarcosCurricularesValido, 'los marcos curriculares no son válidos']
         ];
         for (const [clave, validador, motivo] of opcionales) {
             if (Object.prototype.hasOwnProperty.call(datos, clave) && !validador(datos[clave])) return motivo;
@@ -317,12 +403,14 @@
         if (!esObjetoPlano(datos)) return 'copia no válida';
         const num = (v) => Array.isArray(v) ? v.length : 0;
         const grupos = esObjetoPlano(datos.rosters) ? Object.keys(datos.rosters).length : 0;
+        const curriculos = esObjetoPlano(datos.curriculumLibrary) ? Object.keys(datos.curriculumLibrary).length : 0;
         return [
             `${num(datos.schedule)} franjas`,
             `${grupos} grupos`,
             `${num(datos.appointments)} citas`,
             `${num(datos.calendarEvents)} eventos`,
-            `${num(datos.pendingTasks)} tareas pendientes`
+            `${num(datos.pendingTasks)} tareas pendientes`,
+            `${curriculos} currículos`
         ].join(', ');
     }
 
@@ -341,6 +429,8 @@
         'theme',
         'sidebarCollapsed',
         'groupsSubView',
+        'curriculumSubView',
+        'curriculumSelectedGroupKey',
         'notificationsEnabled'
     ];
     const SETTINGS_CLAVES_DRIVE = [...SETTINGS_CLAVES_EXPORTABLES];
@@ -383,6 +473,10 @@
                 if (['list', 'grades', 'diary'].includes(valor)) resultado[clave] = valor;
                 return;
             }
+            if (clave === 'curriculumSubView') {
+                if (['competences', 'criteria', 'knowledge', 'tracking'].includes(valor)) resultado[clave] = valor;
+                return;
+            }
             if (typeof valor === 'string') resultado[clave] = valor;
         });
 
@@ -397,11 +491,22 @@
                 if (['list', 'grades', 'diary'].includes(valor)) resultado[clave] = valor;
                 return;
             }
+            if (clave === 'curriculumSubView') {
+                if (['competences', 'criteria', 'knowledge', 'tracking'].includes(valor)) resultado[clave] = valor;
+                return;
+            }
             if (typeof valor === 'string') resultado[clave] = valor;
         });
 
         // Compatibilidad: backups antiguos podían traer googleClientId; no se importa por seguridad.
         return resultado;
+    }
+
+    // Las secciones curriculares son opcionales: si están vacías no se añaden al JSON
+    // para que las copias sin currículo mantengan exactamente el formato anterior.
+    function seccionesCurriculoExportables(estado) {
+        const curriculo = normalizarSeccionesCurriculo(estado);
+        return Object.values(curriculo).some(seccion => Object.keys(seccion).length > 0) ? curriculo : {};
     }
 
     function construirPayloadExportacion(estado, fechaIso) {
@@ -421,6 +526,7 @@
             gradeConfigs: datos.gradeConfigs || {},
             gradeActivities: datos.gradeActivities || [],
             gradeValues: datos.gradeValues || {},
+            ...seccionesCurriculoExportables(datos),
             settings: sanearSettingsExportables(datos.settings)
         };
     }
@@ -442,6 +548,7 @@
             gradeConfigs: datos.gradeConfigs || {},
             gradeActivities: datos.gradeActivities || [],
             gradeValues: datos.gradeValues || {},
+            ...seccionesCurriculoExportables(datos),
             settings: sanearSettingsExportables(datos.settings, SETTINGS_CLAVES_DRIVE)
         };
     }
@@ -460,6 +567,10 @@
         'edupaje_grade_configs',
         'edupaje_grade_activities',
         'edupaje_grade_values',
+        'edupaje_curriculum_library',
+        'edupaje_curriculum_assignments',
+        'edupaje_curriculum_progress',
+        'edupaje_curriculum_frameworks',
         'aulahub_theme',
         'edupaje_notified_sessions'
     ];
@@ -484,6 +595,7 @@
         const settingsParaGuardar = { ...ajustes, groupsSubView };
         const overridesDate = typeof datos.overridesDate === 'string' && datos.overridesDate ? datos.overridesDate : todayKey;
         const notified = esObjetoPlano(datos.notifiedSessions) ? datos.notifiedSessions : {};
+        const curriculo = normalizarSeccionesCurriculo(datos);
         return {
             'aulahub_schedule': JSON.stringify(Array.isArray(datos.schedule) ? datos.schedule : []),
             'aulahub_settings': JSON.stringify(settingsParaGuardar),
@@ -498,6 +610,10 @@
             'edupaje_grade_configs': JSON.stringify(esObjetoPlano(datos.gradeConfigs) ? datos.gradeConfigs : {}),
             'edupaje_grade_activities': JSON.stringify(Array.isArray(datos.gradeActivities) ? datos.gradeActivities : []),
             'edupaje_grade_values': JSON.stringify(esObjetoPlano(datos.gradeValues) ? datos.gradeValues : {}),
+            'edupaje_curriculum_library': JSON.stringify(curriculo.curriculumLibrary),
+            'edupaje_curriculum_assignments': JSON.stringify(curriculo.curriculumAssignments),
+            'edupaje_curriculum_progress': JSON.stringify(curriculo.curriculumProgress),
+            'edupaje_curriculum_frameworks': JSON.stringify(curriculo.curriculumFrameworks),
             'aulahub_theme': typeof ajustes.theme === 'string' ? ajustes.theme : 'light',
             'edupaje_notified_sessions': JSON.stringify({
                 date: todayKey,
@@ -619,6 +735,11 @@
         esMapaGruposCargable,
         esListaActividadesCargable,
         esMapaValoresCalificacionCargable,
+        esMapaCurriculumLibraryValido,
+        esMapaAsignacionesCurriculoValido,
+        esMapaProgresoCurriculoValido,
+        esMarcoCurricularValido,
+        esMapaMarcosCurricularesValido,
         SCHEMA_VERSION_ACTUAL,
         CLAVES_STORAGE_PERSISTENCIA,
         CLAVE_LOCK_RESTAURACION,
@@ -630,6 +751,7 @@
         validarCopiaSeguridad,
         describirCopiaSeguridad,
         normalizarSeccionesCalificaciones,
+        normalizarSeccionesCurriculo,
         construirPayloadExportacion,
         construirPayloadSincronizacionDrive,
         clonarJSONSeguro,

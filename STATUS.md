@@ -12,10 +12,10 @@ para implementar cambios.
 - Tecnologías: HTML5, CSS3 y JavaScript vanilla.
 - Persistencia local mediante localStorage e IndexedDB.
 - Dependencias vendorizadas en runtime: Lucide y JSZip (`vendor/`).
-- Estilos con Tailwind CSS generado (`tailwind.css`); fuente/config en `tools/tailwind/`.
+- Estilos con Tailwind CSS generado (`tailwind.css`; fuente/config en `tools/tailwind/`) y estilos propios en `styles.css`, ambos precacheados en el service worker.
 - Sincronización opcional con Google Drive.
-- Versión local (árbol de trabajo): 2.48.
-- Última versión publicada (tag): 2.47.
+- Versión local (árbol de trabajo): 2.49.
+- Última versión publicada (tag): 2.48.
 
 ## Mejoras previstas
 
@@ -62,15 +62,17 @@ para implementar cambios.
 
 ## Trabajo en curso
 
-- Preparación de v2.48 en el árbol de trabajo (migración Tailwind a CSS generado, ajustes de documentación y pequeños ajustes de interfaz).
+- Preparación de v2.49 en el árbol de trabajo (Currículo LOMLOE, inclusión del currículo en copias y sincronización con Drive, y acceso en pantallas estrechas a Semana y Currículo).
+- Acceso en pantallas estrechas a “Semana” y “Currículo” mediante el botón «Más vistas» (`⋯`) en la barra principal, manteniendo el escritorio sin cambios (implementado).
+- Estilos propios extraídos de `index.html` a `styles.css` (precacheado en `sw.js`); verificado manualmente en navegador, incluido el funcionamiento sin conexión.
 
 ## Verificaciones pendientes
 
-- [ ] Comprobar la aplicación en pantallas estrechas y anchas.
-- [ ] Verificar el funcionamiento sin conexión (especialmente tras el cambio de recurso cacheado en el service worker).
+- [ ] Comprobar la aplicación en pantallas estrechas y anchas antes de publicar (incluido el menú «Más vistas»).
+- [ ] Repetir la verificación sin conexión antes de publicar (la caché del service worker incluye ahora `styles.css`).
 - [ ] Comprobar la exportación e importación de datos.
-- [x] Ejecutar las pruebas automatizadas (117/117 en `tests/*.test.cjs` y 3/3 en `demo-data/verify.test.cjs`); repetir antes de publicar.
+- [x] Ejecutar las pruebas automatizadas (125/125 en `tests/*.test.cjs` y 3/3 en `demo-data/verify.test.cjs`); repetir antes de publicar.
 
 ## Última actualización
 
-2026-12-27.
+2026-12-29.

@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const BackupUtils = require('../backup-utils.js');
+const CurriculumUtils = require('../curriculum-utils.js');
 
 function copiaValida() {
     return {
@@ -99,8 +100,95 @@ test('rechaza calificaciones opcionales presentes pero inválidas', () => {
     assert.equal(BackupUtils.validarCopiaSeguridad(copia), 'las actividades de evaluación no son válidas');
 });
 
+function copiaConCurriculo() {
+    const copia = copiaValida();
+    const ejemploMateria = {
+        meta: {
+            comunidad: 'Murcia',
+            etapa: 'Secundaria',
+            asignatura: 'matematicas',
+            asignatura_nombre: 'Matemáticas',
+            curso: '1',
+            fuente: 'EDUMind MiClase'
+        },
+        objetivos: [{ id: 'CE1', descripcion: 'Competencia específica demo' }],
+        criterios: [{ id: 'CR1', objetivo_id: 'CE1', descripcion: 'Criterio demo', peso: 1 }],
+        bloques: [{ id: 'B1', titulo: 'Bloque demo' }],
+        saberes: [{ id: 'SB1', bloque_id: 'B1', descripcion: 'Saber demo', criterios_ids: ['CR1'] }]
+    };
+    const ejemploEstatal = {
+        meta: { etapa: 'Secundaria', fuente: 'Ministerio' },
+        competencias: [{ id: 'CCL', titulo: 'Comunicación lingüística', descripcion: 'Descriptor demo' }],
+        descriptores: [{ id: 'D1', competencia_id: 'CCL', descripcion: 'Descriptor de etapa demo' }]
+    };
+    const curriculum = CurriculumUtils.importarCurriculoMateria(ejemploMateria).curriculum;
+    const framework = CurriculumUtils.importarMarcoEstatal(ejemploEstatal).framework;
+    copia.curriculumLibrary = { [curriculum.id]: curriculum };
+    copia.curriculumFrameworks = { [framework.id]: framework };
+    copia.curriculumAssignments = { '1º eso a': curriculum.id };
+    copia.curriculumProgress = {
+        '1º eso a': {
+            [curriculum.id]: {
+                criteria: { CR1: { status: 'in_progress', note: 'Nota demo', updatedAt: '2026-12-21T10:00:00.000Z' } },
+                knowledge: { SB1: { status: 'done' } }
+            }
+        }
+    };
+    copia.settings = { ...copia.settings, curriculumSubView: 'criteria', curriculumSelectedGroupKey: '1º eso a' };
+    return copia;
+}
+
 test('describe una copia válida con conteos', () => {
-    assert.equal(BackupUtils.describirCopiaSeguridad(copiaValida()), '1 franjas, 1 grupos, 1 citas, 1 eventos, 0 tareas pendientes');
+    assert.equal(BackupUtils.describirCopiaSeguridad(copiaValida()), '1 franjas, 1 grupos, 1 citas, 1 eventos, 0 tareas pendientes, 0 currículos');
+    assert.equal(BackupUtils.describirCopiaSeguridad(copiaConCurriculo()), '1 franjas, 1 grupos, 1 citas, 1 eventos, 0 tareas pendientes, 1 currículos');
+});
+
+test('acepta secciones curriculares opcionales y rechaza entradas inválidas', () => {
+    const copia = copiaConCurriculo();
+    assert.equal(BackupUtils.validarCopiaSeguridad(copia), '');
+
+    copia.curriculumAssignments = { '1º eso a': '' };
+    assert.equal(BackupUtils.validarCopiaSeguridad(copia), 'las asignaciones de currículo no son válidas');
+    copia.curriculumAssignments = { '1º eso a': 'curriculo-demo' };
+
+    copia.curriculumProgress = { '1º eso a': { 'curriculo-demo': { criteria: { CR1: { status: 'invalido' } } } } };
+    assert.equal(BackupUtils.validarCopiaSeguridad(copia), 'el seguimiento curricular no es válido');
+    copia.curriculumProgress = {};
+
+    copia.curriculumLibrary = { 'curriculo-demo': { id: 'curriculo-demo', type: 'state_framework', specificCompetences: [{ id: 'CE1' }] } };
+    assert.equal(BackupUtils.validarCopiaSeguridad(copia), 'la biblioteca de currículos no es válida');
+    copia.curriculumLibrary = {};
+
+    copia.curriculumFrameworks = { 'estatal-demo': { id: 'estatal-demo', type: 'state_framework' } };
+    assert.equal(BackupUtils.validarCopiaSeguridad(copia), 'los marcos curriculares no son válidos');
+});
+
+test('los payloads no añaden secciones curriculares vacías a copias sin currículo', () => {
+    const estado = copiaValida();
+    const payload = BackupUtils.construirPayloadExportacion(estado, '2026-12-21T10:00:00.000Z');
+    for (const clave of ['curriculumLibrary', 'curriculumAssignments', 'curriculumProgress', 'curriculumFrameworks']) {
+        assert.equal(Object.prototype.hasOwnProperty.call(payload, clave), false);
+    }
+});
+
+test('los payloads de exportación y Drive conservan el currículo y los marcos estatales', () => {
+    const estado = copiaConCurriculo();
+    const exportPayload = BackupUtils.construirPayloadExportacion(estado, '2026-12-21T10:00:00.000Z');
+    const drivePayload = BackupUtils.construirPayloadSincronizacionDrive(estado, '2026-12-21T10:00:00.000Z');
+    for (const payload of [exportPayload, drivePayload]) {
+        assert.deepEqual(payload.curriculumLibrary, estado.curriculumLibrary);
+        assert.deepEqual(payload.curriculumAssignments, estado.curriculumAssignments);
+        assert.deepEqual(payload.curriculumProgress, estado.curriculumProgress);
+        assert.deepEqual(payload.curriculumFrameworks, estado.curriculumFrameworks);
+        assert.equal(payload.settings.curriculumSubView, 'criteria');
+        assert.equal(payload.settings.curriculumSelectedGroupKey, '1º eso a');
+    }
+    const mapa = BackupUtils.construirMapaPersistencia(estado, { todayKey: '2026-12-21' });
+    assert.deepEqual(JSON.parse(mapa['edupaje_curriculum_library']), estado.curriculumLibrary);
+    assert.deepEqual(JSON.parse(mapa['edupaje_curriculum_assignments']), estado.curriculumAssignments);
+    assert.deepEqual(JSON.parse(mapa['edupaje_curriculum_progress']), estado.curriculumProgress);
+    assert.deepEqual(JSON.parse(mapa['edupaje_curriculum_frameworks']), estado.curriculumFrameworks);
+    assert.equal(JSON.parse(mapa['aulahub_settings']).curriculumSubView, 'criteria');
 });
 
 test('construye payload de exportación con formato esperado', () => {

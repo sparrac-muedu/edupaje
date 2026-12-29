@@ -6,7 +6,8 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 
 ## Estructura del proyecto
 
-- `index.html`: Interfaz, estilos y lógica principal; define `APP_VERSION`.
+- `index.html`: Interfaz y lógica principal; define `APP_VERSION`.
+- `styles.css`: Estilos propios adicionales a Tailwind (precacheados en el service worker).
 - `grade-engine.js`: Motor puro de cálculo de calificaciones y exportación CSV de notas.
 - `grade-integrity.js`: Validación y saneamiento de calificaciones y referencias al cargar o importar datos.
 - `backup-utils.js`: Utilidades puras de copias de seguridad: validación, *payloads* y restauración segura.
@@ -14,13 +15,14 @@ El proyecto está construido con tecnologías web estándar (*Vanilla HTML5, CSS
 - `appointment-utils.js`: Utilidades puras de citas y agenda: filtros, solapes y propuestas de horarios.
 - `student-utils.js`: Utilidades puras de alumnado, CSV Plumier y migraciones.
 - `pending-task-utils.js`: Utilidades puras de tareas pendientes del docente (normalización, filtros, ordenación, conteo y detección de vencidas).
+- `curriculum-utils.js`: Utilidades puras de importación y normalización de currículos LOMLOE (JSON de EDUmind MiClase), marco estatal, asignaciones y seguimiento por grupo.
 - `manifest.json`: Metadatos e iconos para instalar la PWA.
 - `sw.js`: *Service worker* (caché para uso sin conexión y detección de versiones).
 - `tailwind.css`: Hoja de estilos generada con Tailwind CSS (artefacto de runtime precacheado).
 - `tools/tailwind/`: Fuente (`input.css`) y configuración (`tailwind.config.cjs`) para regenerar `tailwind.css`.
 - `vendor/`: Dependencias servidas localmente: Lucide y JSZip. Consulta [THIRD-PARTY.md](../THIRD-PARTY.md).
 - `icon.svg`, `icon-192.png`, `icon-512.png`: Iconos de la aplicación.
-- `tests/`: Pruebas automatizadas de calificaciones, copias, horario, citas, alumnado, tareas pendientes y versiones.
+- `tests/`: Pruebas automatizadas de calificaciones, copias, horario, citas, alumnado, tareas pendientes, currículo y versiones.
 - `demo-data/`: Generador `generate.mjs`, fotos versionadas con SHA256 y prueba `verify.test.cjs`.
 - `.github/workflows/release.yml`: Automatización de la publicación de releases a partir de tags.
 - `.github/workflows/demo-data-release.yml`: Empaquetado y adjunto del bundle de demostración a las releases.
@@ -95,6 +97,12 @@ Para comprobar la coherencia de versiones:
 node --test tests/version.test.cjs
 ```
 
+Para ejecutar únicamente las utilidades de currículo:
+
+```bash
+node --test tests/curriculum-utils.test.cjs
+```
+
 Si se modifican los datos de demostración:
 
 ```bash
@@ -111,6 +119,7 @@ Además de los tests, revisa las áreas afectadas por cada cambio. Antes de una 
 - Agenda: calendario, eventos, citas y detección de solapes.
 - Grupos, listado, asistencia y ficha individual del alumnado.
 - Calificaciones y conservación de notas tras editar actividades o alumnado.
+- Currículo: importación de JSON locales de materia/CCAA y marco estatal, asignación por grupo, consulta y registro de seguimiento. Comprobar el acceso desde la pestaña «Currículo» en escritorio y desde «Más vistas» (`⋯`) en pantallas estrechas, así como la apertura de «Semana» desde ese mismo menú sin desbordamiento de la barra.
 - Exportación, importación y restauración de copias JSON.
 - Importación y visualización de fotografías.
 - Presentación en pantallas estrechas y anchas, especialmente menús y avisos.

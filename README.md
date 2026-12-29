@@ -1,4 +1,4 @@
-# EduPaje (v2.48 PWA)
+# EduPaje (v2.49 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -76,10 +76,17 @@ Cada release publica un único archivo, `edupaje-demo-data.zip`, con un conjunto
 - **Buscador y filtros:** Localiza rápidamente alumnos con faltas, notas pendientes o anotaciones recientes.
 - **Integridad de calificaciones:** Al cargar o importar una copia se descartan actividades/configs de grupos inexistentes y notas de actividades borradas; al quitar un alumno o trasladarlo se conserva su historial de notas (con confirmación antes de quitarlo).
 
+### Currículo LOMLOE
+
+- **Pestaña «Currículo»:** en escritorio aparece junto al resto de pestañas. En pantallas estrechas se accede desde el botón «Más vistas» (`⋯`) de la barra principal (junto a *Semana*), para no sobrecargar la navegación móvil.
+- **Importación desde JSON locales:** admite los archivos de currículo de materia/CCAA del proyecto EDUmind MiClase y, de forma opcional, el marco estatal de competencias clave y descriptores. Los archivos se importan desde tu equipo; EduPaje no incluye ni descarga currículos.
+- **Consulta por grupo:** asigna un currículo importado a cada grupo y consulta *Competencias* (competencias específicas y, si se importó, competencias clave/descriptores como referencia), *Criterios* y *Saberes* (agrupados por bloque), con filtro de texto.
+- **Seguimiento manual:** registra el estado de cada criterio de evaluación y saber básico del grupo (*No iniciado*, *En proceso*, *Trabajado*) con una nota breve opcional, y consulta el resumen en *Seguimiento*.
+
 ### Privacidad y copias de seguridad
 
-- **Privado y local:** no hay servidor propio ni cuentas de EduPaje. Los datos se guardan en el navegador del dispositivo (`localStorage` para horario, grupos, asistencia, calificaciones y citas, e IndexedDB para las fotos del alumnado). La sincronización con Google Drive es opcional y, si la activas, envía copias a tu propia cuenta de Google.
-- **Copias de seguridad en JSON:** Exportación e importación de horario, grupos, alumnado, asistencia, calificaciones, bitácora, citas y tareas pendientes. Las fotos no se incluyen en el JSON y se gestionan aparte en *Ajustes*.
+- **Privado y local:** no hay servidor propio ni cuentas de EduPaje. Los datos se guardan en el navegador del dispositivo (`localStorage` para horario, grupos, asistencia, calificaciones, currículo y citas, e IndexedDB para las fotos del alumnado). La sincronización con Google Drive es opcional y, si la activas, envía copias a tu propia cuenta de Google.
+- **Copias de seguridad en JSON:** Exportación e importación de horario, grupos, alumnado, asistencia, calificaciones, bitácora, citas, tareas pendientes y currículo importado (biblioteca, marcos estatales, asignación por grupo y seguimiento). Las fotos no se incluyen en el JSON y se gestionan aparte en *Ajustes*.
 - **Sincronización con Google Drive (opcional):** Respaldo en tu propia cuenta de Google Drive. Consulta la guía de configuración en [`docs/GOOGLE_DRIVE.md`](docs/GOOGLE_DRIVE.md).
 
 ---

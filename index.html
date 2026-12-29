@@ -35,130 +35,10 @@
     <!-- Utilidades puras de alumnado, CSV Plumier y migraciones -->
     <script src="./student-utils.js"></script>
     <script src="./pending-task-utils.js"></script>
+    <script src="./curriculum-utils.js"></script>
 
-    <style>
-        body {
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-            overscroll-behavior-y: contain;
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        input[type=range] {
-            -webkit-appearance: none;
-            background: transparent;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 16px;
-            width: 16px;
-            border-radius: 50%;
-            background: #2563EB;
-            cursor: pointer;
-            margin-top: -6px;
-            box-shadow: 0 0 8px rgba(37, 99, 235, 0.5);
-        }
-        html.dark input[type=range]::-webkit-slider-thumb {
-            background: #3B82F6;
-            box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 4px;
-            cursor: pointer;
-            background: #CBD5E1;
-            border-radius: 2px;
-        }
-        html.dark input[type=range]::-webkit-slider-runnable-track {
-            background: #1E222A;
-        }
-
-        @keyframes slideUpFade {
-            from { opacity: 0; transform: translateY(16px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .toast-enter {
-            animation: slideUpFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        .roster-slash-btn .roster-slash-letter {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            line-height: 1;
-        }
-        .roster-slash-btn .roster-slash-letter::after {
-            content: "";
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 145%;
-            height: 1.6px;
-            background: currentColor;
-            transform: translate(-50%, -50%) rotate(-45deg);
-            border-radius: 2px;
-            pointer-events: none;
-        }
-
-        @media (min-width: 768px) {
-            #workspace-grid.sidebar-collapsed #left-sidebar {
-                display: none;
-            }
-            #workspace-grid.sidebar-collapsed #right-main-column {
-                grid-column: 1 / -1;
-            }
-        }
-
-        /* Anchos intermedios: mantener el layout vertical para que el nombre no quede comprimido */
-        @media (min-width: 640px) and (max-width: 1023px) {
-            #groups-active-panel .grupos-fila,
-            #modal-roster .roster-fila {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            #groups-active-panel .grupos-acciones,
-            #modal-roster .roster-acciones {
-                width: 100%;
-                justify-content: space-between;
-                padding-left: 1.75rem;
-            }
-        }
-
-        @media (min-width: 1024px) {
-            #agenda-subbar {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
-            }
-        }
-
-        #btn-groups-export-menu {
-            anchor-name: --groups-export;
-        }
-
-        @supports (position-anchor: --groups-export) {
-            #groups-export-menu {
-                position: fixed;
-                position-anchor: --groups-export;
-                top: anchor(bottom);
-                right: anchor(right);
-                left: auto;
-                margin-top: 0.375rem;
-                position-try-fallbacks: --export-align-left;
-            }
-
-            @position-try --export-align-left {
-                right: auto;
-                left: anchor(left);
-            }
-        }
-    </style>
+    <!-- Estilos propios de la aplicación -->
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body class="min-h-screen flex flex-col items-center bg-[#F8FAFC] dark:bg-[#090A0C] text-[#0F172A] dark:text-[#F3F4F6] selection:bg-blue-500/30">
 
@@ -306,6 +186,25 @@
                         <i data-lucide="users" class="w-3.5 h-3.5"></i>
                         <span>Grupos</span>
                     </button>
+                    <button type="button" onclick="setLayoutView('curriculum')" id="btn-view-curriculum" class="hidden md:flex px-3 py-1.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all items-center justify-center gap-1.5">
+                        <i data-lucide="book-marked" class="w-3.5 h-3.5"></i>
+                        <span>Currículo</span>
+                    </button>
+                    <div class="relative md:hidden shrink-0">
+                        <button type="button" onclick="toggleMoreViewsMenu()" id="btn-view-more" aria-label="Más vistas" aria-haspopup="menu" aria-expanded="false" aria-controls="more-views-menu" title="Más vistas" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="ellipsis" class="w-4 h-4"></i>
+                        </button>
+                        <div id="more-views-menu" role="menu" aria-label="Más vistas" class="hidden absolute right-0 top-full mt-1 z-30 min-w-[170px] bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl shadow-lg p-1.5">
+                            <button type="button" role="menuitem" id="btn-view-more-week" onclick="selectMoreView('week')" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-[#191D24] transition-colors">
+                                <i data-lucide="columns-3" class="w-3.5 h-3.5"></i>
+                                <span>Semana</span>
+                            </button>
+                            <button type="button" role="menuitem" id="btn-view-more-curriculum" onclick="selectMoreView('curriculum')" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-[#191D24] transition-colors">
+                                <i data-lucide="book-marked" class="w-3.5 h-3.5"></i>
+                                <span>Currículo</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="day-controls-bar" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
@@ -358,6 +257,71 @@
 
                 <main id="schedule-container" class="flex flex-col gap-2.5 flex-1"></main>
                 <section id="week-grid-container" class="hidden grid-cols-1 md:grid-cols-5 gap-3 flex-1"></section>
+
+                <!-- VISTA CURRÍCULO -->
+                <section id="curriculum-container" class="hidden flex-col gap-4 flex-1">
+                    <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                            <div>
+                                <h2 class="text-base font-bold text-[#0F172A] dark:text-white flex items-center gap-2">
+                                    <i data-lucide="book-marked" class="w-4 h-4 text-[#2563EB] dark:text-[#3B82F6]"></i>
+                                    <span>Currículo LOMLOE</span>
+                                </h2>
+                                <p class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">Importa JSON locales (materia/CCAA y marco estatal opcional) y registra el seguimiento por grupo.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label class="px-3 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white cursor-pointer transition-colors flex items-center gap-1.5">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                    <span>Importar currículo</span>
+                                    <input type="file" id="curriculum-file-input" accept=".json,application/json" class="hidden" onchange="handleCurriculumFileUpload(event)">
+                                </label>
+                                <label class="px-3 py-2 rounded-xl bg-white dark:bg-[#121418] hover:bg-slate-50 dark:hover:bg-[#191D24] border border-[#E2E8F0] dark:border-[#1E222A] text-xs font-semibold text-[#475569] dark:text-gray-300 cursor-pointer transition-colors flex items-center gap-1.5">
+                                    <i data-lucide="landmark" class="w-3.5 h-3.5"></i>
+                                    <span>Marco estatal</span>
+                                    <input type="file" id="curriculum-framework-file-input" accept=".json,application/json" class="hidden" onchange="handleCurriculumFrameworkUpload(event)">
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <label class="block">
+                                <span class="text-[11px] font-semibold text-[#475569] dark:text-gray-400 uppercase tracking-wider">Grupo</span>
+                                <select id="curriculum-group-select" onchange="setCurriculumGroup(this.value)" class="mt-1 w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3 py-2 text-sm text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]"></select>
+                            </label>
+                            <label class="block">
+                                <span class="text-[11px] font-semibold text-[#475569] dark:text-gray-400 uppercase tracking-wider">Currículo asignado al grupo</span>
+                                <div class="mt-1 flex gap-2">
+                                    <select id="curriculum-assigned-select" onchange="assignCurriculumToSelectedGroup(this.value)" class="flex-1 min-w-0 bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3 py-2 text-sm text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]"></select>
+                                    <button type="button" onclick="removeCurriculumAssignmentForSelectedGroup()" class="px-3 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#1E222A] text-xs font-semibold text-[#475569] dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-[#191D24]">Quitar</button>
+                                </div>
+                            </label>
+                        </div>
+                        <p id="curriculum-status" class="text-[11px] text-[#64748B] dark:text-gray-500"></p>
+                    </div>
+
+                    <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 flex-1" id="curriculum-subtabs">
+                                <button type="button" onclick="setCurriculumSubView('competences')" id="btn-curriculum-sub-competences" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-[#2563EB] text-white transition-all flex items-center justify-center gap-1.5">
+                                    <i data-lucide="target" class="w-3.5 h-3.5"></i><span>Competencias</span>
+                                </button>
+                                <button type="button" onclick="setCurriculumSubView('criteria')" id="btn-curriculum-sub-criteria" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5">
+                                    <i data-lucide="list-checks" class="w-3.5 h-3.5"></i><span>Criterios</span>
+                                </button>
+                                <button type="button" onclick="setCurriculumSubView('knowledge')" id="btn-curriculum-sub-knowledge" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5">
+                                    <i data-lucide="library" class="w-3.5 h-3.5"></i><span>Saberes</span>
+                                </button>
+                                <button type="button" onclick="setCurriculumSubView('tracking')" id="btn-curriculum-sub-tracking" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5">
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Seguimiento</span>
+                                </button>
+                            </div>
+                            <div id="curriculum-filter-wrap" class="hidden sm:w-64">
+                                <input type="text" id="curriculum-filter-input" oninput="setCurriculumFilter(this.value)" placeholder="Filtrar..." class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                            </div>
+                        </div>
+                        <div id="curriculum-content" class="space-y-3"></div>
+                    </div>
+                </section>
 
                 <!-- VISTA UNIFICADA: CALENDARIO ESCOLAR + EVENTOS + CITAS + TAREAS CON SUB-PESTAÑAS -->
                 <section id="calendar-appointments-container" class="hidden flex-col gap-3 flex-1">
@@ -1607,7 +1571,7 @@
     </div>
 
     <script>
-        const APP_VERSION = '2.48';
+        const APP_VERSION = '2.49';
         
         function paintAppVersion() {
             const label = document.getElementById('app-version-label');
@@ -1751,6 +1715,10 @@
             gradeConfigs: {},
             gradeActivities: [],
             gradeValues: {},
+            curriculumLibrary: {},
+            curriculumAssignments: {},
+            curriculumProgress: {},
+            curriculumFrameworks: {},
             calendarViewDate: new Date(),
             selectedDay: 'Mar',
             weekOffset: 0,
@@ -1789,6 +1757,8 @@
             groupsExportMenuOpen: false,
             groupsOnlyListing: false,
             groupsNonLectivoOverride: false,
+            curriculumFilter: '',
+            moreViewsMenuOpen: false,
             notifiedSessions: {},
             deferredInstallPrompt: null,
             waitingServiceWorker: null
@@ -1814,11 +1784,7 @@
             updateUI(true);
             paintAppVersion();
 
-            window.addEventListener('resize', () => {
-                if (window.innerWidth < 768 && state.layoutView === 'week') {
-                    setLayoutView('day', false);
-                }
-            });
+            // (sin forzar cambio de vista al redimensionar; Semana/Currículo son accesibles también en móvil)
 
             document.addEventListener('click', (event) => {
                 if (state.groupsImportMenuOpen) {
@@ -1835,12 +1801,20 @@
                         toggleGroupsExportMenu(false);
                     }
                 }
+                if (state.moreViewsMenuOpen) {
+                    const menu = document.getElementById('more-views-menu');
+                    const btn = document.getElementById('btn-view-more');
+                    if (menu && !menu.contains(event.target) && btn && !btn.contains(event.target)) {
+                        toggleMoreViewsMenu(false);
+                    }
+                }
             });
 
             document.addEventListener('keydown', (event) => {
                 if (event.key !== 'Escape') return;
                 if (state.groupsImportMenuOpen) toggleGroupsImportMenu(false);
                 if (state.groupsExportMenuOpen) toggleGroupsExportMenu(false);
+                if (state.moreViewsMenuOpen) toggleMoreViewsMenu(false);
             });
 
             setInterval(() => {
@@ -1857,6 +1831,414 @@
                 }
             }, 5000);
         });
+
+
+        // ==================== CURRÍCULO (fase A, preparada para fase B) ====================
+        const CURRICULUM_SUB_VIEWS = ['competences', 'criteria', 'knowledge', 'tracking'];
+
+        function getCurriculumSubView() {
+            const view = state.settings && state.settings.curriculumSubView;
+            return CURRICULUM_SUB_VIEWS.includes(view) ? view : 'competences';
+        }
+
+        function getCurriculumGroupOptions() {
+            return getAllTeachingGroups().map(g => ({ key: g.key, label: g.label }));
+        }
+
+        function ensureCurriculumSelection() {
+            const groups = getCurriculumGroupOptions();
+            const validKeys = new Set(groups.map(g => g.key));
+            if (!state.settings.curriculumSelectedGroupKey || !validKeys.has(state.settings.curriculumSelectedGroupKey)) {
+                state.settings.curriculumSelectedGroupKey = groups[0]?.key || '';
+            }
+            const groupKey = state.settings.curriculumSelectedGroupKey;
+            if (groupKey && state.curriculumAssignments[groupKey] && !state.curriculumLibrary[state.curriculumAssignments[groupKey]]) {
+                delete state.curriculumAssignments[groupKey];
+            }
+        }
+
+        function getSelectedCurriculumGroupKey() {
+            ensureCurriculumSelection();
+            return state.settings.curriculumSelectedGroupKey || '';
+        }
+
+        function getCurriculumForGroup(groupKey) {
+            const key = String(groupKey || '').toLowerCase();
+            const curriculumId = key ? state.curriculumAssignments[key] : '';
+            return curriculumId ? (state.curriculumLibrary[curriculumId] || null) : null;
+        }
+
+        function getCurriculumProgressFor(groupKey, curriculumId) {
+            const gk = String(groupKey || '').toLowerCase();
+            const cid = String(curriculumId || '');
+            const byGroup = (state.curriculumProgress && state.curriculumProgress[gk]) || {};
+            const prog = byGroup[cid] || {};
+            return (typeof CurriculumUtils !== 'undefined')
+                ? CurriculumUtils.normalizarProgresoCurriculo(prog)
+                : { criteria: prog.criteria || {}, knowledge: prog.knowledge || {} };
+        }
+
+        function setCurriculumGroup(groupKey) {
+            state.settings.curriculumSelectedGroupKey = String(groupKey || '').toLowerCase();
+            saveToStorage();
+            renderCurriculumView();
+        }
+
+        function setCurriculumSubView(view) {
+            state.settings.curriculumSubView = CURRICULUM_SUB_VIEWS.includes(view) ? view : 'competences';
+            renderCurriculumView();
+        }
+
+        function setCurriculumFilter(value) {
+            state.curriculumFilter = String(value || '');
+            renderCurriculumView();
+        }
+
+        function assignCurriculumToSelectedGroup(curriculumId) {
+            const groupKey = getSelectedCurriculumGroupKey();
+            if (!groupKey) { showToast('Selecciona primero un grupo'); return; }
+            const id = String(curriculumId || '');
+            if (!id) {
+                delete state.curriculumAssignments[groupKey];
+                saveToStorage();
+                renderCurriculumView();
+                return;
+            }
+            if (!state.curriculumLibrary[id]) { showToast('El currículo seleccionado no existe'); return; }
+            state.curriculumAssignments[groupKey] = id;
+            saveToStorage();
+            renderCurriculumView();
+            showToast('Currículo asignado al grupo');
+        }
+
+        function removeCurriculumAssignmentForSelectedGroup() {
+            const groupKey = getSelectedCurriculumGroupKey();
+            if (!groupKey) return;
+            if (!state.curriculumAssignments[groupKey]) { showToast('Este grupo no tiene currículo asignado'); return; }
+            delete state.curriculumAssignments[groupKey];
+            saveToStorage();
+            renderCurriculumView();
+            showToast('Asignación de currículo quitada');
+        }
+
+        async function leerJsonDesdeInputFile(file) {
+            const text = await file.text();
+            try { return JSON.parse(text); }
+            catch (e) { throw new Error('El archivo no es un JSON válido'); }
+        }
+
+        async function handleCurriculumFileUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            try {
+                const obj = await leerJsonDesdeInputFile(file);
+                const result = CurriculumUtils.importarCurriculoMateria(obj, { fileName: file.name, importedAt: new Date().toISOString() });
+                if (!result.ok) { showToast(result.error || 'No se pudo importar el currículo'); return; }
+                const curriculum = result.curriculum;
+                if (state.curriculumLibrary[curriculum.id]) {
+                    const ok = confirm(`Ya existe un currículo importado con el mismo identificador (${curriculum.label}). ¿Quieres reemplazarlo? Se conservará el seguimiento existente.`);
+                    if (!ok) return;
+                }
+                const framework = Object.values(state.curriculumFrameworks || {}).find(f => f && f.meta && f.meta.etapa && curriculum.meta && f.meta.etapa === curriculum.meta.etapa);
+                state.curriculumLibrary[curriculum.id] = framework ? CurriculumUtils.fusionarMarcoEstatal(curriculum, framework) : curriculum;
+                const groupKey = getSelectedCurriculumGroupKey();
+                if (groupKey && !state.curriculumAssignments[groupKey]) state.curriculumAssignments[groupKey] = curriculum.id;
+                saveToStorage();
+                renderCurriculumView();
+                showToast(`Currículo importado: ${curriculum.label}`);
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || 'Error al importar el currículo');
+            }
+        }
+
+        async function handleCurriculumFrameworkUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            try {
+                const obj = await leerJsonDesdeInputFile(file);
+                const result = CurriculumUtils.importarMarcoEstatal(obj, { fileName: file.name, importedAt: new Date().toISOString() });
+                if (!result.ok) { showToast(result.error || 'No se pudo importar el marco estatal'); return; }
+                const framework = result.framework;
+                if (!esObjetoPlano(state.curriculumFrameworks)) state.curriculumFrameworks = {};
+                state.curriculumFrameworks[framework.id] = framework;
+                Object.keys(state.curriculumLibrary || {}).forEach(id => {
+                    const curr = state.curriculumLibrary[id];
+                    if (curr && curr.meta && curr.meta.etapa === framework.meta.etapa) {
+                        state.curriculumLibrary[id] = CurriculumUtils.fusionarMarcoEstatal(curr, framework);
+                    }
+                });
+                saveToStorage();
+                renderCurriculumView();
+                showToast(`Marco estatal importado: ${framework.label}`);
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || 'Error al importar el marco estatal');
+            }
+        }
+
+        function setCurriculumProgressStatus(groupKey, curriculumId, kind, itemId, status) {
+            const gk = String(groupKey || '').toLowerCase();
+            const cid = String(curriculumId || '');
+            if (!gk || !cid || !state.curriculumLibrary[cid]) return;
+            const validKind = kind === 'criteria' ? 'criteria' : kind === 'knowledge' ? 'knowledge' : '';
+            if (!validKind) return;
+            if (!state.curriculumProgress[gk]) state.curriculumProgress[gk] = {};
+            if (!state.curriculumProgress[gk][cid]) state.curriculumProgress[gk][cid] = { criteria: {}, knowledge: {} };
+            if (!state.curriculumProgress[gk][cid][validKind]) state.curriculumProgress[gk][cid][validKind] = {};
+            const prev = state.curriculumProgress[gk][cid][validKind][itemId] || {};
+            state.curriculumProgress[gk][cid][validKind][itemId] = {
+                ...prev,
+                status: CurriculumUtils.normalizarEstadoSeguimiento(status),
+                updatedAt: new Date().toISOString()
+            };
+            saveToStorage();
+            renderCurriculumView();
+        }
+
+        function setCurriculumProgressNote(groupKey, curriculumId, kind, itemId, note) {
+            const gk = String(groupKey || '').toLowerCase();
+            const cid = String(curriculumId || '');
+            const validKind = kind === 'criteria' ? 'criteria' : kind === 'knowledge' ? 'knowledge' : '';
+            if (!gk || !cid || !validKind || !state.curriculumLibrary[cid]) return;
+            if (!state.curriculumProgress[gk]) state.curriculumProgress[gk] = {};
+            if (!state.curriculumProgress[gk][cid]) state.curriculumProgress[gk][cid] = { criteria: {}, knowledge: {} };
+            if (!state.curriculumProgress[gk][cid][validKind]) state.curriculumProgress[gk][cid][validKind] = {};
+            const prev = state.curriculumProgress[gk][cid][validKind][itemId] || {};
+            state.curriculumProgress[gk][cid][validKind][itemId] = {
+                ...prev,
+                status: CurriculumUtils.normalizarEstadoSeguimiento(prev.status),
+                note: String(note || '').trim().slice(0, 500),
+                updatedAt: new Date().toISOString()
+            };
+            saveToStorage();
+            // No se vuelve a renderizar la vista para no perder el foco en el campo de nota.
+        }
+
+        function curriculumStatusClass(status) {
+            if (status === 'done') return 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60';
+            if (status === 'in_progress') return 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/60';
+            return 'bg-slate-50 dark:bg-[#16191D] text-[#475569] dark:text-gray-400 border-[#E2E8F0] dark:border-[#1E222A]';
+        }
+
+        function renderCurriculumView() {
+            const container = document.getElementById('curriculum-container');
+            if (!container) return;
+            ensureCurriculumSelection();
+            const groups = getCurriculumGroupOptions();
+            const groupKey = getSelectedCurriculumGroupKey();
+            const group = groups.find(g => g.key === groupKey) || null;
+            const curriculum = getCurriculumForGroup(groupKey);
+            const progress = curriculum ? getCurriculumProgressFor(groupKey, curriculum.id) : { criteria: {}, knowledge: {} };
+            const subView = getCurriculumSubView();
+            const filter = String(state.curriculumFilter || '').trim().toLowerCase();
+
+            // Selects
+            const groupSelect = document.getElementById('curriculum-group-select');
+            if (groupSelect) {
+                groupSelect.innerHTML = groups.length
+                    ? groups.map(g => `<option value="${escapeHTML(g.key)}" ${g.key === groupKey ? 'selected' : ''}>${escapeHTML(g.label)}</option>`).join('')
+                    : '<option value="">No hay grupos</option>';
+            }
+            const assignSelect = document.getElementById('curriculum-assigned-select');
+            if (assignSelect) {
+                const libraryItems = Object.values(state.curriculumLibrary || {}).filter(v => v && v.id && v.type === 'subject').sort((a,b)=> (a.label||'').localeCompare(b.label||'', 'es'));
+                const currentId = groupKey ? (state.curriculumAssignments[groupKey] || '') : '';
+                assignSelect.innerHTML = `<option value="">Sin currículo asignado</option>` + libraryItems.map(item => `<option value="${escapeHTML(item.id)}" ${item.id === currentId ? 'selected' : ''}>${escapeHTML(item.label || item.id)}</option>`).join('');
+            }
+            const statusEl = document.getElementById('curriculum-status');
+            if (statusEl) {
+                if (!groups.length) statusEl.textContent = 'Crea primero un grupo en la pestaña Grupos para asignarle un currículo.';
+                else if (!curriculum) statusEl.textContent = 'No hay currículo asignado a este grupo. Importa un JSON de materia/CCAA y asígnalo.';
+                else statusEl.textContent = `${curriculum.label}${curriculum.meta?.fuente ? ` · Fuente: ${curriculum.meta.fuente}` : ''}${curriculum.stateFramework?.label ? ` · ${curriculum.stateFramework.label}` : ''}`;
+            }
+
+            // Subtab buttons
+            ['competences','criteria','knowledge','tracking'].forEach(key => {
+                const btn = document.getElementById(`btn-curriculum-sub-${key}`);
+                if (!btn) return;
+                btn.className = key === subView
+                    ? 'py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-[#2563EB] text-white transition-all flex items-center justify-center gap-1.5'
+                    : 'py-1.5 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5';
+            });
+            const filterWrap = document.getElementById('curriculum-filter-wrap');
+            if (filterWrap) filterWrap.classList.toggle('hidden', subView === 'tracking');
+            const filterInput = document.getElementById('curriculum-filter-input');
+            if (filterInput && filterInput.value !== state.curriculumFilter) filterInput.value = state.curriculumFilter || '';
+
+            const content = document.getElementById('curriculum-content');
+            if (!content) return;
+            if (!group) {
+                content.innerHTML = `<div class="p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] text-sm text-[#475569] dark:text-gray-400">No hay grupos disponibles. Crea un grupo en <strong>Grupos</strong> para usar el currículo.</div>`;
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+                return;
+            }
+            if (!curriculum) {
+                content.innerHTML = `
+                    <div class="p-5 rounded-xl bg-[#F8FAFC] dark:bg-[#090A0C] border border-dashed border-[#CBD5E1] dark:border-[#2A2F3A] text-center">
+                        <div class="mx-auto w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center mb-3"><i data-lucide="book-marked" class="w-5 h-5"></i></div>
+                        <p class="text-sm font-semibold text-[#0F172A] dark:text-white">Sin currículo asignado a ${escapeHTML(group.label)}</p>
+                        <p class="text-xs text-[#475569] dark:text-gray-400 mt-1 max-w-xl mx-auto">Importa un archivo JSON local de EDUmind/MiClase (currículo de materia/CCAA). Opcionalmente importa también el marco estatal para ver competencias clave y descriptores.</p>
+                    </div>`;
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+                return;
+            }
+
+            const match = (text) => !filter || String(text || '').toLowerCase().includes(filter);
+            const renderStatusSelect = (kind, itemId, status) => `
+                <select onchange="setCurriculumProgressStatus(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(curriculum.id)}, ${valorJSParaAtributo(kind)}, ${valorJSParaAtributo(itemId)}, this.value)" class="text-[11px] px-2 py-1.5 rounded-lg border ${curriculumStatusClass(status)} bg-white dark:bg-[#121418] focus:outline-none">
+                    <option value="not_started" ${status==='not_started'?'selected':''}>No iniciado</option>
+                    <option value="in_progress" ${status==='in_progress'?'selected':''}>En proceso</option>
+                    <option value="done" ${status==='done'?'selected':''}>Trabajado</option>
+                </select>`;
+
+            if (subView === 'competences') {
+                const ces = (curriculum.specificCompetences || []).filter(ce => match(`${ce.id} ${ce.descripcion}`));
+                const keyComps = (curriculum.keyCompetences || []).filter(c => match(`${c.id} ${c.titulo} ${c.descripcion || ''}`));
+                content.innerHTML = `
+                    <div class="space-y-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-[#0F172A] dark:text-white">Competencias específicas</h3>
+                            <p class="text-[11px] text-[#475569] dark:text-gray-400 mt-0.5">Competencias específicas de la materia/curso (mapeadas desde los objetivos del JSON importado).</p>
+                        </div>
+                        ${ces.length ? ces.map(ce => `
+                            <div class="p-3 rounded-xl border border-[#E2E8F0] dark:border-[#1E222A] bg-[#F8FAFC] dark:bg-[#090A0C]">
+                                <div class="flex items-start gap-2">
+                                    <span class="shrink-0 px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] text-[11px] font-bold">${escapeHTML(ce.id)}</span>
+                                    <p class="text-sm text-[#0F172A] dark:text-gray-200 leading-relaxed">${escapeHTML(ce.descripcion || '')}</p>
+                                </div>
+                                ${(ce.descriptores_ids || []).length ? `<p class="mt-2 text-[11px] text-[#64748B] dark:text-gray-500">Descriptores: ${escapeHTML((ce.descriptores_ids||[]).join(', '))}</p>` : ''}
+                            </div>`).join('') : `<p class="text-xs text-[#475569] dark:text-gray-400">No hay competencias específicas que coincidan con el filtro.</p>`}
+
+                        <details class="rounded-xl border border-[#E2E8F0] dark:border-[#1E222A] bg-white dark:bg-[#121418]">
+                            <summary class="cursor-pointer px-3 py-2.5 text-sm font-semibold text-[#0F172A] dark:text-white">Competencias clave y descriptores (referencia)</summary>
+                            <div class="px-3 pb-3 space-y-2">
+                                ${keyComps.length ? keyComps.map(c => `
+                                    <div class="p-2.5 rounded-lg bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A]">
+                                        <div class="text-xs font-semibold text-[#0F172A] dark:text-gray-200">${escapeHTML(c.titulo || c.id)}</div>
+                                        ${c.descripcion ? `<div class="text-[11px] text-[#475569] dark:text-gray-400 mt-1">${escapeHTML(c.descripcion)}</div>` : ''}
+                                    </div>`).join('') : `<p class="text-xs text-[#475569] dark:text-gray-400">No hay competencias clave cargadas (puedes importar el marco estatal opcional).</p>`}
+                            </div>
+                        </details>
+                    </div>`;
+            } else if (subView === 'criteria') {
+                const groupsByCe = (curriculum.specificCompetences || []).map(ce => {
+                    const items = (curriculum.evaluationCriteria || []).filter(cr => cr.objetivo_id === ce.id).filter(cr => match(`${ce.id} ${ce.descripcion} ${cr.id} ${cr.descripcion}`));
+                    return { ce, items };
+                }).filter(g => g.items.length);
+                const orphan = (curriculum.evaluationCriteria || []).filter(cr => !(curriculum.specificCompetences||[]).some(ce => ce.id === cr.objetivo_id)).filter(cr => match(`${cr.id} ${cr.descripcion}`));
+                content.innerHTML = `
+                    <div class="space-y-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-[#0F172A] dark:text-white">Criterios de evaluación</h3>
+                            <p class="text-[11px] text-[#475569] dark:text-gray-400 mt-0.5">Seguimiento manual por grupo. La vinculación con actividades/diario se añadirá en una fase posterior.</p>
+                        </div>
+                        ${groupsByCe.length ? groupsByCe.map(({ce, items}) => `
+                            <div class="rounded-xl border border-[#E2E8F0] dark:border-[#1E222A] overflow-hidden">
+                                <div class="px-3 py-2 bg-slate-50 dark:bg-[#16191D] border-b border-[#E2E8F0] dark:border-[#1E222A]">
+                                    <span class="text-xs font-bold text-[#2563EB] dark:text-[#60A5FA]">${escapeHTML(ce.id)}</span>
+                                    <span class="text-xs text-[#475569] dark:text-gray-400 ml-2">${escapeHTML(ce.descripcion || '')}</span>
+                                </div>
+                                <div class="divide-y divide-[#E2E8F0] dark:divide-[#1E222A]">
+                                    ${items.map(cr => {
+                                        const st = CurriculumUtils.normalizarEstadoSeguimiento((progress.criteria[cr.id]||{}).status);
+                                        const note = (progress.criteria[cr.id]||{}).note || '';
+                                        return `
+                                        <div class="p-3 bg-white dark:bg-[#111317] space-y-2">
+                                            <div class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="flex items-start gap-2">
+                                                        <span class="shrink-0 text-[11px] font-bold text-[#0F172A] dark:text-gray-200">${escapeHTML(cr.id)}</span>
+                                                        <p class="text-sm text-[#0F172A] dark:text-gray-200 leading-relaxed">${escapeHTML(cr.descripcion || '')}</p>
+                                                    </div>
+                                                </div>
+                                                <div class="shrink-0">${renderStatusSelect('criteria', cr.id, st)}</div>
+                                            </div>
+                                            <input type="text" value="${escapeHTML(note)}" onchange="setCurriculumProgressNote(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(curriculum.id)}, 'criteria', ${valorJSParaAtributo(cr.id)}, this.value)" placeholder="Nota breve (opcional)" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-[11px] text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                                        </div>`;
+                                    }).join('')}
+                                </div>
+                            </div>`).join('') : ''}
+                        ${orphan.length ? `
+                            <div class="rounded-xl border border-[#E2E8F0] dark:border-[#1E222A] overflow-hidden">
+                                <div class="px-3 py-2 bg-slate-50 dark:bg-[#16191D] border-b border-[#E2E8F0] dark:border-[#1E222A] text-xs font-semibold text-[#475569] dark:text-gray-400">Otros criterios</div>
+                                <div class="divide-y divide-[#E2E8F0] dark:divide-[#1E222A]">${orphan.map(cr => {
+                                    const st = CurriculumUtils.normalizarEstadoSeguimiento((progress.criteria[cr.id]||{}).status);
+                                    const note = (progress.criteria[cr.id]||{}).note || '';
+                                    return `<div class="p-3 bg-white dark:bg-[#111317] space-y-2"><div class="flex flex-col sm:flex-row sm:items-start gap-2"><div class="min-w-0 flex-1"><span class="text-[11px] font-bold text-[#0F172A] dark:text-gray-200 mr-2">${escapeHTML(cr.id)}</span><span class="text-sm text-[#0F172A] dark:text-gray-200">${escapeHTML(cr.descripcion||'')}</span></div><div class="shrink-0">${renderStatusSelect('criteria', cr.id, st)}</div></div><input type="text" value="${escapeHTML(note)}" onchange="setCurriculumProgressNote(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(curriculum.id)}, 'criteria', ${valorJSParaAtributo(cr.id)}, this.value)" placeholder="Nota breve (opcional)" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-[11px] text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]"></div>`;
+                                }).join('')}</div>
+                            </div>` : ''}
+                        ${(!groupsByCe.length && !orphan.length) ? `<p class="text-xs text-[#475569] dark:text-gray-400">No hay criterios que coincidan con el filtro.</p>` : ''}
+                    </div>`;
+            } else if (subView === 'knowledge') {
+                const blocks = (curriculum.knowledgeBlocks || []);
+                const grouped = blocks.map(b => ({
+                    block: b,
+                    items: (curriculum.basicKnowledge || []).filter(s => s.bloque_id === b.id).filter(s => match(`${b.id} ${b.titulo} ${s.id} ${s.descripcion}`))
+                })).filter(g => g.items.length);
+                const orphan = (curriculum.basicKnowledge || []).filter(s => !blocks.some(b => b.id === s.bloque_id)).filter(s => match(`${s.id} ${s.descripcion}`));
+                const renderSaber = (s) => {
+                    const st = CurriculumUtils.normalizarEstadoSeguimiento((progress.knowledge[s.id]||{}).status);
+                    const note = (progress.knowledge[s.id]||{}).note || '';
+                    return `
+                        <div class="p-3 bg-white dark:bg-[#111317] space-y-2">
+                            <div class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-start gap-2">
+                                        <span class="shrink-0 text-[11px] font-bold text-[#0F172A] dark:text-gray-200">${escapeHTML(s.id)}</span>
+                                        <p class="text-sm text-[#0F172A] dark:text-gray-200 leading-relaxed whitespace-pre-line">${escapeHTML(s.descripcion || '')}</p>
+                                    </div>
+                                </div>
+                                <div class="shrink-0">${renderStatusSelect('knowledge', s.id, st)}</div>
+                            </div>
+                            <input type="text" value="${escapeHTML(note)}" onchange="setCurriculumProgressNote(${valorJSParaAtributo(groupKey)}, ${valorJSParaAtributo(curriculum.id)}, 'knowledge', ${valorJSParaAtributo(s.id)}, this.value)" placeholder="Nota breve (opcional)" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1.5 text-[11px] text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
+                        </div>`;
+                };
+                content.innerHTML = `
+                    <div class="space-y-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-[#0F172A] dark:text-white">Saberes básicos</h3>
+                            <p class="text-[11px] text-[#475569] dark:text-gray-400 mt-0.5">Saberes básicos del currículo importado, agrupados por bloque.</p>
+                        </div>
+                        ${grouped.length ? grouped.map(({block, items}) => `
+                            <div class="rounded-xl border border-[#E2E8F0] dark:border-[#1E222A] overflow-hidden">
+                                <div class="px-3 py-2 bg-slate-50 dark:bg-[#16191D] border-b border-[#E2E8F0] dark:border-[#1E222A]">
+                                    <span class="text-xs font-bold text-[#2563EB] dark:text-[#60A5FA]">${escapeHTML(block.id)}</span>
+                                    <span class="text-xs text-[#475569] dark:text-gray-400 ml-2">${escapeHTML(block.titulo || '')}</span>
+                                </div>
+                                <div class="divide-y divide-[#E2E8F0] dark:divide-[#1E222A]">${items.map(renderSaber).join('')}</div>
+                            </div>`).join('') : ''}
+                        ${orphan.length ? `<div class="rounded-xl border border-[#E2E8F0] dark:border-[#1E222A] overflow-hidden"><div class="px-3 py-2 bg-slate-50 dark:bg-[#16191D] border-b border-[#E2E8F0] dark:border-[#1E222A] text-xs font-semibold text-[#475569] dark:text-gray-400">Otros saberes</div><div class="divide-y divide-[#E2E8F0] dark:divide-[#1E222A]">${orphan.map(renderSaber).join('')}</div></div>` : ''}
+                        ${(!grouped.length && !orphan.length) ? `<p class="text-xs text-[#475569] dark:text-gray-400">No hay saberes que coincidan con el filtro.</p>` : ''}
+                    </div>`;
+            } else {
+                const summary = CurriculumUtils.resumenSeguimiento(curriculum, progress);
+                const card = (title, s) => `
+                    <div class="p-3 rounded-xl border border-[#E2E8F0] dark:border-[#1E222A] bg-[#F8FAFC] dark:bg-[#090A0C]">
+                        <div class="text-xs font-semibold text-[#475569] dark:text-gray-400">${title}</div>
+                        <div class="mt-2 grid grid-cols-3 gap-2">
+                            <div class="rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] p-2 text-center"><div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">${s.done}</div><div class="text-[10px] text-[#64748B] dark:text-gray-500">Trabajado</div></div>
+                            <div class="rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] p-2 text-center"><div class="text-lg font-bold text-amber-600 dark:text-amber-400">${s.inProgress}</div><div class="text-[10px] text-[#64748B] dark:text-gray-500">En proceso</div></div>
+                            <div class="rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] p-2 text-center"><div class="text-lg font-bold text-slate-500 dark:text-gray-400">${s.notStarted}</div><div class="text-[10px] text-[#64748B] dark:text-gray-500">No iniciado</div></div>
+                        </div>
+                        <div class="mt-2 text-[11px] text-[#64748B] dark:text-gray-500">Total: ${s.total}</div>
+                    </div>`;
+                content.innerHTML = `
+                    <div class="space-y-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-[#0F172A] dark:text-white">Seguimiento del grupo</h3>
+                            <p class="text-[11px] text-[#475569] dark:text-gray-400 mt-0.5">Resumen manual para ${escapeHTML(group.label)}. Base preparada para vincular evidencias (actividades/diario) en la fase B.</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            ${card('Criterios de evaluación', summary.criteria)}
+                            ${card('Saberes básicos', summary.knowledge)}
+                        </div>
+                    </div>`;
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
 
         function registerServiceWorker() {
             if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
@@ -2047,6 +2429,18 @@
                 gradeValues: esMapaValoresCalificacionValido(datos && datos.gradeValues) ? datos.gradeValues : {}
             };
         }
+
+        function normalizarSeccionesCurriculo(datos) {
+            if (BackupUtilsRef && typeof BackupUtilsRef.normalizarSeccionesCurriculo === 'function') {
+                return BackupUtilsRef.normalizarSeccionesCurriculo(datos);
+            }
+            return {
+                curriculumLibrary: esObjetoPlano(datos && datos.curriculumLibrary) ? datos.curriculumLibrary : {},
+                curriculumAssignments: esObjetoPlano(datos && datos.curriculumAssignments) ? datos.curriculumAssignments : {},
+                curriculumProgress: esObjetoPlano(datos && datos.curriculumProgress) ? datos.curriculumProgress : {},
+                curriculumFrameworks: esObjetoPlano(datos && datos.curriculumFrameworks) ? datos.curriculumFrameworks : {}
+            };
+        }
         function esScheduleCargable(valor) { return BackupUtilsRef ? BackupUtilsRef.esScheduleCargable(valor) : Array.isArray(valor); }
         function esMapaGruposCargable(valor) { return BackupUtilsRef ? BackupUtilsRef.esMapaGruposCargable(valor) : esObjetoPlano(valor); }
         function esListaActividadesCargable(valor) { return BackupUtilsRef ? BackupUtilsRef.esListaActividadesCargable(valor) : Array.isArray(valor); }
@@ -2088,6 +2482,12 @@
             state.schedule = leerClaveStorage('aulahub_schedule', esScheduleCargable, state.schedule.length ? state.schedule : [...DEFAULT_SCHEDULE], 'el horario');
             const ajustesGuardados = leerClaveStorage('aulahub_settings', esObjetoPlano, {}, 'las preferencias');
             state.settings = { ...DEFAULT_SETTINGS, ...ajustesGuardados };
+            if (state.settings.curriculumSubView !== undefined && !['competences', 'criteria', 'knowledge', 'tracking'].includes(state.settings.curriculumSubView)) {
+                delete state.settings.curriculumSubView;
+            }
+            if (state.settings.curriculumSelectedGroupKey !== undefined && typeof state.settings.curriculumSelectedGroupKey !== 'string') {
+                delete state.settings.curriculumSelectedGroupKey;
+            }
             state.tasks = leerClaveStorage('edupaje_tasks', valor => esMapaDeListas(valor, esObjetoPlano), state.tasks, 'los recordatorios');
             state.pendingTasks = PendingTaskUtils.normalizarListaTareasPendientes(
                 leerClaveStorage('edupaje_pending_tasks', BackupUtils.esListaTareasPendientesValida, state.pendingTasks, 'las tareas pendientes')
@@ -2101,6 +2501,15 @@
             state.gradeActivities = leerClaveStorage('edupaje_grade_activities', esListaActividadesCargable, state.gradeActivities, 'las actividades de evaluación');
             state.gradeValues = leerClaveStorage('edupaje_grade_values', esMapaValoresCalificacionCargable, state.gradeValues, 'las calificaciones');
             migrateAllGradeData();
+            const curriculumLibrary = leerClaveStorage('edupaje_curriculum_library', (v) => !BackupUtilsRef || BackupUtilsRef.esMapaCurriculumLibraryValido(v), state.curriculumLibrary, 'la biblioteca de currículos');
+            const curriculumAssignments = leerClaveStorage('edupaje_curriculum_assignments', (v) => !BackupUtilsRef || BackupUtilsRef.esMapaAsignacionesCurriculoValido(v), state.curriculumAssignments, 'las asignaciones de currículo');
+            const curriculumProgress = leerClaveStorage('edupaje_curriculum_progress', (v) => !BackupUtilsRef || BackupUtilsRef.esMapaProgresoCurriculoValido(v), state.curriculumProgress, 'el seguimiento curricular');
+            const curriculumFrameworks = leerClaveStorage('edupaje_curriculum_frameworks', (v) => !BackupUtilsRef || typeof BackupUtilsRef.esMapaMarcosCurricularesValido !== 'function' || BackupUtilsRef.esMapaMarcosCurricularesValido(v), state.curriculumFrameworks, 'los marcos curriculares');
+            const currNorm = normalizarSeccionesCurriculo({ curriculumLibrary, curriculumAssignments, curriculumProgress, curriculumFrameworks });
+            state.curriculumLibrary = currNorm.curriculumLibrary;
+            state.curriculumAssignments = currNorm.curriculumAssignments;
+            state.curriculumProgress = currNorm.curriculumProgress;
+            state.curriculumFrameworks = currNorm.curriculumFrameworks || {};
 
             const notificacionesGuardadas = leerClaveStorage('edupaje_notified_sessions', esObjetoPlano, notificacionesPrevias, 'las sesiones notificadas');
             state.notifiedSessions = (notificacionesGuardadas && notificacionesGuardadas.date === todayKey && esObjetoPlano(notificacionesGuardadas.keys))
@@ -3216,7 +3625,11 @@
                 calendarEvents: state.calendarEvents,
                 gradeConfigs: state.gradeConfigs || {},
                 gradeActivities: state.gradeActivities || [],
-                gradeValues: state.gradeValues || {}
+                gradeValues: state.gradeValues || {},
+                curriculumLibrary: state.curriculumLibrary || {},
+                curriculumAssignments: state.curriculumAssignments || {},
+                curriculumProgress: state.curriculumProgress || {},
+                curriculumFrameworks: state.curriculumFrameworks || {}
             };
         }
 
@@ -3252,6 +3665,13 @@
             const rosters = clonarEstadoJSON(datos?.rosters, {});
             migrateAllRostersData(rosters);
             const cal = normalizarSeccionesCalificaciones(datos || {});
+            const curr = (BackupUtilsRef && typeof BackupUtilsRef.normalizarSeccionesCurriculo === 'function')
+                ? BackupUtilsRef.normalizarSeccionesCurriculo(datos || {})
+                : {
+                    curriculumLibrary: esObjetoPlano(datos?.curriculumLibrary) ? datos.curriculumLibrary : {},
+                    curriculumAssignments: esObjetoPlano(datos?.curriculumAssignments) ? datos.curriculumAssignments : {},
+                    curriculumProgress: esObjetoPlano(datos?.curriculumProgress) ? datos.curriculumProgress : {}
+                };
             const schedule = clonarEstadoJSON(datos?.schedule, []);
             const estadoTmp = {
                 gradeConfigs: clonarEstadoJSON(cal.gradeConfigs, {}),
@@ -3284,6 +3704,10 @@
                 gradeConfigs: saneado.gradeConfigs || {},
                 gradeActivities: saneado.gradeActivities || [],
                 gradeValues: saneado.gradeValues || {},
+                curriculumLibrary: curr.curriculumLibrary || {},
+                curriculumAssignments: curr.curriculumAssignments || {},
+                curriculumProgress: curr.curriculumProgress || {},
+                curriculumFrameworks: curr.curriculumFrameworks || {},
                 settings: opciones.settings || clonarEstadoJSON(estadoBase.settings, { ...DEFAULT_SETTINGS }),
                 overrides: clonarEstadoJSON(estadoBase.overrides, {}),
                 overridesDate: typeof estadoBase.overridesDate === 'string' ? estadoBase.overridesDate : getTodayDateKey(),
@@ -3303,6 +3727,10 @@
             state.gradeConfigs = estadoRestaurado.gradeConfigs;
             state.gradeActivities = estadoRestaurado.gradeActivities;
             state.gradeValues = estadoRestaurado.gradeValues;
+            state.curriculumLibrary = estadoRestaurado.curriculumLibrary || {};
+            state.curriculumAssignments = estadoRestaurado.curriculumAssignments || {};
+            state.curriculumProgress = estadoRestaurado.curriculumProgress || {};
+            state.curriculumFrameworks = estadoRestaurado.curriculumFrameworks || {};
             state.settings = estadoRestaurado.settings;
             state.groupsSubView = estadoRestaurado.groupsSubView;
         }
@@ -3377,7 +3805,7 @@
                     if (motivo) throw new Error(motivo);
                     datos = preparada.datos;
                     const resumen = describirCopiaSeguridad(datos);
-                    if (!confirm(`La copia contiene ${resumen}. Al restaurar se sustituirán horario, recordatorios, tareas pendientes, diarios, grupos, citas, calendario y calificaciones actuales. ¿Continuar?`)) {
+                    if (!confirm(`La copia contiene ${resumen}. Al restaurar se sustituirán horario, recordatorios, tareas pendientes, diarios, grupos, citas, calendario, calificaciones y currículo actuales. ¿Continuar?`)) {
                         showToast('Importación cancelada; no se han modificado los datos');
                         return;
                     }
@@ -3482,28 +3910,56 @@
             updateUI(true);
         }
 
+        function toggleMoreViewsMenu(forceOpen) {
+            const menu = document.getElementById('more-views-menu');
+            const btn = document.getElementById('btn-view-more');
+            if (!menu) return;
+            const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !nextOpen);
+            if (btn) btn.setAttribute('aria-expanded', String(nextOpen));
+            state.moreViewsMenuOpen = nextOpen;
+        }
+
+        function selectMoreView(view) {
+            toggleMoreViewsMenu(false);
+            setLayoutView(view);
+        }
+
         function setLayoutView(view, shouldUpdate = true) {
             state.layoutView = view;
             const btnDay = document.getElementById('btn-view-day');
             const btnWeek = document.getElementById('btn-view-week');
             const btnCalendar = document.getElementById('btn-view-calendar');
             const btnGroups = document.getElementById('btn-view-groups');
+            const btnCurriculum = document.getElementById('btn-view-curriculum');
+            const btnMore = document.getElementById('btn-view-more');
+            const btnMoreWeek = document.getElementById('btn-view-more-week');
+            const btnMoreCurriculum = document.getElementById('btn-view-more-curriculum');
             const dayControlsBar = document.getElementById('day-controls-bar');
             const dayNav = document.getElementById('day-selector-nav');
             const scheduleContainer = document.getElementById('schedule-container');
             const weekGridContainer = document.getElementById('week-grid-container');
             const calApptsContainer = document.getElementById('calendar-appointments-container');
             const groupsContainer = document.getElementById('groups-roster-container');
+            const curriculumContainer = document.getElementById('curriculum-container');
 
             const activeMobileClass = 'flex-1 md:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all flex items-center justify-center gap-1.5';
             const inactiveMobileClass = 'flex-1 md:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5';
             const activeWeekClass = 'hidden md:flex px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all items-center justify-center gap-1.5';
             const inactiveWeekClass = 'hidden md:flex px-3 py-1.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all items-center justify-center gap-1.5';
+            const activeMoreClass = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-all flex items-center justify-center gap-1.5';
+            const inactiveMoreClass = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5';
+            const activeMoreItemClass = 'w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-colors';
+            const inactiveMoreItemClass = 'w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-[#191D24] transition-colors';
 
             if (btnDay) btnDay.className = view === 'day' ? activeMobileClass : inactiveMobileClass;
             if (btnWeek) btnWeek.className = view === 'week' ? activeWeekClass : inactiveWeekClass;
             if (btnCalendar) btnCalendar.className = view === 'calendar' ? activeMobileClass : inactiveMobileClass;
             if (btnGroups) btnGroups.className = view === 'groups' ? activeMobileClass : inactiveMobileClass;
+            if (btnCurriculum) btnCurriculum.className = view === 'curriculum' ? activeWeekClass : inactiveWeekClass;
+            if (btnMore) btnMore.className = (view === 'week' || view === 'curriculum') ? activeMoreClass : inactiveMoreClass;
+            if (btnMoreWeek) btnMoreWeek.className = view === 'week' ? activeMoreItemClass : inactiveMoreItemClass;
+            if (btnMoreCurriculum) btnMoreCurriculum.className = view === 'curriculum' ? activeMoreItemClass : inactiveMoreItemClass;
 
             scheduleContainer.classList.add('hidden');
             weekGridContainer.classList.add('hidden');
@@ -3514,10 +3970,15 @@
                 groupsContainer.classList.add('hidden');
                 groupsContainer.classList.remove('flex');
             }
+            if (curriculumContainer) {
+                curriculumContainer.classList.add('hidden');
+                curriculumContainer.classList.remove('flex');
+            }
 
             if (view === 'week') {
                 if (dayControlsBar) dayControlsBar.classList.remove('hidden');
-                if (dayNav) dayNav.classList.add('md:invisible');
+                // En móvil se oculta el selector de día (la semana ya muestra Lun-Vie); en escritorio se mantiene invisible para conservar el espacio.
+                if (dayNav) { dayNav.classList.add('hidden'); dayNav.classList.add('md:grid'); dayNav.classList.add('md:invisible'); }
                 weekGridContainer.classList.remove('hidden');
                 weekGridContainer.classList.add('grid');
             } else if (view === 'calendar') {
@@ -3535,11 +3996,19 @@
                     groupsContainer.classList.add('flex');
                 }
                 renderGroupsView();
+            } else if (view === 'curriculum') {
+                if (dayControlsBar) dayControlsBar.classList.add('hidden');
+                if (curriculumContainer) {
+                    curriculumContainer.classList.remove('hidden');
+                    curriculumContainer.classList.add('flex');
+                }
+                renderCurriculumView();
             } else {
                 if (dayControlsBar) dayControlsBar.classList.remove('hidden');
-                if (dayNav) dayNav.classList.remove('md:invisible');
+                if (dayNav) dayNav.classList.remove('hidden', 'md:grid', 'md:invisible');
                 scheduleContainer.classList.remove('hidden');
             }
+            toggleMoreViewsMenu(false);
             if (shouldUpdate) updateUI(true);
         }
 
@@ -5148,7 +5617,7 @@
                 const data = preparada.datos;
                 const resumen = describirCopiaSeguridad(data);
                 const fechaCopia = data.syncedAt ? ` (copia del ${String(data.syncedAt).slice(0, 10)})` : '';
-                if (!confirm(`La copia de Google Drive contiene ${resumen}${fechaCopia}. Al restaurar se sustituirán horario, recordatorios, tareas pendientes, diarios, grupos, citas, calendario y calificaciones actuales. ¿Continuar?`)) {
+                if (!confirm(`La copia de Google Drive contiene ${resumen}${fechaCopia}. Al restaurar se sustituirán horario, recordatorios, tareas pendientes, diarios, grupos, citas, calendario, calificaciones y currículo actuales. ¿Continuar?`)) {
                     showToast('Descarga cancelada; no se han modificado los datos');
                     return;
                 }

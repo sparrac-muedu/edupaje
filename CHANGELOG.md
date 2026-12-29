@@ -1,7 +1,10 @@
 # Historial de versiones
 
-## [Unreleased]
-
+- **v2.49:**
+  - **Currículo:** nueva pestaña para importar currículos LOMLOE desde JSON local (currículo de materia/CCAA y marco estatal opcional), consultarlos por grupo y registrar seguimiento manual por criterio y saber básico (no iniciado/en proceso/trabajado). En escritorio se abre desde la barra de pestañas y en pantallas estrechas desde «Más vistas» (`⋯`).
+  - **Semana y Currículo en pantallas estrechas:** la barra principal mantiene *Jornada*, *Agenda* y *Grupos* y añade el botón «Más vistas» (`⋯`) con acceso a *Semana* y *Currículo*, sin sobrecargar la navegación. En *Semana* sobre pantalla estrecha se oculta el selector de día (la vista ya muestra toda la semana) conservando la navegación entre semanas y «Hoy». En escritorio la barra no cambia.
+  - **Estilos propios en fichero independiente:** las reglas CSS que estaban integradas en `index.html` se extraen a `styles.css`, cargado después de `tailwind.css` y precacheado por el service worker para funcionar sin conexión, sin cambios visuales.
+  - **Copias y sincronización:** la biblioteca curricular importada, los marcos estatales, la asignación por grupo y el seguimiento curricular se incluyen en las copias JSON y en la sincronización con Drive como secciones opcionales compatibles con copias anteriores.
 - **v2.48:**
   - **Tailwind CSS sin runtime en el navegador:** la hoja de estilos se sirve como CSS generado (`tailwind.css`) precacheado por el service worker. La fuente y la configuración de compilación pasan a `tools/tailwind/` y se documenta el comando de regeneración. Se corrige la referencia de caché del service worker al nombre real del CSS.
   - **Restaurar horario de ejemplo:** la acción se ha movido al modal de Horario, pide confirmación antes de aplicarse y solo restablece el horario y sus modificaciones temporales (no cambia el resto de ajustes).
