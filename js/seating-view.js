@@ -95,6 +95,283 @@
             return `${tokens[tokens.length - 1]}, ${tokens[0][0].toUpperCase()}.`;
         }
 
+        function sanitizarNombreArchivoPlano(valor) {
+            return String(valor || '')
+                .trim()
+                .toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, '_')
+                .replace(/^_+|_+$/g, '') || 'grupo';
+        }
+
+        function nombreArchivoPlano(groupKey, extension) {
+            const roster = state.rosters && state.rosters[groupKey];
+            const etiqueta = sanitizarNombreArchivoPlano((roster && roster.label) || groupKey || 'grupo');
+            return `edupaje_plano_${etiqueta}_${getTodayDateKey()}_${getExportTime()}.${extension}`;
+        }
+
+        function normalizarNombreAlumnoSeating(nombre) {
+            return String(nombre || '')
+                .trim()
+                .toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/\s+/g, ' ');
+        }
+
+        function toggleSeatingActionsMenu(btn, forceState) {
+            const container = btn ? btn.closest('[data-seating-actions]') : document.querySelector('[data-seating-actions]');
+            if (!container) return;
+            const menu = container.querySelector('[data-seating-actions-menu]');
+            const toggleBtn = container.querySelector('[data-seating-actions-btn]');
+            if (!menu || !toggleBtn) return;
+            const willShow = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !willShow);
+            toggleBtn.setAttribute('aria-expanded', String(willShow));
+        }
+
+        function cerrarSeatingActionsMenu() {
+            document.querySelectorAll('[data-seating-actions-menu]').forEach(menu => menu.classList.add('hidden'));
+            document.querySelectorAll('[data-seating-actions-btn]').forEach(btn => btn.setAttribute('aria-expanded', 'false'));
+        }
+
+        function buildSeatingExportPayload(groupKey) {
+            const roster = state.rosters && state.rosters[groupKey];
+            const seating = ensureSeatingData(groupKey);
+            if (!roster || !seating) return null;
+            const seats = {};
+            Object.keys(seating.seats || {}).sort().forEach(clave => {
+                const studentId = seating.seats[clave];
+                const stu = obtenerAlumnoSeating(roster, studentId);
+                if (!stu) return;
+                seats[clave] = { id: stu.id, name: stu.name || '' };
+            });
+            return {
+                format: 'edupaje-seating-v1',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                groupKey,
+                groupLabel: roster.label || groupKey,
+                rows: seating.rows,
+                cols: seating.cols,
+                flip: seating.flip === true,
+                blocked: [...(seating.blocked || [])].sort(),
+                seats
+            };
+        }
+
+        function escaparCSVPlano(valor) {
+            const texto = String(valor ?? '');
+            if (/[;"\n\r]/.test(texto)) return `"${texto.replace(/"/g, '""')}"`;
+            return texto;
+        }
+
+        function obtenerOrdenSeatingVisual(seating) {
+            const filas = Array.from({ length: seating.rows }, (_, i) => i);
+            const columnas = Array.from({ length: seating.cols }, (_, i) => i);
+            if (seating.flip) {
+                filas.reverse();
+                columnas.reverse();
+            }
+            return { filas, columnas };
+        }
+
+        function seatingToCSVMatrix(groupKey) {
+            const roster = state.rosters && state.rosters[groupKey];
+            const seating = ensureSeatingData(groupKey);
+            if (!roster || !seating) return '\uFEFF';
+            const { filas, columnas } = obtenerOrdenSeatingVisual(seating);
+            const lineas = [];
+            lineas.push(['Pizarra', seating.flip ? 'Abajo (vista invertida)' : 'Arriba (vista normal)'].map(escaparCSVPlano).join(';'));
+            lineas.push(['Fila / Puesto', ...columnas.map(c => `Puesto ${c + 1}`)].map(escaparCSVPlano).join(';'));
+            filas.forEach(r => {
+                const fila = [`Fila ${r + 1}`];
+                columnas.forEach(c => {
+                    const clave = seatingCellKey(r, c);
+                    if ((seating.blocked || []).includes(clave)) {
+                        fila.push('PASILLO');
+                        return;
+                    }
+                    const studentId = seating.seats && seating.seats[clave];
+                    const stu = studentId ? obtenerAlumnoSeating(roster, studentId) : null;
+                    fila.push(stu ? (stu.name || '') : 'LIBRE');
+                });
+                lineas.push(fila.map(escaparCSVPlano).join(';'));
+            });
+            return '\uFEFF' + lineas.join('\r\n');
+        }
+
+        function seatingToPlainText(groupKey) {
+            const roster = state.rosters && state.rosters[groupKey];
+            const seating = ensureSeatingData(groupKey);
+            if (!roster || !seating) return '';
+            const { filas, columnas } = obtenerOrdenSeatingVisual(seating);
+            const lineas = [];
+            lineas.push(`Plano del aula · ${roster.label || groupKey}`);
+            lineas.push(`Pizarra: ${seating.flip ? 'abajo (vista invertida)' : 'arriba (vista normal)'}`);
+            lineas.push('');
+            filas.forEach(r => {
+                const celdas = columnas.map(c => {
+                    const clave = seatingCellKey(r, c);
+                    if ((seating.blocked || []).includes(clave)) return 'PASILLO';
+                    const studentId = seating.seats && seating.seats[clave];
+                    const stu = studentId ? obtenerAlumnoSeating(roster, studentId) : null;
+                    return stu ? (stu.name || 'Alumno') : 'LIBRE';
+                });
+                lineas.push(`Fila ${r + 1}: ${celdas.join(' | ')}`);
+            });
+            const sinAsignar = obtenerAlumnosSinAsignarSeating(roster);
+            lineas.push('');
+            lineas.push(`Sin asignar (${sinAsignar.length}): ${sinAsignar.length ? sinAsignar.map(s => s.name || 'Alumno').join(', ') : 'ninguno'}`);
+            return lineas.join('\n');
+        }
+
+        function exportarPlanoJSON() {
+            cerrarSeatingActionsMenu();
+            const groupKey = state.selectedGroupViewKey;
+            const payload = buildSeatingExportPayload(groupKey);
+            if (!payload) { showToast('No hay un grupo activo para exportar'); return; }
+            triggerDownload(JSON.stringify(payload, null, 2), nombreArchivoPlano(groupKey, 'json'), 'application/json');
+            showToast('Plano exportado a JSON');
+        }
+
+        function exportarPlanoCSV() {
+            cerrarSeatingActionsMenu();
+            const groupKey = state.selectedGroupViewKey;
+            if (!groupKey || !state.rosters[groupKey]) { showToast('No hay un grupo activo para exportar'); return; }
+            const csv = seatingToCSVMatrix(groupKey);
+            triggerDownload(csv, nombreArchivoPlano(groupKey, 'csv'), 'text/csv;charset=utf-8;');
+            showToast('Plano exportado a CSV (Excel)');
+        }
+
+        async function copiarPlanoTexto() {
+            cerrarSeatingActionsMenu();
+            const groupKey = state.selectedGroupViewKey;
+            const texto = seatingToPlainText(groupKey);
+            if (!texto) { showToast('No hay un grupo activo para copiar'); return; }
+            const ok = await copiarAlPortapapeles(texto);
+            showToast(ok ? 'Plano copiado al portapapeles' : 'No se pudo copiar el plano');
+        }
+
+        function imprimirPlano() {
+            cerrarSeatingActionsMenu();
+            renderSeatingView();
+            window.print();
+        }
+
+        function solicitarImportacionPlano(btn) {
+            cerrarSeatingActionsMenu();
+            const container = btn ? btn.closest('[data-seating-actions]') : document.querySelector('[data-seating-actions]');
+            const input = container ? container.querySelector('[data-seating-import-input]') : null;
+            if (input) input.click();
+        }
+
+        async function importarPlanoJSON(event) {
+            const input = event && event.target;
+            const file = input && input.files && input.files[0];
+            if (input) input.value = '';
+            cerrarSeatingActionsMenu();
+            if (!file) return;
+            const groupKey = state.selectedGroupViewKey;
+            const roster = state.rosters && state.rosters[groupKey];
+            const seating = ensureSeatingData(groupKey);
+            if (!roster || !seating) { showToast('No hay un grupo activo para importar'); return; }
+
+            let datos;
+            try {
+                datos = JSON.parse(await file.text());
+            } catch (e) {
+                showToast('El archivo no es un JSON válido');
+                return;
+            }
+
+            const origen = (datos && typeof datos === 'object' && !Array.isArray(datos)) ? datos : null;
+            const plano = (origen && origen.seating && typeof origen.seating === 'object' && !Array.isArray(origen.seating)) ? origen.seating : origen;
+            if (!plano || typeof plano !== 'object' || Array.isArray(plano)) {
+                showToast('El archivo no contiene un plano válido');
+                return;
+            }
+            const parecePlano = origen?.format === 'edupaje-seating-v1'
+                || plano.rows !== undefined || plano.cols !== undefined || plano.seats !== undefined || plano.blocked !== undefined || plano.aisles !== undefined;
+            if (!parecePlano) {
+                showToast('El archivo no parece un plano de aula de EduPaje');
+                return;
+            }
+
+            const confirmado = await showConfirmModal({
+                title: 'Importar plano del aula',
+                message: `Se sustituirá la distribución actual de «${roster.label || groupKey}» por la del archivo. Los alumnos que no existan en este grupo quedarán sin asignar.`,
+                confirmText: 'Importar plano',
+                cancelText: 'Cancelar',
+                tone: 'warning'
+            });
+            if (!confirmado) return;
+
+            const rows = clampSeatingDimension(plano.rows, 1, SEATING_MAX_ROWS, seating.rows);
+            const cols = clampSeatingDimension(plano.cols, 1, SEATING_MAX_COLS, seating.cols);
+            const blockedRaw = Array.isArray(plano.blocked) ? plano.blocked : (Array.isArray(plano.aisles) ? plano.aisles : []);
+            const blocked = [...new Set(blockedRaw.filter(clave => esClaveCeldaSeatingValida(clave, rows, cols)))];
+            const blockedSet = new Set(blocked);
+
+            const alumnosPorId = new Map();
+            const alumnosPorNombre = new Map();
+            (roster.students || []).forEach(stu => {
+                if (stu && stu.id) alumnosPorId.set(stu.id, stu.id);
+                const nombreNorm = normalizarNombreAlumnoSeating(stu && stu.name);
+                if (nombreNorm && !alumnosPorNombre.has(nombreNorm)) alumnosPorNombre.set(nombreNorm, stu.id);
+            });
+
+            const seatsRaw = (plano.seats && typeof plano.seats === 'object' && !Array.isArray(plano.seats)) ? plano.seats : {};
+            const seats = {};
+            const asignados = new Set();
+            let omitidos = 0;
+
+            Object.keys(seatsRaw).forEach(clave => {
+                if (!esClaveCeldaSeatingValida(clave, rows, cols) || blockedSet.has(clave)) {
+                    omitidos++;
+                    return;
+                }
+                const valor = seatsRaw[clave];
+                let studentId = '';
+                let nombre = '';
+                if (typeof valor === 'string') {
+                    studentId = valor;
+                } else if (valor && typeof valor === 'object' && !Array.isArray(valor)) {
+                    studentId = String(valor.id || '');
+                    nombre = String(valor.name || '');
+                }
+                let idResuelto = studentId && alumnosPorId.has(studentId) ? studentId : '';
+                if (!idResuelto && nombre) {
+                    const porNombre = alumnosPorNombre.get(normalizarNombreAlumnoSeating(nombre));
+                    if (porNombre) idResuelto = porNombre;
+                }
+                if (!idResuelto || asignados.has(idResuelto)) {
+                    omitidos++;
+                    return;
+                }
+                seats[clave] = idResuelto;
+                asignados.add(idResuelto);
+            });
+
+            roster.seating = {
+                rows,
+                cols,
+                flip: plano.flip === true,
+                blocked,
+                seats
+            };
+            sanitizarSeating(groupKey);
+            seatingSelection = null;
+            saveToStorage();
+            renderSeatingView();
+
+            const totalAsignados = Object.keys(roster.seating.seats || {}).length;
+            const sinAsignar = Math.max(0, (roster.students || []).length - totalAsignados);
+            const partes = [`${totalAsignados} alumno(s) colocado(s)`];
+            if (sinAsignar > 0) partes.push(`${sinAsignar} sin asignar`);
+            if (omitidos > 0) partes.push(`${omitidos} posición(es) omitida(s)`);
+            showToast(`Plano importado: ${partes.join(', ')}`);
+        }
+
         function descripcionSeleccionSeating(groupKey) {
             if (!seatingSelection) return '';
             const roster = state.rosters && state.rosters[groupKey];
@@ -113,8 +390,8 @@
 
         function renderSeatingBarraPizarra(seating, botonBase, botonInactivo) {
             return `
-                <div class="flex justify-center">
-                    <button type="button" onclick="flipSeatingPizarra()" title="Alternar posición de la pizarra" aria-label="Alternar posición de la pizarra" class="${botonBase} ${botonInactivo} tracking-[0.15em]">
+                <div class="flex justify-center print:hidden">
+                    <button type="button" onclick="flipSeatingPizarra()" aria-pressed="${seating.flip ? 'true' : 'false'}" title="Alternar posición de la pizarra" aria-label="Alternar posición de la pizarra" class="${botonBase} ${botonInactivo} tracking-[0.15em]">
                         <span>PIZARRA</span>
                         <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
                     </button>
@@ -132,7 +409,7 @@
 
             if (bloqueada) {
                 return `
-                    <button type="button" onclick="tapSeatingCell(${valorJSParaAtributo(clave)})" title="Pasillo · toca para quitar" aria-label="Pasillo, fila ${fila + 1}, puesto ${columna + 1}" class="${base} border-dashed border-[#CBD5E1] dark:border-[#2B303A] bg-[#F1F5F9]/60 dark:bg-[#0B0E13] text-slate-400 dark:text-gray-600 hover:border-amber-400 cursor-pointer">
+                    <button type="button" onclick="tapSeatingCell(${valorJSParaAtributo(clave)})" title="Pasillo · toca para quitar" aria-label="Pasillo, fila ${fila + 1}, puesto ${columna + 1}" class="${base} border-dotted border-slate-300 dark:border-slate-500 bg-slate-100/80 dark:bg-slate-800/50 text-slate-500 dark:text-slate-200 hover:border-amber-400 dark:hover:border-amber-400 cursor-pointer">
                         <span class="text-[9px] font-semibold uppercase tracking-wider">Pasillo</span>
                     </button>
                 `;
@@ -155,7 +432,7 @@
                     : 'border-dashed border-[#CBD5E1] dark:border-[#2B303A] text-slate-400 dark:text-gray-500 hover:border-[#3B82F6]');
             return `
                 <button type="button" onclick="tapSeatingCell(${valorJSParaAtributo(clave)})" title="${seatingAisleMode ? 'Marcar como pasillo' : 'Pupitre libre'}" aria-label="Pupitre libre, fila ${fila + 1}, puesto ${columna + 1}" class="${base} ${estiloLibre} cursor-pointer">
-                    <span class="text-[10px] font-semibold">${seatingAisleMode ? '+ Pasillo' : 'Libre'}</span>
+                    <span class="text-[11px] font-semibold">${seatingAisleMode ? '+ Pasillo' : 'Libre'}</span>
                 </button>
             `;
         }
@@ -167,6 +444,7 @@
             if (seatingActiveGroupKey !== groupKey) {
                 seatingActiveGroupKey = groupKey;
                 seatingSelection = null;
+                cerrarSeatingActionsMenu();
             }
             if (seatingSelection && seatingSelection.kind === 'seat' && !esClaveCeldaSeatingValida(seatingSelection.key, seating.rows, seating.cols)) {
                 seatingSelection = null;
@@ -178,29 +456,42 @@
             const sinAsignar = obtenerAlumnosSinAsignarSeating(roster);
             const celdasUtiles = seating.rows * seating.cols - seating.blocked.length;
             const asignados = Object.keys(seating.seats).length;
-            const botonBase = 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-all inline-flex items-center gap-1.5';
-            const botonInactivo = 'bg-[#F8FAFC] dark:bg-[#090A0C] border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-300 hover:text-[#0F172A] dark:hover:text-white';
+            const botonBase = 'p-2 sm:px-2.5 sm:py-1.5 rounded-xl text-xs font-semibold border transition-colors inline-flex items-center gap-1.5';
+            const botonInactivo = 'bg-[#F8FAFC] dark:bg-[#181B22] border-[#E2E8F0] dark:border-[#262B36] text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white';
 
-            let estadoTexto = 'Toca dos pupitres (o un alumno de «Sin asignar») para intercambiarlos.';
+            let estadoModo = '';
+            let estadoDetalle = '';
             let estadoClase = 'text-[#475569] dark:text-gray-400';
+            let estadoModoClase = 'text-[#475569] dark:text-gray-300';
             if (seatingConsultMode) {
-                estadoTexto = 'Modo consulta: toca un pupitre o un alumno para abrir su ficha.';
+                estadoModo = 'Modo consulta:';
+                estadoDetalle = 'toca un pupitre o alumno para ver su ficha.';
                 estadoClase = 'text-emerald-700 dark:text-emerald-300';
+                estadoModoClase = 'text-emerald-800 dark:text-emerald-200';
             } else if (seatingAisleMode) {
-                estadoTexto = 'Marcar pasillos: toca una celda para añadir o quitar un pasillo. Si estaba ocupada, el alumno vuelve a «Sin asignar».';
+                estadoModo = 'Modo pasillos:';
+                estadoDetalle = 'toca una celda para marcarla o desmarcarla como pasillo.';
                 estadoClase = 'text-amber-700 dark:text-amber-300';
-            } else if (seatingSelection) {
-                estadoTexto = `Seleccionado: <strong>${escapeHTML(descripcionSeleccionSeating(groupKey))}</strong> · toca otro destino para intercambiar.`;
+                estadoModoClase = 'text-amber-800 dark:text-amber-200';
+            } else {
+                estadoModo = 'Modo edición:';
+                estadoDetalle = 'toca dos pupitres (o un alumno de «Sin asignar») para moverlos.';
                 estadoClase = 'text-[#2563EB] dark:text-[#60A5FA]';
+                estadoModoClase = 'text-[#1D4ED8] dark:text-[#93C5FD]';
+            }
+
+            const indicesColumnas = Array.from({ length: seating.cols }, (_, c) => c);
+            const indicesFilas = Array.from({ length: seating.rows }, (_, r) => r);
+            if (seating.flip) {
+                indicesFilas.reverse();
+                indicesColumnas.reverse();
             }
 
             const cabeceraColumnas = `<span class="w-5 shrink-0"></span>`
-                + Array.from({ length: seating.cols }, (_, c) => `<span class="text-center text-[10px] font-semibold text-[#64748B] dark:text-gray-500">P${c + 1}</span>`).join('');
-            const indicesFilas = Array.from({ length: seating.rows }, (_, r) => r);
-            if (seating.flip) indicesFilas.reverse();
+                + indicesColumnas.map(c => `<span class="text-center text-[10px] font-semibold text-[#64748B] dark:text-gray-500">P${c + 1}</span>`).join('');
 
             const filasHtml = indicesFilas.map(r => {
-                const celdas = Array.from({ length: seating.cols }, (_, c) => renderSeatingCeldaHTML(groupKey, seating, r, c)).join('');
+                const celdas = indicesColumnas.map(c => renderSeatingCeldaHTML(groupKey, seating, r, c)).join('');
                 return `
                     <div class="flex items-stretch gap-1.5">
                         <span class="w-5 shrink-0 flex items-center justify-center text-[10px] font-bold text-[#64748B] dark:text-gray-500">${r + 1}</span>
@@ -208,6 +499,7 @@
                     </div>
                 `;
             }).join('');
+
             const pizarraHtml = renderSeatingBarraPizarra(seating, botonBase, botonInactivo);
 
             return `
@@ -220,43 +512,118 @@
                             </h3>
                             <p class="text-[11px] text-[#475569] dark:text-gray-400 mt-0.5">Organiza los pupitres de ${escapeHTML(roster.label || groupKey)} sin modificar las fichas del alumnado.</p>
                         </div>
-                        <span class="text-[11px] font-semibold px-2 py-1 rounded-full bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA]">${asignados}/${celdasUtiles} pupitres · ${sinAsignar.length} sin asignar</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-semibold px-2 py-1 rounded-full bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA]">${asignados}/${celdasUtiles} pupitres · ${sinAsignar.length} sin asignar</span>
+                            <div class="relative print:hidden" data-seating-actions>
+                                <button type="button" data-seating-actions-btn onclick="toggleSeatingActionsMenu(this)" aria-expanded="false" aria-haspopup="true" title="Imprimir o exportar plano" aria-label="Imprimir o exportar plano" class="${botonBase} ${botonInactivo}">
+                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                    <span class="hidden sm:inline">Imprimir / Exportar</span>
+                                    <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+                                </button>
+                                <div data-seating-actions-menu class="hidden absolute right-0 top-full mt-1.5 w-64 bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#262B36] rounded-xl p-1.5 shadow-xl z-30 space-y-0.5">
+                                    <button type="button" onclick="imprimirPlano()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
+                                        <i data-lucide="printer" class="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5"></i>
+                                        <span class="min-w-0">
+                                            <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Imprimir / Guardar PDF</span>
+                                            <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Usa el diálogo de impresión del navegador</span>
+                                        </span>
+                                    </button>
+                                    <div class="my-1 border-t border-[#E2E8F0] dark:border-[#262B36]"></div>
+                                    <button type="button" onclick="exportarPlanoJSON()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
+                                        <i data-lucide="file-json" class="w-4 h-4 text-indigo-500 dark:text-indigo-400 shrink-0 mt-0.5"></i>
+                                        <span class="min-w-0">
+                                            <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Descargar plano (JSON)</span>
+                                            <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Recomendado para importar o guardar una copia fiel</span>
+                                        </span>
+                                    </button>
+                                    <button type="button" onclick="exportarPlanoCSV()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
+                                        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-[#16A34A] dark:text-[#22C55E] shrink-0 mt-0.5"></i>
+                                        <span class="min-w-0">
+                                            <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Descargar plano (CSV Excel)</span>
+                                            <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Matriz del aula con filas, columnas y pasillos</span>
+                                        </span>
+                                    </button>
+                                    <button type="button" onclick="copiarPlanoTexto()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
+                                        <i data-lucide="copy" class="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5"></i>
+                                        <span class="min-w-0">
+                                            <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Copiar como texto</span>
+                                            <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Para pegar en correo, WhatsApp o diario</span>
+                                        </span>
+                                    </button>
+                                    <div class="my-1 border-t border-[#E2E8F0] dark:border-[#262B36]"></div>
+                                    <button type="button" onclick="solicitarImportacionPlano(this)" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
+                                        <i data-lucide="upload" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
+                                        <span class="min-w-0">
+                                            <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Importar plano (JSON)</span>
+                                            <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Sustituye la distribución actual de este grupo</span>
+                                        </span>
+                                    </button>
+                                    <input type="file" data-seating-import-input accept=".json,application/json" class="hidden" onchange="importarPlanoJSON(event)">
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <label class="flex items-center gap-1.5 text-xs font-semibold text-[#475569] dark:text-gray-300">
-                            <span>Filas</span>
-                            <input type="number" min="1" max="${SEATING_MAX_ROWS}" value="${seating.rows}" onchange="setSeatingDimensions(this.value, null)" aria-label="Número de filas" class="w-14 bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
-                        </label>
-                        <label class="flex items-center gap-1.5 text-xs font-semibold text-[#475569] dark:text-gray-300">
-                            <span>Columnas</span>
-                            <input type="number" min="1" max="${SEATING_MAX_COLS}" value="${seating.cols}" onchange="setSeatingDimensions(null, this.value)" aria-label="Número de columnas" class="w-14 bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2 py-1 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
-                        </label>
-                        <button type="button" onclick="autoFillSeatingAlphabetico()" class="${botonBase} bg-[#2563EB] hover:bg-blue-700 border-[#2563EB] text-white">
+                    <div class="flex flex-wrap items-center gap-2 print:hidden">
+                        <div class="flex items-center gap-1.5 ${seatingConsultMode ? 'opacity-60' : ''}">
+                            <span class="text-xs font-semibold text-[#475569] dark:text-gray-300">Filas</span>
+                            <div class="inline-flex items-stretch rounded-xl border overflow-hidden ${seatingConsultMode ? 'border-[#E2E8F0] dark:border-[#262B36] bg-slate-100 dark:bg-[#111317]' : 'border-[#E2E8F0] dark:border-[#262B36] bg-[#F8FAFC] dark:bg-[#181B22]'}">
+                                <button type="button" onclick="adjustSeatingDimension('rows', -1)" ${seatingConsultMode || seating.rows <= 1 ? 'disabled aria-disabled="true"' : ''} aria-label="Reducir filas" title="Reducir filas" class="p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none">
+                                    <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <span class="min-w-8 px-1 inline-flex items-center justify-center text-xs font-semibold tabular-nums border-x border-[#E2E8F0] dark:border-[#262B36] ${seatingConsultMode ? 'text-[#94A3B8] dark:text-gray-500' : 'text-[#0F172A] dark:text-white'}" aria-label="Número de filas">${seating.rows}</span>
+                                <button type="button" onclick="adjustSeatingDimension('rows', 1)" ${seatingConsultMode || seating.rows >= SEATING_MAX_ROWS ? 'disabled aria-disabled="true"' : ''} aria-label="Aumentar filas" title="Aumentar filas" class="p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 ${seatingConsultMode ? 'opacity-60' : ''}">
+                            <span class="text-xs font-semibold text-[#475569] dark:text-gray-300"><span class="sm:hidden">Col.</span><span class="hidden sm:inline">Columnas</span></span>
+                            <div class="inline-flex items-stretch rounded-xl border overflow-hidden ${seatingConsultMode ? 'border-[#E2E8F0] dark:border-[#262B36] bg-slate-100 dark:bg-[#111317]' : 'border-[#E2E8F0] dark:border-[#262B36] bg-[#F8FAFC] dark:bg-[#181B22]'}">
+                                <button type="button" onclick="adjustSeatingDimension('cols', -1)" ${seatingConsultMode || seating.cols <= 1 ? 'disabled aria-disabled="true"' : ''} aria-label="Reducir columnas" title="Reducir columnas" class="p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none">
+                                    <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <span class="min-w-8 px-1 inline-flex items-center justify-center text-xs font-semibold tabular-nums border-x border-[#E2E8F0] dark:border-[#262B36] ${seatingConsultMode ? 'text-[#94A3B8] dark:text-gray-500' : 'text-[#0F172A] dark:text-white'}" aria-label="Número de columnas">${seating.cols}</span>
+                                <button type="button" onclick="adjustSeatingDimension('cols', 1)" ${seatingConsultMode || seating.cols >= SEATING_MAX_COLS ? 'disabled aria-disabled="true"' : ''} aria-label="Aumentar columnas" title="Aumentar columnas" class="p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" onclick="autoFillSeatingAlphabetico()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} title="Rellenar alfabético" aria-label="Rellenar alfabético" class="${botonBase} min-w-10 min-h-10 ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : 'bg-[#2563EB] hover:bg-blue-700 border-[#2563EB] text-white'}">
                             <i data-lucide="arrow-down-a-z" class="w-3.5 h-3.5"></i>
-                            <span>Rellenar alfabético</span>
+                            <span class="hidden sm:inline">Rellenar alfabético</span>
                         </button>
-                        <button type="button" onclick="toggleSeatingPasillos()" class="${botonBase} ${seatingAisleMode ? 'bg-amber-500 border-amber-500 text-white' : botonInactivo}">
+                        <button type="button" onclick="toggleSeatingPasillos()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} aria-pressed="${seatingAisleMode ? 'true' : 'false'}" title="Marcar pasillos" aria-label="Marcar pasillos" class="${botonBase} min-w-10 min-h-10 ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : (seatingAisleMode ? 'bg-amber-500 border-amber-500 text-white' : botonInactivo)}">
                             <i data-lucide="footprints" class="w-3.5 h-3.5"></i>
-                            <span>Marcar pasillos</span>
+                            <span class="hidden sm:inline">Marcar pasillos</span>
                         </button>
-                        <button type="button" onclick="toggleSeatingConsulta()" class="${botonBase} ${seatingConsultMode ? 'bg-[#16A34A] border-[#16A34A] text-white' : botonInactivo}">
-                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                            <span>Modo consulta</span>
-                        </button>
+                        <div class="inline-flex items-stretch rounded-xl border border-[#E2E8F0] dark:border-[#262B36] overflow-hidden shrink-0">
+                            <button type="button" onclick="setSeatingConsultMode(true)" aria-pressed="${seatingConsultMode ? 'true' : 'false'}" title="Modo consulta" aria-label="Modo consulta" class="min-w-10 p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors ${seatingConsultMode ? 'bg-[#2563EB] text-white' : 'bg-[#F8FAFC] dark:bg-[#181B22] text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white'}">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                <span class="hidden sm:inline">Consulta</span>
+                            </button>
+                            <button type="button" onclick="setSeatingConsultMode(false)" aria-pressed="${!seatingConsultMode ? 'true' : 'false'}" title="Modo editar" aria-label="Modo editar" class="min-w-10 p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold border-l border-[#E2E8F0] dark:border-[#262B36] transition-colors ${!seatingConsultMode ? 'bg-[#2563EB] text-white' : 'bg-[#F8FAFC] dark:bg-[#181B22] text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white'}">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                <span class="hidden sm:inline">Editar</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] ${estadoClase}">
-                        <span>${estadoTexto}</span>
+                        <span><strong class="${estadoModoClase}">${estadoModo}</strong> ${estadoDetalle}${seatingSelection ? ` <strong class="${estadoModoClase}">Seleccionado:</strong> ${escapeHTML(descripcionSeleccionSeating(groupKey))}.` : ''}</span>
                         ${seatingSelection ? `<button type="button" onclick="cancelarSeleccionSeating()" class="font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline">Cancelar selección</button>` : ''}
                     </div>
 
                     ${seating.flip ? '' : pizarraHtml}
-                    <div class="overflow-x-auto pb-1">
-                        <div class="min-w-max space-y-1.5">
-                            <div class="grid gap-1.5" style="grid-template-columns: 1.25rem repeat(${seating.cols}, minmax(76px, 1fr));">${cabeceraColumnas}</div>
-                            ${filasHtml}
+                    <div class="relative">
+                        <div class="overflow-x-auto pb-1">
+                            <div class="min-w-max space-y-1.5">
+                                <div class="grid gap-1.5" style="grid-template-columns: 1.25rem repeat(${seating.cols}, minmax(76px, 1fr));">${cabeceraColumnas}</div>
+                                ${filasHtml}
+                            </div>
                         </div>
+                        <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-white dark:from-[#111317] to-transparent sm:hidden"></div>
+                        <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-white dark:from-[#111317] to-transparent sm:hidden"></div>
                     </div>
                     ${seating.flip ? pizarraHtml : ''}
 
@@ -302,11 +669,17 @@
             renderSeatingView();
         }
 
-        function toggleSeatingConsulta() {
-            seatingConsultMode = !seatingConsultMode;
+        function setSeatingConsultMode(activo) {
+            const next = Boolean(activo);
+            if (seatingConsultMode === next) return;
+            seatingConsultMode = next;
             if (seatingConsultMode) seatingAisleMode = false;
             seatingSelection = null;
             renderSeatingView();
+        }
+
+        function toggleSeatingConsulta() {
+            setSeatingConsultMode(!seatingConsultMode);
         }
 
         function toggleSeatingPasillos() {
@@ -339,6 +712,21 @@
             seatingSelection = null;
             saveToStorage();
             renderSeatingView();
+        }
+
+        function adjustSeatingDimension(kind, delta) {
+            if (seatingConsultMode) return;
+            const groupKey = state.selectedGroupViewKey;
+            const seating = ensureSeatingData(groupKey);
+            if (!seating) return;
+            const paso = Number(delta) || 0;
+            if (kind === 'rows') {
+                setSeatingDimensions(seating.rows + paso, null);
+                return;
+            }
+            if (kind === 'cols') {
+                setSeatingDimensions(null, seating.cols + paso);
+            }
         }
 
         function autoFillSeatingAlphabetico() {
@@ -471,7 +859,12 @@
                 showToast(`No hay lista de alumnos para ${session.group}`);
                 return;
             }
-        
+
+            seatingAisleMode = false;
+            seatingSelection = null;
+            seatingConsultMode = Object.keys(ensureSeatingData(groupKey).seats || {}).length > 0;
+            cerrarSeatingActionsMenu();
+
             state.selectedGroupViewKey = groupKey;
             const titleEl = document.getElementById('modal-seating-title');
             if (titleEl) {

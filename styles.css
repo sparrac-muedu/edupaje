@@ -119,3 +119,45 @@ html.dark input[type=range]::-webkit-slider-runnable-track {
         left: anchor(left);
     }
 }
+
+@media print {
+    body > *:not(#modal-seating) {
+        display: none !important;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    #modal-seating {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        padding: 0 !important;
+        background: #fff !important;
+        backdrop-filter: none !important;
+        overflow: visible !important;
+    }
+
+    #modal-seating > div {
+        max-width: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+    }
+
+    #modal-seating .p-4.border-b {
+        display: none !important;
+    }
+
+    #modal-seating-body {
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
+    #modal-seating-body .print\:hidden {
+        display: none !important;
+    }
+}

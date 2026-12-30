@@ -61,3 +61,40 @@ test('normaliza biblioteca y descarta entradas inválidas', () => {
     const lib = CurriculumUtils.normalizarBiblioteca({ [c.id]: c, malo: { id: 'x' } });
     assert.deepEqual(Object.keys(lib), [c.id]);
 });
+
+test('resolverCurriculoSesion prioriza session.curriculumId sobre la asignación del grupo', () => {
+    const biblioteca = {
+        cursoA: { id: 'cursoA', label: 'Materia A' },
+        cursoB: { id: 'cursoB', label: 'Materia B' }
+    };
+    const asignaciones = { '1ºa': 'cursoA' };
+    const sesion = { id: 's1', group: '1º ESO A', curriculumId: 'cursoB' };
+    const r = CurriculumUtils.resolverCurriculoSesion(sesion, biblioteca, asignaciones, () => '1ºa');
+    assert.equal(r.curriculumId, 'cursoB');
+    assert.equal(r.origen, 'session');
+    assert.equal(r.curriculum.label, 'Materia B');
+    assert.equal(r.groupKey, '1ºa');
+});
+
+test('resolverCurriculoSesion usa el currículo del grupo si la sesión no tiene currículoId', () => {
+    const biblioteca = { cursoA: { id: 'cursoA', label: 'Materia A' } };
+    const r = CurriculumUtils.resolverCurriculoSesion({ id: 's1', group: '1º ESO A' }, biblioteca, { '1ºa': 'cursoA' }, () => '1ºa');
+    assert.equal(r.curriculumId, 'cursoA');
+    assert.equal(r.origen, 'group');
+});
+
+test('resolverCurriculoSesion ignora IDs inexistentes sin borrarlos', () => {
+    const biblioteca = { cursoA: { id: 'cursoA', label: 'Materia A' } };
+    const asignaciones = { '1ºa': 'cursoInexistente' };
+    const sesionFallback = { id: 's1', group: '1º ESO A', curriculumId: 'borrado' };
+    const r1 = CurriculumUtils.resolverCurriculoSesion(sesionFallback, { cursoA: biblioteca.cursoA }, { '1ºa': 'cursoA' }, () => '1ºa');
+    assert.equal(r1.curriculumId, 'cursoA');
+    assert.equal(r1.origen, 'group');
+    assert.equal(sesionFallback.curriculumId, 'borrado');
+
+    const r2 = CurriculumUtils.resolverCurriculoSesion(sesionFallback, biblioteca, asignaciones, () => '1ºa');
+    assert.equal(r2.curriculum, null);
+    assert.equal(r2.curriculumId, '');
+    assert.equal(sesionFallback.curriculumId, 'borrado');
+    assert.equal(asignaciones['1ºa'], 'cursoInexistente');
+});

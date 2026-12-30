@@ -352,6 +352,30 @@
         return out;
     }
 
+    function resolverCurriculoSesion(session, curriculumLibrary, curriculumAssignments, resolverGrupoKey) {
+        const sesion = esObjetoPlano(session) ? session : {};
+        const biblioteca = esObjetoPlano(curriculumLibrary) ? curriculumLibrary : {};
+        const asignaciones = esObjetoPlano(curriculumAssignments) ? curriculumAssignments : {};
+
+        let groupKey = '';
+        if (sesion.group && typeof resolverGrupoKey === 'function') {
+            groupKey = texto(resolverGrupoKey(sesion.group)).toLowerCase();
+        }
+        if (!groupKey && sesion.group) groupKey = String(sesion.group).trim().toLowerCase();
+
+        const propioId = texto(sesion.curriculumId);
+        if (propioId && biblioteca[propioId]) {
+            return { curriculumId: propioId, curriculum: biblioteca[propioId], origen: 'session', groupKey };
+        }
+
+        const asignadoId = groupKey ? texto(asignaciones[groupKey]) : '';
+        if (asignadoId && biblioteca[asignadoId]) {
+            return { curriculumId: asignadoId, curriculum: biblioteca[asignadoId], origen: 'group', groupKey };
+        }
+
+        return { curriculumId: '', curriculum: null, origen: '', groupKey };
+    }
+
     function resumenSeguimiento(curriculum, progress) {
         const cur = esObjetoPlano(curriculum) ? curriculum : {};
         const prog = normalizarProgresoCurriculo(progress);
@@ -386,6 +410,7 @@
         importarCurriculoMateria,
         importarMarcoEstatal,
         fusionarMarcoEstatal,
+        resolverCurriculoSesion,
         resumenSeguimiento
     };
 

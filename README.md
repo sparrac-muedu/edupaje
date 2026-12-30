@@ -1,4 +1,4 @@
-# EduPaje (v2.50 PWA)
+# EduPaje (v2.51 PWA)
 
 **EduPaje** es una aplicación web progresiva (PWA) ligera, rápida y *offline-first* diseñada como cuaderno digital todo-en-uno para docentes. Permite gestionar el horario semanal, el calendario escolar, el seguimiento diario del alumnado, la asistencia por grupos y las citas con las familias sin necesidad de servidores externos ni suscripciones.
 
@@ -76,6 +76,7 @@ Cada release publica un único archivo, `edupaje-demo-data.zip`, con un conjunto
   3. **Calificaciones:** Resumen y detalle individual del alumno.
   4. **Citas Familias:** Historial completo de entrevistas vinculadas al alumno con acceso directo para revisar o editar acuerdos.
 - **Buscador y filtros:** Localiza rápidamente alumnos con faltas, notas pendientes o anotaciones recientes.
+- **Plano del aula:** subpestaña «Plano» para organizar pupitres por filas y columnas (intercambio con dos toques, «Sin asignar», rellenado alfabético, pasillos y modo consulta que abre la ficha). Se accede también desde cada clase del horario y permite imprimir/guardar en PDF, exportar (JSON/CSV) o copiar como texto, e importar un JSON del plano.
 - **Integridad de calificaciones:** Al cargar o importar una copia se descartan actividades/configs de grupos inexistentes y notas de actividades borradas; al quitar un alumno o trasladarlo se conserva su historial de notas (con confirmación antes de quitarlo).
 
 ### Currículo LOMLOE
@@ -84,6 +85,7 @@ Cada release publica un único archivo, `edupaje-demo-data.zip`, con un conjunto
 - **Importación desde JSON locales:** admite los archivos de currículo de materia/CCAA del proyecto EDUmind MiClase y, de forma opcional, el marco estatal de competencias clave y descriptores. Los archivos se importan desde tu equipo; EduPaje no incluye ni descarga currículos.
 - **Consulta por grupo:** asigna un currículo importado a cada grupo y consulta *Competencias* (competencias específicas y, si se importó, competencias clave/descriptores como referencia), *Criterios* y *Saberes* (agrupados por bloque), con filtro de texto.
 - **Seguimiento manual:** registra el estado de cada criterio de evaluación y saber básico del grupo (*No iniciado*, *En proceso*, *Trabajado*) con una nota breve opcional, y consulta el resumen en *Seguimiento*.
+- **Vínculo con una sesión de Jornada:** desde el modal «Diario de aula, notas y tareas» puedes desplegar «Currículo vinculado» para elegir un currículo concreto para esa sesión (o usar el asignado al grupo), ver un resumen breve de su progreso y abrirlo en la pestaña *Currículo*. Se guarda como dato opcional `curriculumId` en la sesión, compatible con copias y sincronización anteriores.
 
 ### Privacidad y copias de seguridad
 
