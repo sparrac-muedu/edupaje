@@ -207,21 +207,50 @@
                     </div>
                 </div>
 
-                <div id="day-controls-bar" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+<div id="day-controls-bar" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                     <div class="flex flex-col gap-2 sm:min-w-[290px]">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <button type="button" onclick="changeWeek(-1)" title="Semana anterior" aria-label="Semana anterior" class="shrink-0 p-1.5 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
-                                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
-                            </button>
-                            <div class="flex items-center justify-center gap-1.5 flex-1 min-w-0">
-                                <span id="week-range-label" class="text-[11px] font-semibold text-[#475569] dark:text-gray-400 tabular-nums whitespace-nowrap"></span>
-                                <span id="viewing-date-label" class="hidden truncate px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap"></span>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A]">
+                                <div class="flex items-center gap-0.5 shrink-0">
+                                    <button type="button" onclick="irDiaLectivoAnteriorJornada()" title="Lectivo anterior («)" aria-label="Lectivo anterior" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#475569] dark:text-gray-400 hover:bg-slate-200/60 dark:hover:bg-[#1E222A] hover:text-[#0F172A] dark:hover:text-white transition-colors">
+                                        <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+                                    </button>
+                                    <button type="button" onclick="changeWeek(-1)" title="Semana anterior (‹)" aria-label="Semana anterior" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#475569] dark:text-gray-400 hover:bg-slate-200/60 dark:hover:bg-[#1E222A] hover:text-[#0F172A] dark:hover:text-white transition-colors">
+                                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+
+                                <button type="button"
+    onclick="const p = document.getElementById('schedule-date-picker'); if (p.showPicker) { p.showPicker(); } else { p.click(); }"
+    title="Pulsa para elegir fecha en el calendario"
+    class="relative px-2 py-1 rounded-lg text-xs font-semibold text-[#0F172A] dark:text-white hover:bg-slate-200/50 dark:hover:bg-[#1E222A] transition-colors flex items-center gap-1.5 cursor-pointer min-w-0">
+    <span id="week-range-label" class="hidden"></span>
+    <span id="viewing-date-label" class="truncate"></span>
+    <i data-lucide="calendar" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
+    <input type="date" id="schedule-date-picker"
+        onchange="irAFechaEnJornada(this.value)"
+        aria-label="Elegir fecha"
+        class="sr-only pointer-events-none">
+</button>
+
+                                <div class="flex items-center gap-0.5 shrink-0">
+                                    <button type="button" onclick="changeWeek(1)" title="Semana siguiente (›)" aria-label="Semana siguiente" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#475569] dark:text-gray-400 hover:bg-slate-200/60 dark:hover:bg-[#1E222A] hover:text-[#0F172A] dark:hover:text-white transition-colors">
+                                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                    </button>
+                                    <button type="button" onclick="goToNextSchoolDay()" title="Lectivo siguiente (»)" aria-label="Lectivo siguiente" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#475569] dark:text-gray-400 hover:bg-slate-200/60 dark:hover:bg-[#1E222A] hover:text-[#0F172A] dark:hover:text-white transition-colors">
+                                        <i data-lucide="chevrons-right" class="w-4 h-4"></i>
+                                    </button>
+                                    <span class="w-px h-4 bg-[#E2E8F0] dark:bg-[#1E222A] mx-0.5"></span>
+                                    <button type="button" onclick="goToToday()" title="Ir a hoy" aria-label="Ir a hoy" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#2563EB] dark:text-[#60A5FA] hover:bg-blue-50 dark:hover:bg-blue-950/60 transition-colors">
+                                        <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
                             </div>
-                            <button type="button" onclick="changeWeek(1)" title="Semana siguiente" aria-label="Semana siguiente" class="shrink-0 p-1.5 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
-                                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                            </button>
-                            <button type="button" onclick="goToToday()" title="Ir al día de hoy" class="shrink-0 px-2 py-1.5 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:bg-blue-50 dark:hover:bg-blue-950/50 shadow-2xs transition-colors">Hoy</button>
+
+                            <!-- Estado de día no lectivo (justo debajo del navegador) -->
+                            <div id="schedule-status-banner" class="hidden"></div>
                         </div>
+
                         <nav id="day-selector-nav" class="grid grid-cols-5 gap-1" aria-label="Días de la semana">
                             <button onclick="selectDay('Lun')" data-day="Lun" class="day-tab py-2 px-2.5 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all">Lun</button>
                             <button onclick="selectDay('Mar')" data-day="Mar" class="day-tab py-2 px-2.5 rounded-full text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white shadow-sm transition-all">Mar</button>
@@ -1610,7 +1639,7 @@
     </div>
 
     <script>
-        const APP_VERSION = '2.51';
+        const APP_VERSION = '2.51.4';
     </script>
     <script src="./js/core.js"></script>
     <script src="./js/storage.js"></script>

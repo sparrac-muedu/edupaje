@@ -348,6 +348,13 @@
             return ScheduleUtils.findNextSchoolDay(fromDate, state.calendarEvents || []);
         }
 
+        function moverFechaGrupo(delta) {
+            const base = state.groupsAttendanceDate || getTodayDateKey();
+            const d = new Date(`${base}T00:00:00`);
+            d.setDate(d.getDate() + delta);
+            setGroupsAttendanceDate(toDateKey(d));
+        }
+
         function irProximoDiaLectivo() {
             const base = state.groupsAttendanceDate || getTodayDateKey();
             const d = new Date(`${base}T00:00:00`);
@@ -768,11 +775,11 @@
             if (weekRangeEl) weekRangeEl.textContent = getSelectedWeekRangeLabel();
 
             const viewingDateEl = document.getElementById('viewing-date-label');
-            if (viewingDateEl) {
-                const iso = getDateForSelectedWeekday(state.selectedDay);
-                viewingDateEl.textContent = `Viendo: ${formatViewingDate(iso)}`;
-                viewingDateEl.classList.toggle('hidden', !state.isDemoMode && iso === getTodayDateKey());
-            }
+if (viewingDateEl) {
+    const iso = getDateForSelectedWeekday(state.selectedDay);
+    viewingDateEl.textContent = formatDateWithRelative(iso);
+    viewingDateEl.classList.remove('hidden');
+}
 
 
 
@@ -2310,3 +2317,18 @@
 
 
 
+function formatDateWithRelative(isoDate) {
+    // isoDate en formato 'YYYY-MM-DD'
+    const base = formatViewingDate(isoDate); // tu formato actual ej. "Jue 31 dic"
+    const now = new Date();
+    const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    const todayISO = toISO(now);
+    const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1);
+    const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
+
+    if (isoDate === todayISO) return `Hoy · ${base}`;
+    if (isoDate === toISO(tomorrow)) return `Mañana · ${base}`;
+    if (isoDate === toISO(yesterday)) return `Ayer · ${base}`;
+    return base;
+}

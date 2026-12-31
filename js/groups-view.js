@@ -699,9 +699,11 @@
                 `;
             };
 
+            const isToday = dateIso === todayIso;
+
             const panelList = `
                 <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
-                    <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="flex flex-wrap items-start justify-end sm:justify-between gap-3">
                         <div class="hidden sm:block">
                             <h3 class="text-sm font-bold text-[#0F172A] dark:text-white">${modoSoloListado ? 'Listado del grupo' : 'Listado y control diario'}</h3>
                             <p class="text-[11px] text-[#475569] dark:text-gray-400 mt-0.5">${modoSoloListado ? 'Consulta el alumnado, notas y citas sin registrar asistencia ni positivos.' : 'Pasa lista y registra incidencias del día.'}</p>
@@ -711,18 +713,18 @@
                                 <button type="button" onclick="setGroupsOnlyListing(false)" ${diaNoLectivo && !state.groupsNonLectivoOverride ? 'disabled title="Día no lectivo"' : ''} class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all ${!modoSoloListado ? 'bg-[#2563EB] text-white' : 'text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white disabled:opacity-40'}">Control diario</button>
                                 <button type="button" onclick="setGroupsOnlyListing(true)" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all ${modoSoloListado ? 'bg-[#2563EB] text-white' : 'text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white'}">Solo listado</button>
                             </div>
-                            <button type="button" onclick="openAppointmentModal({ group: ${valorJSParaAtributo(currentGroup.label)} })" title="Nueva cita" aria-label="Nueva cita" class="min-w-8 p-2 sm:px-2.5 sm:py-1.5 justify-center rounded-xl bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/50 text-xs font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-1">
+                            <button type="button" onclick="openAppointmentModal({ group: ${valorJSParaAtributo(currentGroup.label)} })" title="Nueva cita" class="min-w-8 p-2 sm:px-2.5 sm:py-1.5 justify-center rounded-xl bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/50 text-xs font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-1">
                                 <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
                                 <span class="hidden sm:inline">+ Cita</span>
                             </button>
                             ${modoSoloListado ? '' : `
-                                <button type="button" onclick="copyViewAbsences()" title="Copiar ausentes" aria-label="Copiar ausentes" class="min-w-8 p-2 sm:px-2.5 sm:py-1.5 justify-center rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/50 text-xs font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-1">
+                                <button type="button" onclick="copyViewAbsences()" title="Copiar ausentes" class="min-w-8 p-2 sm:px-2.5 sm:py-1.5 justify-center rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/50 text-xs font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-1">
                                     <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                                     <span class="hidden sm:inline">Ausentes</span>
                                 </button>
                             `}
                             <div class="relative">
-                                <button type="button" id="btn-groups-export-menu" onclick="toggleGroupsExportMenu()" aria-expanded="${state.groupsExportMenuOpen ? 'true' : 'false'}" aria-haspopup="true" title="Exportar" aria-label="Exportar" class="min-w-8 p-2 sm:px-2.5 sm:py-1.5 justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/50 text-xs font-semibold text-[#16A34A] dark:text-[#22C55E] flex items-center gap-1">
+                                <button type="button" id="btn-groups-export-menu" onclick="toggleGroupsExportMenu()" class="min-w-8 p-2 sm:px-2.5 sm:py-1.5 justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/50 text-xs font-semibold text-[#16A34A] dark:text-[#22C55E] flex items-center gap-1">
                                     <i data-lucide="download" class="w-3.5 h-3.5"></i>
                                     <span class="hidden sm:inline">Exportar ▾</span>
                                 </button>
@@ -745,7 +747,7 @@
                                         <i data-lucide="file-json" class="w-4 h-4 text-indigo-500 dark:text-indigo-400 shrink-0 mt-0.5"></i>
                                         <span class="min-w-0">
                                             <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Datos del grupo (JSON)</span>
-                                            <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Historial, bitácora y notas del grupo; no incluye fotos ni se reimporta todavía</span>
+                                            <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Historial, bitácora y notas del grupo</span>
                                         </span>
                                     </button>
                                 </div>
@@ -753,38 +755,62 @@
                         </div>
                     </div>
 
-                    ${diaNoLectivo ? `
-                        <div class="flex items-center justify-between gap-2 px-1.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-800 dark:text-amber-200">
-                            <button type="button" onclick="irDiaLectivoAnterior()" title="Día lectivo anterior" aria-label="Día lectivo anterior" class="h-7 px-1.5 shrink-0 inline-flex items-center gap-1 rounded-md hover:bg-amber-500/20 transition-colors">
-                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                                <span class="hidden sm:inline font-medium">Ant. lectivo</span>
+                    <!-- Navegador Unificado de Tiempos -->
+                    <div class="flex items-center justify-between gap-1 px-1.5 py-1 rounded-xl bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A]">
+                        <div class="flex items-center gap-0.5 shrink-0">
+                            <button type="button" onclick="irDiaLectivoAnterior()" title="Lectivo anterior («)" aria-label="Lectivo anterior" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#475569] dark:text-gray-400 hover:bg-slate-200/60 dark:hover:bg-[#1E222A] hover:text-[#0F172A] dark:hover:text-white transition-colors">
+                                <i data-lucide="chevrons-left" class="w-4 h-4"></i>
                             </button>
-                            <span class="truncate text-center font-medium">
-                                <i data-lucide="calendar-off" class="w-3.5 h-3.5 inline-block mr-1 -mt-0.5 opacity-80"></i>${escapeHTML(motivoNoLectivo)} · No lectivo
-                            </span>
-                            <button type="button" onclick="irProximoDiaLectivo()" title="Próximo día lectivo" aria-label="Próximo día lectivo" class="h-7 px-1.5 shrink-0 inline-flex items-center gap-1 rounded-md hover:bg-amber-500/20 transition-colors">
-                                <span class="hidden sm:inline font-medium">Próx. lectivo</span>
+                            <button type="button" onclick="moverFechaGrupo(-1)" title="Día anterior (‹)" aria-label="Día anterior" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#475569] dark:text-gray-400 hover:bg-slate-200/60 dark:hover:bg-[#1E222A] hover:text-[#0F172A] dark:hover:text-white transition-colors">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <button type="button"
+    onclick="const p = this.querySelector('input[type=date]'); if (p && p.showPicker) { p.showPicker(); } else if (p) { p.click(); }"
+    title="Pulsa para elegir fecha en el calendario"
+    class="relative px-2 py-1 rounded-lg text-xs font-semibold text-[#0F172A] dark:text-white hover:bg-slate-200/50 dark:hover:bg-[#1E222A] transition-colors flex items-center gap-1.5 cursor-pointer min-w-0">
+    <span class="truncate">${escapeHTML(formatDateWithRelative(dateIso))}</span>
+    <i data-lucide="calendar" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
+    <input type="date"
+        value="${escapeHTML(dateIso)}"
+        onchange="if (this.value) setGroupsAttendanceDate(this.value)"
+        aria-label="Elegir fecha"
+        class="sr-only pointer-events-none">
+</button>
+
+                        <div class="flex items-center gap-0.5 shrink-0">
+                            <button type="button" onclick="moverFechaGrupo(1)" title="Día siguiente (›)" aria-label="Día siguiente" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#475569] dark:text-gray-400 hover:bg-slate-200/60 dark:hover:bg-[#1E222A] hover:text-[#0F172A] dark:hover:text-white transition-colors">
                                 <i data-lucide="chevron-right" class="w-4 h-4"></i>
                             </button>
+                            <button type="button" onclick="irProximoDiaLectivo()" title="Lectivo siguiente (»)" aria-label="Lectivo siguiente" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#475569] dark:text-gray-400 hover:bg-slate-200/60 dark:hover:bg-[#1E222A] hover:text-[#0F172A] dark:hover:text-white transition-colors">
+                                <i data-lucide="chevrons-right" class="w-4 h-4"></i>
+                            </button>
+                            <span class="w-px h-4 bg-[#E2E8F0] dark:bg-[#1E222A] mx-0.5"></span>
+                            <button type="button" onclick="setGroupsAttendanceDate(getTodayDateKey())" title="Ir a hoy (punto actual)" aria-label="Ir a hoy" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#2563EB] dark:text-[#60A5FA] hover:bg-blue-50 dark:hover:bg-blue-950/60 transition-colors ${isToday ? 'opacity-40' : ''}">
+                                <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
+                            </button>
                         </div>
-                    ` : ''}
+                    </div>
 
-                    ${modoSoloListado ? '' : `
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2">
-                                <label for="groups-attendance-date" class="text-xs font-bold text-[#0F172A] dark:text-white">Control diario:</label>
-                                <input type="date" id="groups-attendance-date" value="${escapeHTML(dateIso)}" onchange="setGroupsAttendanceDate(this.value)" class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-2.5 py-1 text-xs font-medium text-[#0F172A] dark:text-white">
-                                ${dateIso !== hoyLectivoIso ? `<button type="button" onclick="setGroupsAttendanceDate(${valorJSParaAtributo(hoyLectivoIso)})" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline">${hoyLectivoIso === todayIso ? 'Hoy' : 'Próximo día lectivo'}</button>` : ''}
+                    ${diaNoLectivo ? `
+                        <div class="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-medium">
+    <i data-lucide="calendar-off" class="w-4 h-4 shrink-0"></i>
+    <span class="truncate">${escapeHTML(motivoNoLectivo)} · No lectivo</span>
+</div>
+                    ` : `
+                        ${modoSoloListado ? '' : `
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                                <span class="text-[11px] font-bold text-[#0F172A] dark:text-white">Control diario de hoy:</span>
+                                <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                                    <span title="Presentes" class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-[#16A34A] dark:text-[#22C55E]">P: ${countP}</span>
+                                    <span title="Faltas" class="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">F: ${countF}</span>
+                                    <span title="Retrasos" class="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">R: ${countR}</span>
+                                    <span title="Sin deberes" class="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">D: ${countD}</span>
+                                    <span title="Sin material" class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">M: ${countM}</span>
+                                </div>
                             </div>
-
-                            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-                                <span title="Presentes" class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-[#16A34A] dark:text-[#22C55E]">P: ${countP}</span>
-                                <span title="Faltas" class="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">F: ${countF}</span>
-                                <span title="Retrasos" class="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">R: ${countR}</span>
-                                <span title="Sin deberes (independiente)" class="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">D: ${countD}</span>
-                                <span title="Sin material (independiente)" class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">M: ${countM}</span>
-                            </div>
-                        </div>
+                        `}
                     `}
 
                     ${students.length > 0 ? `

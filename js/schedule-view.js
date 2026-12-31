@@ -872,6 +872,11 @@
             const isCurrentWeek = (state.weekOffset || 0) === 0;
             const isViewingToday = isCurrentWeek && viewingDateIso === todayIso;
             const isSelectedDayToday = state.isDemoMode ? true : isViewingToday;
+            
+            const picker = document.getElementById('schedule-date-picker');
+            if (picker) picker.value = viewingDateIso;
+            actualizarBannerNoLectivoJornada(viewingDateIso);
+            
             const viewedDayEvents = (state.calendarEvents || []).filter(ev => ev.date === viewingDateIso);
             const viewedCalEvent = viewedDayEvents[0];
             const viewedHoliday = viewedCalEvent && viewedCalEvent.type === 'holiday' ? viewedCalEvent : null;
@@ -886,27 +891,20 @@
             const tooltipProximoLectivo = tooltipProximoDiaLectivo(fechaProximoLectivo);
             const cuentaSesionesHoy = isSelectedDayToday && !diaNoLectivoEnVista;
 
-            if (diaNoLectivoEnVista) {
-                const reason = viewedHoliday ? viewedHoliday.title : 'Fin de semana';
-                const banner = document.createElement('div');
-                banner.className = 'bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 mb-1';
-                banner.innerHTML = `
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-                            <i data-lucide="calendar-off" class="w-4 h-4"></i>
-                        </div>
-                        <div>
-                            <div class="text-xs font-bold text-rose-800 dark:text-rose-300">Día no lectivo · ${escapeHTML(reason)}</div>
-                            <div class="text-[11px] text-rose-600 dark:text-rose-400/80">${diaReal.esFinDeSemana && hoyNoLectivoEnVista ? 'Mostramos el viernes de esta semana. ' : ''}Consulta tu horario habitual, la Agenda o salta al próximo día lectivo.</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="goToNextSchoolDay()" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121418] border border-rose-200 dark:border-rose-800/50 text-[11px] font-semibold text-rose-700 dark:text-rose-300 shrink-0">Próximo día lectivo</button>
-                        <button onclick="setLayoutView('calendar')" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121418] border border-rose-200 dark:border-rose-800/50 text-[11px] font-semibold text-rose-700 dark:text-rose-300 shrink-0">Agenda</button>
+if (isViewingToday && viewedCalEvent && !diaNoLectivoEnVista) {
+                const infoBanner = document.createElement('div');
+                infoBanner.className = 'bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 mb-1';
+                infoBanner.innerHTML = `
+                    <div class="flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                        <span>Hoy en calendario: ${escapeHTML(viewedDayEvents.map(ev => ev.title).join(' · '))}</span>
                     </div>
                 `;
-                container.appendChild(banner);
-            } else if (isViewingToday && viewedCalEvent) {
+                container.appendChild(infoBanner);
+            }
+            
+            
+if (isViewingToday && viewedCalEvent) {
                 const infoBanner = document.createElement('div');
                 infoBanner.className = 'bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 mb-1';
                 infoBanner.innerHTML = `
@@ -1219,3 +1217,75 @@
                 room: horario.room
             });
         }
+
+function actualizarBannerNoLectivoJornada(dateKey) {
+    const banner = document.getElementById('schedule-status-banner');
+    if (!banner) return;
+
+    const d = new Date(dateKey + 'T12:00:00');
+    const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+
+    const events = Array.isArray(state.calendarEvents) ? state.calendarEvents : [];
+    const holidayEvent = events.find(ev => ev.date === dateKey && ev.type === 'holiday');
+
+    if (!holidayEvent && !isWeekend) {
+        banner.className = 'hidden';
+        banner.innerHTML = '';
+        return;
+    }
+
+    const title = holidayEvent
+        ? holidayEvent.title
+        : (d.getDay() === 6 ? 'Sábado' : 'Domingo');
+
+    banner.className = 'flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/35 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-medium';
+    banner.innerHTML = `
+        <i data-lucide="calendar-off" class="w-4 h-4 shrink-0"></i>
+        <span class="truncate">${escapeHTML(title)} · No lectivo</span>
+    `;
+
+    if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+    }
+}
+
+function irAFechaEnJornada(dateKey) {
+    if (!dateKey) return;
+    const target = new Date(dateKey + 'T12:00:00');
+    if (Number.isNaN(target.getTime())) return;
+
+    const today = new Date(getTodayDateKey() + 'T12:00:00');
+    const getMonday = (dt) => {
+        const copy = new Date(dt);
+        const day = copy.getDay();
+        const diff = day === 0 ? -6 : 1 - day;
+        copy.setDate(copy.getDate() + diff);
+        return copy;
+    };
+
+    state.weekOffset = Math.round((getMonday(target) - getMonday(today)) / (7 * 24 * 60 * 60 * 1000));
+
+    const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    const targetDayName = dayNames[target.getDay()];
+    if (targetDayName !== 'Dom' && targetDayName !== 'Sáb') {
+        state.selectedDay = targetDayName;
+    }
+
+    if (typeof updateRealDateText === 'function') updateRealDateText();
+    if (typeof updateUI === 'function') updateUI(true);
+}
+
+function irDiaLectivoAnteriorJornada() {
+    const baseKey = getDateForSelectedWeekday(state.selectedDay);
+    const d = new Date(baseKey + 'T12:00:00');
+
+    for (let i = 1; i <= 60; i++) {
+        d.setDate(d.getDate() - 1);
+        const day = d.getDay();
+        const key = d.toISOString().slice(0, 10);
+        if (day !== 0 && day !== 6 && !esDiaNoLectivo(key)) {
+            irAFechaEnJornada(key);
+            return;
+        }
+    }
+}
