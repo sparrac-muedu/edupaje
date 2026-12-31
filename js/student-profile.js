@@ -78,8 +78,9 @@
             const avatarEl = document.getElementById('stu-profile-avatar');
             if (avatarEl) {
                 const photoUrl = stu.nre ? state.studentPhotosCache?.[String(stu.nre).trim()] : null;
-                if (photoUrl) {
-                    avatarEl.innerHTML = `<img src="${photoUrl}" alt="${escapeHTML(stu.name)}" class="w-full h-full object-cover">`;
+                const safePhotoUrl = typeof photoUrl === 'string' && /^data:image\//i.test(photoUrl) ? escapeHTML(photoUrl) : '';
+                if (safePhotoUrl) {
+                    avatarEl.innerHTML = `<img src="${safePhotoUrl}" alt="${escapeHTML(stu.name)}" class="w-full h-full object-cover">`;
                 } else {
                     avatarEl.textContent = getStudentInitials(stu.name);
                 }
@@ -514,20 +515,73 @@
                 const store = tx.objectStore(PHOTOS_STORE_NAME);
                 const req = store.openCursor();
                 const map = {};
-                req.onsuccess = (e) => {
-                    const cursor = e.target.result;
-                    if (cursor) {
-                        map[String(cursor.key)] = cursor.value;
-                        cursor.continue();
-                    } else {
-                        state.studentPhotosCache = map;
-                        updatePhotosSettingsBadge();
-                        if (Object.keys(map).length > 0) updateUI(true);
-                    }
-                };
+                await new Promise((resolve, reject) => {
+                    req.onsuccess = (e) => {
+                        const cursor = e.target.result;
+                        if (cursor) {
+                            map[String(cursor.key)] = cursor.value;
+                            cursor.continue();
+                        } else {
+                            state.studentPhotosCache = map;
+                            updatePhotosSettingsBadge();
+                            if (Object.keys(map).length > 0) updateUI(true);
+                            resolve();
+                        }
+                    };
+                    req.onerror = () => reject(req.error);
+                    tx.onerror = () => reject(tx.error);
+                });
             } catch (err) {
                 console.warn('No se pudieron cargar fotos locales:', err);
             }
+        }
+        async function limpiarFotosHuerfanas() {
+            const rosters = state.rosters;
+            if (!rosters || typeof rosters !== 'object' || Object.keys(rosters).length === 0) {
+                return { eliminadas: 0 };
+            }
+            const nresValidos = new Set();
+            Object.values(rosters).forEach(roster => {
+                const students = Array.isArray(roster?.students) ? roster.students : [];
+                students.forEach(stu => {
+                    const nre = stu && stu.nre != null ? String(stu.nre).trim() : '';
+                    if (nre) nresValidos.add(nre);
+                });
+            });
+            const db = await openPhotosDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(PHOTOS_STORE_NAME, 'readwrite');
+                const store = tx.objectStore(PHOTOS_STORE_NAME);
+                const req = store.openCursor();
+                let eliminadas = 0;
+                req.onsuccess = (e) => {
+                    const cursor = e.target.result;
+                    if (cursor) {
+                        const rawKey = String(cursor.key);
+                        const key = rawKey.trim();
+                        if (!nresValidos.has(key)) {
+                            cursor.delete();
+                            eliminadas++;
+                            if (state.studentPhotosCache && Object.prototype.hasOwnProperty.call(state.studentPhotosCache, key)) {
+                                delete state.studentPhotosCache[key];
+                            }
+                            if (rawKey !== key && state.studentPhotosCache && Object.prototype.hasOwnProperty.call(state.studentPhotosCache, rawKey)) {
+                                delete state.studentPhotosCache[rawKey];
+                            }
+                        }
+                        cursor.continue();
+                    }
+                };
+                tx.oncomplete = () => {
+                    if (eliminadas > 0) {
+                        updatePhotosSettingsBadge();
+                        updateUI(true);
+                    }
+                    resolve({ eliminadas });
+                };
+                tx.onerror = () => reject(tx.error || req.error);
+                req.onerror = () => reject(req.error);
+            });
         }
         function updatePhotosSettingsBadge() {
             const total = Object.keys(state.studentPhotosCache || {}).length;
@@ -540,8 +594,9 @@
         function renderStudentAvatarHTML(stu, sizeClasses = 'w-7 h-7 text-[10px] rounded-full') {
             const nre = stu && stu.nre ? String(stu.nre).trim() : '';
             const photoUrl = nre ? state.studentPhotosCache?.[nre] : null;
-            if (photoUrl) {
-                return `<img src="${photoUrl}" alt="${escapeHTML(stu.name)}" class="${sizeClasses} object-cover border border-[#E2E8F0] dark:border-[#262B36] shrink-0">`;
+            const safePhotoUrl = typeof photoUrl === 'string' && /^data:image\//i.test(photoUrl) ? escapeHTML(photoUrl) : '';
+            if (safePhotoUrl) {
+                return `<img src="${safePhotoUrl}" alt="${escapeHTML(stu.name)}" class="${sizeClasses} object-cover border border-[#E2E8F0] dark:border-[#262B36] shrink-0">`;
             }
             return `<span class="${sizeClasses} bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] border border-blue-200/80 dark:border-blue-800/50 font-bold flex items-center justify-center shrink-0">${escapeHTML(getStudentInitials(stu?.name))}</span>`;
         }

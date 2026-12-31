@@ -392,17 +392,17 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5">
                             <span class="text-[10px] text-[#475569] dark:text-gray-400 mr-1">${activities.length} actividades</span>
-                            <button type="button" onclick="openGradeConfigModal(${valorJSParaAtributo(groupKey)})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#1A1D24] hover:bg-slate-200 dark:hover:bg-[#20242E] border border-[#E2E8F0] dark:border-[#262B36] text-[11px] font-semibold text-[#0F172A] dark:text-white flex items-center gap-1">
+                            <button type="button" onclick="openGradeConfigModal(${valorJSParaAtributo(groupKey)})" title="Criterios" aria-label="Criterios" class="min-w-8 p-2 sm:px-2.5 sm:py-1.5 justify-center rounded-lg bg-slate-100 dark:bg-[#1A1D24] hover:bg-slate-200 dark:hover:bg-[#20242E] border border-[#E2E8F0] dark:border-[#262B36] text-[11px] font-semibold text-[#0F172A] dark:text-white flex items-center gap-1">
                                 <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-                                <span>Criterios</span>
+                                <span class="hidden sm:inline">Criterios</span>
                             </button>
-                            <button type="button" onclick="openGroupGradeActivityModal(${valorJSParaAtributo(groupKey)})" class="px-2.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-[11px] font-semibold text-white flex items-center gap-1">
+                            <button type="button" onclick="openGroupGradeActivityModal(${valorJSParaAtributo(groupKey)})" title="Nueva actividad" aria-label="Nueva actividad" class="min-w-8 p-2 sm:px-2.5 sm:py-1.5 justify-center rounded-lg bg-[#2563EB] hover:bg-blue-700 text-[11px] font-semibold text-white flex items-center gap-1">
                                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                <span>Nueva actividad</span>
+                                <span class="hidden sm:inline">Nueva actividad</span>
                             </button>
-                            <button type="button" onclick="exportGroupGradesCSV()" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-[11px] font-semibold inline-flex items-center gap-1">
+                            <button type="button" onclick="exportGroupGradesCSV()" title="Exportar notas (CSV)" aria-label="Exportar notas (CSV)" class="min-w-8 p-2 sm:px-2.5 sm:py-1.5 justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-[11px] font-semibold inline-flex items-center gap-1">
                                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                <span>Exportar notas (CSV)</span>
+                                <span class="hidden sm:inline">Exportar notas (CSV)</span>
                             </button>
                         </div>
                     </div>

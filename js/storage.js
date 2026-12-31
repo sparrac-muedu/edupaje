@@ -172,6 +172,7 @@
                     'aulahub_schedule', 'aulahub_settings', 'aulahub_overrides', 'aulahub_overrides_date',
                     'edupaje_tasks', 'edupaje_pending_tasks', 'edupaje_session_logs', 'edupaje_rosters', 'edupaje_appointments',
                     'edupaje_calendar', 'edupaje_grade_configs', 'edupaje_grade_activities', 'edupaje_grade_values',
+                    'edupaje_curriculum_library', 'edupaje_curriculum_assignments', 'edupaje_curriculum_progress', 'edupaje_curriculum_frameworks',
                     'aulahub_theme', 'edupaje_notified_sessions'
                 ];
         }

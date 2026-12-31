@@ -1,7 +1,8 @@
 module.exports = {
     content: [
         "../../index.html",
-        "../../*.js"
+        "../../*.js",
+        "../../js/*.js"
     ],
     darkMode: 'class',
     theme: {

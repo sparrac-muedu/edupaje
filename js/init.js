@@ -2,7 +2,10 @@
             registerServiceWorker();
             setupInstallPrompt();
             loadFromStorage();
-            initPhotosFromIndexedDB();
+            const fotosListas = initPhotosFromIndexedDB();
+            Promise.resolve(fotosListas)
+                .then(() => limpiarFotosHuerfanas())
+                .catch(() => {});
             applyTheme(state.settings.theme);
             applySidebarCollapsedState();
             syncRealTimeDayIfNeeded(true);

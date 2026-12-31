@@ -10,6 +10,12 @@
         let seatingSelection = null;
         let seatingConsultMode = false;
         let seatingAisleMode = false;
+        let seatingLandscapeOpen = false;
+        let seatingLandscapeConsultaAnterior = null;
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && seatingLandscapeOpen) cerrarVistaApaisadaSeating();
+        });
 
         function seatingCellKey(row, col) {
             return `${row}-${col}`;
@@ -399,18 +405,23 @@
             `;
         }
 
-        function renderSeatingCeldaHTML(groupKey, seating, fila, columna) {
+function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {}) {
             const clave = seatingCellKey(fila, columna);
             const bloqueada = seating.blocked.includes(clave);
             const studentId = bloqueada ? null : (seating.seats[clave] || null);
             const stu = studentId ? obtenerAlumnoSeating(state.rosters[groupKey], studentId) : null;
             const seleccionada = Boolean(seatingSelection && seatingSelection.kind === 'seat' && seatingSelection.key === clave);
-            const base = 'h-16 sm:h-20 rounded-xl border transition-all flex flex-col items-center justify-center gap-0.5 p-1 text-center';
+            const padding = opciones.compacta ? 'p-0' : 'p-1';
+            const base = `h-16 sm:h-20 rounded-xl border transition-all flex flex-col items-center justify-center gap-0.5 ${padding} text-center`;
 
             if (bloqueada) {
+                const tituloPasillo = seatingConsultMode ? 'Pasillo' : 'Pasillo · toca para quitar';
+                const contenidoPasillo = opciones.compacta
+                    ? ''
+                    : '<span class="text-[9px] font-semibold uppercase tracking-wider">Pasillo</span>';
                 return `
-                    <button type="button" onclick="tapSeatingCell(${valorJSParaAtributo(clave)})" title="Pasillo · toca para quitar" aria-label="Pasillo, fila ${fila + 1}, puesto ${columna + 1}" class="${base} border-dotted border-slate-300 dark:border-slate-500 bg-slate-100/80 dark:bg-slate-800/50 text-slate-500 dark:text-slate-200 hover:border-amber-400 dark:hover:border-amber-400 cursor-pointer">
-                        <span class="text-[9px] font-semibold uppercase tracking-wider">Pasillo</span>
+                    <button type="button" onclick="tapSeatingCell(${valorJSParaAtributo(clave)})" title="${tituloPasillo}" aria-label="Pasillo, fila ${fila + 1}, puesto ${columna + 1}" class="${base} border-dotted border-slate-200/70 dark:border-[#1E222A]/50 bg-slate-100/50 dark:bg-slate-800/30 text-slate-400/80 dark:text-slate-400/60 hover:border-amber-400 dark:hover:border-amber-400 cursor-pointer">
+                        ${contenidoPasillo}
                     </button>
                 `;
             }
@@ -429,11 +440,94 @@
                 ? 'border-dashed border-amber-300 dark:border-amber-700/70 bg-amber-50/50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-300 hover:border-amber-500'
                 : (seleccionada
                     ? 'ring-2 ring-[#2563EB] border-[#2563EB] bg-blue-50 dark:bg-blue-950/50 text-[#2563EB]'
-                    : 'border-dashed border-[#CBD5E1] dark:border-[#2B303A] text-slate-400 dark:text-gray-500 hover:border-[#3B82F6]');
+                    : 'border-dashed border-[#CBD5E1]/60 dark:border-[#2B303A]/60 text-slate-400/60 dark:text-slate-500/70 hover:border-[#3B82F6]');
+            const textoLibre = seatingAisleMode ? '+ Pasillo' : 'Libre';
+            const contenidoLibre = opciones.compacta
+                ? ''
+                : `<span class="text-[11px] font-semibold">${textoLibre}</span>`;
             return `
                 <button type="button" onclick="tapSeatingCell(${valorJSParaAtributo(clave)})" title="${seatingAisleMode ? 'Marcar como pasillo' : 'Pupitre libre'}" aria-label="Pupitre libre, fila ${fila + 1}, puesto ${columna + 1}" class="${base} ${estiloLibre} cursor-pointer">
-                    <span class="text-[11px] font-semibold">${seatingAisleMode ? '+ Pasillo' : 'Libre'}</span>
+                    ${contenidoLibre}
                 </button>
+            `;
+        }        
+        
+        function renderSeatingGridHTML(groupKey, seating, opciones = {}) {
+            const indicesColumnas = Array.from({ length: seating.cols }, (_, c) => c);
+            let indicesFilas = Array.from({ length: seating.rows }, (_, r) => r);
+
+            if (opciones.ocultarFilasVacias) {
+                const filasConAlumnos = indicesFilas.filter(r =>
+                    indicesColumnas.some(c => {
+                        const clave = seatingCellKey(r, c);
+                        return !seating.blocked.includes(clave) && Boolean(seating.seats[clave]);
+                    })
+                );
+                if (filasConAlumnos.length > 0) {
+                    indicesFilas = filasConAlumnos;
+                }
+            }
+
+            const columnasVacias = new Set();
+            if (opciones.compactarColumnasVacias) {
+                indicesColumnas.forEach(c => {
+                    const tieneAlumno = indicesFilas.some(r => {
+                        const clave = seatingCellKey(r, c);
+                        return !seating.blocked.includes(clave) && Boolean(seating.seats[clave]);
+                    });
+                    if (!tieneAlumno) columnasVacias.add(c);
+                });
+            }
+
+            if (seating.flip) {
+                indicesFilas.reverse();
+                indicesColumnas.reverse();
+            }
+
+            const gridTemplate = indicesColumnas
+                .map(c => columnasVacias.has(c) ? 'minmax(24px, auto)' : 'minmax(76px, 1fr)')
+                .join(' ');
+
+            const cabeceraColumnas = `<span class="w-5 shrink-0"></span>`
+                + indicesColumnas.map(c => `<span class="text-center text-[10px] font-semibold text-[#64748B] dark:text-gray-500">P${c + 1}</span>`).join('');
+
+            const filasHtml = indicesFilas.map(r => {
+                const celdas = indicesColumnas.map(c => renderSeatingCeldaHTML(groupKey, seating, r, c, {
+                    compacta: columnasVacias.has(c)
+                })).join('');
+                return `
+                    <div class="flex items-stretch gap-1.5">
+                        <span class="w-5 shrink-0 flex items-center justify-center text-[10px] font-bold text-[#64748B] dark:text-gray-500">${r + 1}</span>
+                        <div class="grid flex-1 gap-1.5" style="grid-template-columns: ${gridTemplate};">${celdas}</div>
+                    </div>
+                `;
+            }).join('');
+
+            return { cabeceraColumnas, filasHtml, gridTemplate };
+        }
+
+        function renderSeatingLandscapeOverlayHTML(seating, cabeceraColumnas, filasHtml, gridTemplate) {
+            const botonBase = 'px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1.5';
+            const botonInactivo = 'bg-[#F8FAFC] dark:bg-[#181B22] border-[#E2E8F0] dark:border-[#262B36] text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white';
+            const pizarraHtml = renderSeatingBarraPizarra(seating, botonBase, botonInactivo);
+
+            return `
+                <div id="seating-landscape-overlay" class="fixed inset-0 z-50 bg-white dark:bg-[#111317]">
+                    <div style="position: fixed; top: 50%; left: 50%; width: 100dvh; height: 100vw; transform: translate(-50%, -50%) rotate(90deg);" class="bg-white dark:bg-[#111317] flex flex-col overflow-hidden">
+                        <div class="flex items-center justify-between gap-2 px-3 py-2 border-b border-[#E2E8F0] dark:border-[#1E222A] shrink-0">
+                            <span class="text-xs font-bold text-[#0F172A] dark:text-white">Plano del aula</span>
+                            <button type="button" onclick="cerrarVistaApaisadaSeating()" title="Cerrar vista apaisada" aria-label="Cerrar vista apaisada" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#1A1D24] text-xs font-semibold text-[#0F172A] dark:text-white">Cerrar</button>
+                        </div>
+                        <div class="overflow-x-auto overflow-y-auto p-2 flex-1">
+                            <div class="min-w-max space-y-1.5">
+                                ${seating.flip ? '' : pizarraHtml}
+                                <div class="grid gap-1.5" style="grid-template-columns: 1.25rem ${gridTemplate};">${cabeceraColumnas}</div>
+                                ${filasHtml}
+                                ${seating.flip ? pizarraHtml : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
             `;
         }
 
@@ -480,25 +574,7 @@
                 estadoModoClase = 'text-[#1D4ED8] dark:text-[#93C5FD]';
             }
 
-            const indicesColumnas = Array.from({ length: seating.cols }, (_, c) => c);
-            const indicesFilas = Array.from({ length: seating.rows }, (_, r) => r);
-            if (seating.flip) {
-                indicesFilas.reverse();
-                indicesColumnas.reverse();
-            }
-
-            const cabeceraColumnas = `<span class="w-5 shrink-0"></span>`
-                + indicesColumnas.map(c => `<span class="text-center text-[10px] font-semibold text-[#64748B] dark:text-gray-500">P${c + 1}</span>`).join('');
-
-            const filasHtml = indicesFilas.map(r => {
-                const celdas = indicesColumnas.map(c => renderSeatingCeldaHTML(groupKey, seating, r, c)).join('');
-                return `
-                    <div class="flex items-stretch gap-1.5">
-                        <span class="w-5 shrink-0 flex items-center justify-center text-[10px] font-bold text-[#64748B] dark:text-gray-500">${r + 1}</span>
-                        <div class="grid flex-1 gap-1.5" style="grid-template-columns: repeat(${seating.cols}, minmax(76px, 1fr));">${celdas}</div>
-                    </div>
-                `;
-            }).join('');
+            const { cabeceraColumnas, filasHtml, gridTemplate } = renderSeatingGridHTML(groupKey, seating);
 
             const pizarraHtml = renderSeatingBarraPizarra(seating, botonBase, botonInactivo);
 
@@ -566,7 +642,7 @@
 
                     <div class="flex flex-wrap items-center gap-2 print:hidden">
                         <div class="flex items-center gap-1.5 ${seatingConsultMode ? 'opacity-60' : ''}">
-                            <span class="text-xs font-semibold text-[#475569] dark:text-gray-300">Filas</span>
+                            <span class="text-xs font-semibold text-[#475569] dark:text-gray-300"><span class="sm:hidden">Fil.</span><span class="hidden sm:inline">Filas</span></span>
                             <div class="inline-flex items-stretch rounded-xl border overflow-hidden ${seatingConsultMode ? 'border-[#E2E8F0] dark:border-[#262B36] bg-slate-100 dark:bg-[#111317]' : 'border-[#E2E8F0] dark:border-[#262B36] bg-[#F8FAFC] dark:bg-[#181B22]'}">
                                 <button type="button" onclick="adjustSeatingDimension('rows', -1)" ${seatingConsultMode || seating.rows <= 1 ? 'disabled aria-disabled="true"' : ''} aria-label="Reducir filas" title="Reducir filas" class="p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none">
                                     <i data-lucide="minus" class="w-3.5 h-3.5"></i>
@@ -589,24 +665,27 @@
                                 </button>
                             </div>
                         </div>
-                        <button type="button" onclick="autoFillSeatingAlphabetico()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} title="Rellenar alfabético" aria-label="Rellenar alfabético" class="${botonBase} min-w-10 min-h-10 ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : 'bg-[#2563EB] hover:bg-blue-700 border-[#2563EB] text-white'}">
+                        <button type="button" onclick="autoFillSeatingAlphabetico()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} title="Rellenar alfabético" aria-label="Rellenar alfabético" class="${botonBase} justify-center ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : 'bg-[#2563EB] hover:bg-blue-700 border-[#2563EB] text-white'}">
                             <i data-lucide="arrow-down-a-z" class="w-3.5 h-3.5"></i>
                             <span class="hidden sm:inline">Rellenar alfabético</span>
                         </button>
-                        <button type="button" onclick="toggleSeatingPasillos()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} aria-pressed="${seatingAisleMode ? 'true' : 'false'}" title="Marcar pasillos" aria-label="Marcar pasillos" class="${botonBase} min-w-10 min-h-10 ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : (seatingAisleMode ? 'bg-amber-500 border-amber-500 text-white' : botonInactivo)}">
+                        <button type="button" onclick="toggleSeatingPasillos()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} aria-pressed="${seatingAisleMode ? 'true' : 'false'}" title="Marcar pasillos" aria-label="Marcar pasillos" class="${botonBase} justify-center ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : (seatingAisleMode ? 'bg-amber-500 border-amber-500 text-white' : botonInactivo)}">
                             <i data-lucide="footprints" class="w-3.5 h-3.5"></i>
                             <span class="hidden sm:inline">Marcar pasillos</span>
                         </button>
                         <div class="inline-flex items-stretch rounded-xl border border-[#E2E8F0] dark:border-[#262B36] overflow-hidden shrink-0">
-                            <button type="button" onclick="setSeatingConsultMode(true)" aria-pressed="${seatingConsultMode ? 'true' : 'false'}" title="Modo consulta" aria-label="Modo consulta" class="min-w-10 p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors ${seatingConsultMode ? 'bg-[#2563EB] text-white' : 'bg-[#F8FAFC] dark:bg-[#181B22] text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white'}">
+                            <button type="button" onclick="setSeatingConsultMode(true)" aria-pressed="${seatingConsultMode ? 'true' : 'false'}" title="Modo consulta" aria-label="Modo consulta" class="p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center sm:gap-1.5 text-xs font-semibold transition-colors ${seatingConsultMode ? 'bg-[#2563EB] text-white' : 'bg-[#F8FAFC] dark:bg-[#181B22] text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white'}">
                                 <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                                 <span class="hidden sm:inline">Consulta</span>
                             </button>
-                            <button type="button" onclick="setSeatingConsultMode(false)" aria-pressed="${!seatingConsultMode ? 'true' : 'false'}" title="Modo editar" aria-label="Modo editar" class="min-w-10 p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold border-l border-[#E2E8F0] dark:border-[#262B36] transition-colors ${!seatingConsultMode ? 'bg-[#2563EB] text-white' : 'bg-[#F8FAFC] dark:bg-[#181B22] text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white'}">
+                            <button type="button" onclick="setSeatingConsultMode(false)" aria-pressed="${!seatingConsultMode ? 'true' : 'false'}" title="Modo editar" aria-label="Modo editar" class="p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center sm:gap-1.5 text-xs font-semibold border-l border-[#E2E8F0] dark:border-[#262B36] transition-colors ${!seatingConsultMode ? 'bg-[#2563EB] text-white' : 'bg-[#F8FAFC] dark:bg-[#181B22] text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white'}">
                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                 <span class="hidden sm:inline">Editar</span>
                             </button>
                         </div>
+                        <button type="button" onclick="abrirVistaApaisadaSeating()" title="Vista apaisada" aria-label="Vista apaisada" class="${botonBase} justify-center sm:hidden ${botonInactivo}">
+                            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                        </button>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] ${estadoClase}">
@@ -624,6 +703,7 @@
                         </div>
                         <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-white dark:from-[#111317] to-transparent sm:hidden"></div>
                         <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-white dark:from-[#111317] to-transparent sm:hidden"></div>
+                        <p class="sm:hidden mt-1 text-[10px] text-center text-slate-400/70 dark:text-gray-500/80">Desliza horizontalmente para ver todas las columnas →</p>
                     </div>
                     ${seating.flip ? pizarraHtml : ''}
 
@@ -644,6 +724,7 @@
                                 `;
                             }).join('')}</div>`}
                     </div>
+                    ${seatingLandscapeOpen ? renderSeatingLandscapeOverlayHTML(seating, cabeceraColumnas, filasHtml, gridTemplate) : ''}
                 </div>
             `;
         }
@@ -669,6 +750,44 @@
             renderSeatingView();
         }
 
+        function abrirVistaApaisadaSeating(opciones = {}) {
+            if (opciones.consulta) {
+                seatingLandscapeConsultaAnterior = seatingConsultMode;
+                seatingConsultMode = true;
+                seatingAisleMode = false;
+                seatingSelection = null;
+            }
+            seatingLandscapeOpen = true;
+            if (opciones.sinModal) {
+                const groupKey = state.selectedGroupViewKey;
+                const seating = ensureSeatingData(groupKey);
+                if (!seating) return;
+                const { cabeceraColumnas, filasHtml, gridTemplate } = renderSeatingGridHTML(groupKey, seating, {ocultarFilasVacias: true, compactarColumnasVacias: true});     
+                let root = document.getElementById('seating-landscape-overlay-root');
+                if (!root) {
+                    root = document.createElement('div');
+                    root.id = 'seating-landscape-overlay-root';
+                    document.body.appendChild(root);
+                }
+                root.innerHTML = renderSeatingLandscapeOverlayHTML(seating, cabeceraColumnas, filasHtml, gridTemplate);
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            } else {
+                renderSeatingView();
+            }
+        }
+
+        function cerrarVistaApaisadaSeating() {
+            if (!seatingLandscapeOpen) return;
+            seatingLandscapeOpen = false;
+            const root = document.getElementById('seating-landscape-overlay-root');
+            if (root) root.innerHTML = '';
+            if (seatingLandscapeConsultaAnterior !== null) {
+                seatingConsultMode = seatingLandscapeConsultaAnterior;
+                seatingLandscapeConsultaAnterior = null;
+            }
+            renderSeatingView();
+        }
+
         function setSeatingConsultMode(activo) {
             const next = Boolean(activo);
             if (seatingConsultMode === next) return;
@@ -676,10 +795,6 @@
             if (seatingConsultMode) seatingAisleMode = false;
             seatingSelection = null;
             renderSeatingView();
-        }
-
-        function toggleSeatingConsulta() {
-            setSeatingConsultMode(!seatingConsultMode);
         }
 
         function toggleSeatingPasillos() {
@@ -695,7 +810,11 @@
             if (!seating) return;
             seating.flip = !seating.flip;
             saveToStorage();
-            renderSeatingView();
+            if (seatingLandscapeOpen && document.getElementById('seating-landscape-overlay-root')?.innerHTML) {
+                abrirVistaApaisadaSeating({ sinModal: true });
+            } else {
+                renderSeatingView();
+            }
         }
 
         function setSeatingDimensions(rowsValue, colsValue) {
@@ -866,6 +985,10 @@
             cerrarSeatingActionsMenu();
 
             state.selectedGroupViewKey = groupKey;
+            if (window.innerWidth < 640) {
+                abrirVistaApaisadaSeating({ consulta: true, sinModal: true });
+                return;
+            }
             const titleEl = document.getElementById('modal-seating-title');
             if (titleEl) {
                 titleEl.innerHTML = `<i data-lucide="layout-grid" class="w-4 h-4 text-[#2563EB] dark:text-[#3B82F6]"></i><span>Plano del aula · ${escapeHTML(session.group)}</span>`;
