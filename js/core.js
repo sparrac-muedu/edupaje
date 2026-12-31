@@ -348,6 +348,27 @@
             return ScheduleUtils.findNextSchoolDay(fromDate, state.calendarEvents || []);
         }
 
+        function irProximoDiaLectivo() {
+            const base = state.groupsAttendanceDate || getTodayDateKey();
+            const d = new Date(`${base}T00:00:00`);
+            d.setDate(d.getDate() + 1);
+            const proximo = findNextSchoolDay(d);
+            setGroupsAttendanceDate(proximo.isoDate);
+        }
+
+        function irDiaLectivoAnterior() {
+            const base = state.groupsAttendanceDate || getTodayDateKey();
+            const d = new Date(`${base}T00:00:00`);
+            for (let i = 0; i < 60; i++) {
+                d.setDate(d.getDate() - 1);
+                const iso = toDateKey(d);
+                if (!esDiaNoLectivo(iso)) {
+                    setGroupsAttendanceDate(iso);
+                    return;
+                }
+            }
+        }
+        
         function getDateForSelectedWeekday(dayLabel) {
             const targetIdxMap = { 'Lun': 1, 'Mar': 2, 'Mié': 3, 'Jue': 4, 'Vie': 5 };
             const targetIdx = targetIdxMap[dayLabel];

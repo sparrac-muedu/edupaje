@@ -708,7 +708,7 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5">
                             <div class="flex items-center bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-0.5">
-                                <button type="button" onclick="setGroupsOnlyListing(false)" ${diaNoLectivo && !state.groupsNonLectivoOverride ? 'disabled title="Día no lectivo: usa «Registrar incidencias igualmente»"' : ''} class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all ${!modoSoloListado ? 'bg-[#2563EB] text-white' : 'text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white disabled:opacity-40'}">Control diario</button>
+                                <button type="button" onclick="setGroupsOnlyListing(false)" ${diaNoLectivo && !state.groupsNonLectivoOverride ? 'disabled title="Día no lectivo"' : ''} class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all ${!modoSoloListado ? 'bg-[#2563EB] text-white' : 'text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white disabled:opacity-40'}">Control diario</button>
                                 <button type="button" onclick="setGroupsOnlyListing(true)" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-all ${modoSoloListado ? 'bg-[#2563EB] text-white' : 'text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white'}">Solo listado</button>
                             </div>
                             <button type="button" onclick="openAppointmentModal({ group: ${valorJSParaAtributo(currentGroup.label)} })" title="Nueva cita" aria-label="Nueva cita" class="min-w-8 p-2 sm:px-2.5 sm:py-1.5 justify-center rounded-xl bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/50 text-xs font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-1">
@@ -754,22 +754,18 @@
                     </div>
 
                     ${diaNoLectivo ? `
-                        <div class="bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-                                    <i data-lucide="calendar-off" class="w-4 h-4"></i>
-                                </div>
-                                <div>
-                                    <div class="text-xs font-bold text-rose-800 dark:text-rose-300">Día no lectivo · ${escapeHTML(motivoNoLectivo)}</div>
-                                    <div class="text-[11px] text-rose-600 dark:text-rose-400/80">${state.groupsNonLectivoOverride ? 'Registrando incidencias de forma excepcional en esta fecha.' : 'Sin control diario. Puedes consultar el listado del grupo.'}</div>
-                                </div>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                ${state.groupsNonLectivoOverride ? '' : `
-                                    <button type="button" onclick="activarControlDiaNoLectivo()" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121418] border border-rose-200 dark:border-rose-800/50 text-[11px] font-semibold text-rose-700 dark:text-rose-300">Registrar incidencias igualmente</button>
-                                `}
-                                <button type="button" onclick="setGroupsAttendanceDate(${valorJSParaAtributo(hoyLectivoIso)})" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121418] border border-rose-200 dark:border-rose-800/50 text-[11px] font-semibold text-rose-700 dark:text-rose-300">Próximo día lectivo</button>
-                            </div>
+                        <div class="flex items-center justify-between gap-2 px-1.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-800 dark:text-amber-200">
+                            <button type="button" onclick="irDiaLectivoAnterior()" title="Día lectivo anterior" aria-label="Día lectivo anterior" class="h-7 px-1.5 shrink-0 inline-flex items-center gap-1 rounded-md hover:bg-amber-500/20 transition-colors">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                <span class="hidden sm:inline font-medium">Ant. lectivo</span>
+                            </button>
+                            <span class="truncate text-center font-medium">
+                                <i data-lucide="calendar-off" class="w-3.5 h-3.5 inline-block mr-1 -mt-0.5 opacity-80"></i>${escapeHTML(motivoNoLectivo)} · No lectivo
+                            </span>
+                            <button type="button" onclick="irProximoDiaLectivo()" title="Próximo día lectivo" aria-label="Próximo día lectivo" class="h-7 px-1.5 shrink-0 inline-flex items-center gap-1 rounded-md hover:bg-amber-500/20 transition-colors">
+                                <span class="hidden sm:inline font-medium">Próx. lectivo</span>
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
                         </div>
                     ` : ''}
 
