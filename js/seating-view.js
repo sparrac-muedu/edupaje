@@ -1,4 +1,5 @@
         // ==================== DISTRIBUCIÓN DEL AULA (PLANO DE PUPITRES) ====================
+        // ==================== DISTRIBUCIÓN DEL AULA (PLANO DE PUPITRES) ====================
         // Los datos opcionales viven en state.rosters[groupKey].seating:
         // { rows, cols, seats: { "fila-columna": studentId }, blocked: ["fila-columna"], flip: boolean }
         // No se modifica la estructura individual de cada alumno.
@@ -581,9 +582,8 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
             return `
                 <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
                     <div class="flex flex-wrap items-start justify-between gap-2">
-                        <div>
+                        <div class="hidden sm:block">
                             <h3 class="text-sm font-bold text-[#0F172A] dark:text-white flex items-center gap-1.5">
-                                <i data-lucide="layout-grid" class="w-4 h-4 text-[#2563EB] dark:text-[#3B82F6]"></i>
                                 <span>Plano del aula</span>
                             </h3>
                             <p class="text-[11px] text-[#475569] dark:text-gray-400 mt-0.5">Organiza los pupitres de ${escapeHTML(roster.label || groupKey)} sin modificar las fichas del alumnado.</p>

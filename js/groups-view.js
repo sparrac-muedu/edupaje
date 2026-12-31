@@ -702,7 +702,7 @@
             const panelList = `
                 <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
                     <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div>
+                        <div class="hidden sm:block">
                             <h3 class="text-sm font-bold text-[#0F172A] dark:text-white">${modoSoloListado ? 'Listado del grupo' : 'Listado y control diario'}</h3>
                             <p class="text-[11px] text-[#475569] dark:text-gray-400 mt-0.5">${modoSoloListado ? 'Consulta el alumnado, notas y citas sin registrar asistencia ni positivos.' : 'Pasa lista y registra incidencias del día.'}</p>
                         </div>
@@ -826,7 +826,7 @@
 
             const panelDiary = `
                 <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
-                    <div>
+                    <div class="hidden sm:block">
                         <h3 class="text-sm font-bold text-[#0F172A] dark:text-white">Diario y recordatorios</h3>
                         <p class="text-[11px] text-[#475569] dark:text-gray-400 mt-0.5">Anota el avance del grupo y guarda recordatorios pendientes.</p>
                     </div>
