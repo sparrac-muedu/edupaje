@@ -69,6 +69,29 @@ html.dark input[type=range]::-webkit-slider-runnable-track {
     pointer-events: none;
 }
 
+@media (max-width: 767px) {
+    .mobile-clock-panel {
+        max-height: 3rem;
+        opacity: 1;
+        overflow: hidden;
+        transition: max-height 0.22s ease, opacity 0.18s ease;
+    }
+    .mobile-clock-panel.mobile-clock-collapsed {
+        max-height: 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+    #mobile-clock-chevron.mobile-clock-chevron-collapsed {
+        transform: rotate(180deg);
+    }
+    #btn-mobile-clock-toggle.mobile-clock-collapsed #mobile-brand-title {
+        display: none;
+    }
+    #left-sidebar:not(.mobile-demo-visible) {
+        display: none;
+    }
+}
+
 @media (min-width: 768px) {
     #workspace-grid.sidebar-collapsed #left-sidebar {
         display: none;

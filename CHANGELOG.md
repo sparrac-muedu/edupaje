@@ -1,5 +1,12 @@
 # Historial de versiones
 
+- **v2.51.6:**
+  - **Reloj compacto y colapsable en móvil:** al pulsar el logotipo de EduPaje se alterna entre una fila única con la hora, la fecha y el estado («12:02 · Vie, 1 de enero» y «● En vivo · En 6 días») y una cabecera ultra-compacta que sustituye el nombre por la fecha y la hora («Vie 1 ene · 12:19») con el badge «● En vivo» justo debajo, dejando las pestañas a la altura máxima. La preferencia se guarda en el dispositivo y el diseño de escritorio no cambia.
+
+- **v2.51.5:**
+  - **Navegación de fechas compacta y homogénea:** *Jornada/Semana* y *Grupo/Listado* comparten una barra compacta con lectivo anterior/siguiente, día anterior/siguiente, selector de fecha y «Hoy», con la fecha relativa («Hoy · …», «Ayer · …», «Mañana · …») y el aviso de día no lectivo junto al navegador. Al elegir un fin de semana en el calendario se muestra el viernes de esa semana con un aviso, y «Próximo día lectivo» avanza desde la fecha consultada, igual que «Lectivo anterior».
+  - **Correcciones de la navegación:** se evita duplicar el aviso de eventos del día, se unifica el motivo del día no lectivo entre *Jornada/Semana* y *Grupos*, se atenúa «Hoy» cuando ya se está en la fecha actual y se corrige el rótulo «Control diario» al consultar otra fecha.
+
 - **v2.51:**
   - **Modularización de JavaScript:** todo el código JS integrado en `index.html` se extrae a varios ficheros independientes para facilitar su mantenimiento y rendimiento, manteniendo el alcance global sin empaquetadores.
   - **Plano del aula en Grupos y acceso desde Horario:** nueva subpestaña «Plano» con mapa de pupitres configurable por filas y columnas, bandeja «Sin asignar», intercambio con dos toques, rellenado alfabético, modo «Marcar pasillos» y modo consulta que abre la ficha del alumno. Además, se añade un botón de acceso directo (`layout-grid`) en cada tarjeta de clase del horario que abre el plano en un modal sincronizado. El plano se guarda por grupo como dato opcional y compatible, sin alterar las fichas del alumnado ni los formatos de copias ni de sincronización.

@@ -316,6 +316,22 @@
             return (state.calendarEvents || []).some(ev => ev.date === isoDate && ev.type === 'holiday');
         }
 
+        function getMotivoNoLectivo(isoDate) {
+            if (!isoDate) return '';
+            const festivo = (state.calendarEvents || []).find(ev => ev.date === isoDate && ev.type === 'holiday');
+            if (festivo) return festivo.title;
+            const day = new Date(`${isoDate}T00:00:00`).getDay();
+            if (day === 6) return 'Sábado';
+            if (day === 0) return 'Domingo';
+            return '';
+        }
+
+        function abrirSelectorFecha(input) {
+            if (!input) return;
+            if (typeof input.showPicker === 'function') input.showPicker();
+            else input.click();
+        }
+
         function resolverDiaRealParaVista() {
             const dayMap = { 1: 'Lun', 2: 'Mar', 3: 'Mié', 4: 'Jue', 5: 'Vie' };
             const jsDay = new Date().getDay();
@@ -384,17 +400,6 @@
             const monday = getMondayOfDate(now);
             const targetDate = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + (targetIdx - 1) + (state.weekOffset || 0) * 7);
             return toDateKey(targetDate);
-        }
-
-        function getSelectedWeekRangeLabel() {
-            const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-            const inicio = getDateForSelectedWeekday('Lun');
-            const fin = getDateForSelectedWeekday('Vie');
-            const [iY, iM, iD] = inicio.split('-').map(Number);
-            const [fY, fM, fD] = fin.split('-').map(Number);
-            if (iY !== fY) return `${iD} ${meses[iM - 1]} ${iY} – ${fD} ${meses[fM - 1]} ${fY}`;
-            if (iM !== fM) return `${iD} ${meses[iM - 1]} – ${fD} ${meses[fM - 1]}`;
-            return `${iD} – ${fD} ${meses[iM - 1]}`;
         }
 
         function formatViewingDate(isoDate) {
@@ -478,6 +483,45 @@
             showToast(state.settings.sidebarCollapsed ? 'Panel izquierdo contraído' : 'Panel izquierdo mostrado');
         }
 
+        const MOBILE_CLOCK_COLLAPSED_KEY = 'edupaje_mobile_clock_collapsed';
+
+        function esRelojMovilColapsado() {
+            try {
+                return localStorage.getItem(MOBILE_CLOCK_COLLAPSED_KEY) === '1';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function aplicarModoRelojMovil() {
+            const colapsado = esRelojMovilColapsado();
+            const fila = document.getElementById('mobile-clock-row');
+            const marca = document.getElementById('mobile-brand-clock');
+            const chevron = document.getElementById('mobile-clock-chevron');
+            const boton = document.getElementById('btn-mobile-clock-toggle');
+            if (fila) fila.classList.toggle('mobile-clock-collapsed', colapsado);
+            if (marca) marca.classList.toggle('hidden', !colapsado);
+            if (chevron) chevron.classList.toggle('mobile-clock-chevron-collapsed', colapsado);
+            if (boton) {
+                boton.classList.toggle('mobile-clock-collapsed', colapsado);
+                const etiqueta = colapsado ? 'Mostrar reloj compacto' : 'Contraer reloj compacto';
+                boton.title = etiqueta;
+                boton.setAttribute('aria-label', etiqueta);
+                boton.setAttribute('aria-expanded', colapsado ? 'false' : 'true');
+            }
+        }
+
+        function toggleMobileClock() {
+            if (window.innerWidth >= 768) return;
+            const colapsado = !esRelojMovilColapsado();
+            try {
+                localStorage.setItem(MOBILE_CLOCK_COLLAPSED_KEY, colapsado ? '1' : '0');
+            } catch (e) {
+                // La preferencia es solo visual; no bloquear el cambio
+            }
+            aplicarModoRelojMovil();
+        }
+
         function timeToMinutes(timeStr) {
             return ScheduleUtils.timeToMinutes(timeStr);
         }
@@ -497,6 +541,52 @@
             const dateStr = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
             const el = document.getElementById('real-date-text');
             if (el) el.textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+        }
+
+        function actualizarRelojMovil(timeStr) {
+            const diasCortos = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+            const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+            const mesesCortos = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+            const ahora = new Date();
+            const fechaCorta = `${diasCortos[ahora.getDay()]}, ${ahora.getDate()} de ${meses[ahora.getMonth()]}`;
+            const fechaMarca = `${diasCortos[ahora.getDay()]} ${ahora.getDate()} ${mesesCortos[ahora.getMonth()]}`;
+            const modoTexto = state.isDemoMode ? 'Demo' : 'En vivo';
+            const cuentaAtras = (document.getElementById('next-event-countdown')?.textContent || '')
+                .replace(/^Lectivo:\s*/, '');
+            const estadoClases = state.isDemoMode
+                ? 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-50 dark:bg-blue-950/80 text-[#2563EB] dark:text-[#3B82F6] border border-blue-200 dark:border-blue-800/50 flex items-center gap-1.5 shrink-0 tabular-nums'
+                : 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/80 text-[#16A34A] dark:text-[#22C55E] border border-emerald-200 dark:border-emerald-800/50 flex items-center gap-1.5 shrink-0 tabular-nums';
+            const pildoraClases = state.isDemoMode
+                ? 'mt-1 inline-flex md:hidden items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/80 text-[#2563EB] dark:text-[#3B82F6] border border-blue-200 dark:border-blue-800/50 tabular-nums'
+                : 'mt-1 inline-flex md:hidden items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/80 text-[#16A34A] dark:text-[#22C55E] border border-emerald-200 dark:border-emerald-800/50 tabular-nums';
+            const puntoClases = state.isDemoMode
+                ? 'w-1.5 h-1.5 rounded-full bg-[#2563EB] dark:bg-[#3B82F6]'
+                : 'w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-[#22C55E] animate-pulse';
+
+            const setText = (id, texto) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = texto;
+            };
+            setText('mobile-clock-time', timeStr);
+            setText('mobile-clock-date', fechaCorta);
+            setText('mobile-clock-mode', modoTexto);
+            setText('mobile-clock-countdown', cuentaAtras);
+            setText('mobile-brand-date', fechaMarca);
+            setText('mobile-brand-time', timeStr);
+            setText('mobile-clock-pill-mode', modoTexto);
+
+            const estado = document.getElementById('mobile-clock-status');
+            if (estado) estado.className = estadoClases;
+            const pildora = document.getElementById('mobile-clock-pill');
+            if (pildora) pildora.className = pildoraClases;
+            const punto = document.getElementById('mobile-clock-dot');
+            if (punto) punto.className = puntoClases;
+            const puntoPildora = document.getElementById('mobile-clock-pill-dot');
+            if (puntoPildora) puntoPildora.className = puntoClases;
+
+            const sidebar = document.getElementById('left-sidebar');
+            if (sidebar) sidebar.classList.toggle('mobile-demo-visible', Boolean(state.isDemoMode));
+            aplicarModoRelojMovil();
         }
 
 
@@ -771,15 +861,21 @@
                     : 'day-tab py-2 px-3 rounded-full text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all';
             });
 
-            const weekRangeEl = document.getElementById('week-range-label');
-            if (weekRangeEl) weekRangeEl.textContent = getSelectedWeekRangeLabel();
-
             const viewingDateEl = document.getElementById('viewing-date-label');
-if (viewingDateEl) {
-    const iso = getDateForSelectedWeekday(state.selectedDay);
-    viewingDateEl.textContent = formatDateWithRelative(iso);
-    viewingDateEl.classList.remove('hidden');
-}
+            if (viewingDateEl) {
+                const iso = getDateForSelectedWeekday(state.selectedDay);
+                viewingDateEl.textContent = formatDateWithRelative(iso);
+                viewingDateEl.classList.remove('hidden');
+            }
+
+            const hoyBtn = document.getElementById('btn-jornada-hoy');
+            if (hoyBtn) {
+                const isHoyEnVista = (state.weekOffset || 0) === 0
+                    && getDateForSelectedWeekday(state.selectedDay) === getTodayDateKey();
+                hoyBtn.classList.toggle('opacity-40', isHoyEnVista);
+                if (isHoyEnVista) hoyBtn.setAttribute('aria-current', 'date');
+                else hoyBtn.removeAttribute('aria-current');
+            }
 
 
 
@@ -800,6 +896,7 @@ if (viewingDateEl) {
             }
 
             renderDaySchedule(minutes, timeStr);
+            actualizarRelojMovil(timeStr);
             if (state.layoutView === 'week') renderWeekGrid(minutes, timeStr);
             if (state.layoutView === 'calendar') renderCalendarModal();
             if (state.layoutView === 'groups') renderGroupsView();
@@ -2321,14 +2418,12 @@ function formatDateWithRelative(isoDate) {
     // isoDate en formato 'YYYY-MM-DD'
     const base = formatViewingDate(isoDate); // tu formato actual ej. "Jue 31 dic"
     const now = new Date();
-    const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-    const todayISO = toISO(now);
+    const todayISO = toDateKey(now);
     const tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1);
     const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
 
     if (isoDate === todayISO) return `Hoy · ${base}`;
-    if (isoDate === toISO(tomorrow)) return `Mañana · ${base}`;
-    if (isoDate === toISO(yesterday)) return `Ayer · ${base}`;
+    if (isoDate === toDateKey(tomorrow)) return `Mañana · ${base}`;
+    if (isoDate === toDateKey(yesterday)) return `Ayer · ${base}`;
     return base;
 }

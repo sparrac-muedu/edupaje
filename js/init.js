@@ -8,6 +8,7 @@
                 .catch(() => {});
             applyTheme(state.settings.theme);
             applySidebarCollapsedState();
+            aplicarModoRelojMovil();
             syncRealTimeDayIfNeeded(true);
             updateRealDateText();
             updateUI(true);

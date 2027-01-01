@@ -42,23 +42,40 @@
 </head>
 <body class="min-h-screen flex flex-col items-center bg-[#F8FAFC] dark:bg-[#090A0C] text-[#0F172A] dark:text-[#F3F4F6] selection:bg-blue-500/30">
 
-    <div class="w-full max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl min-h-screen bg-[#F8FAFC] dark:bg-[#090A0C] sm:border-x md:border-x-0 border-[#E2E8F0] dark:border-[#1E222A] flex flex-col px-4 md:px-6 lg:px-8 pt-5 pb-24 md:pb-10 relative transition-all duration-200">
+    <div class="w-full max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl min-h-screen bg-[#F8FAFC] dark:bg-[#090A0C] sm:border-x md:border-x-0 border-[#E2E8F0] dark:border-[#1E222A] flex flex-col px-4 md:px-6 lg:px-8 pt-3 md:pt-5 pb-24 md:pb-10 relative transition-all duration-200">
 
         <!-- CABECERA SUPERIOR -->
-        <header class="flex items-center justify-between gap-2 mb-5 md:pb-4 md:border-b md:border-[#E2E8F0] dark:md:border-[#1E222A]">
-            <div class="flex items-center gap-3 min-w-0">
+        <header class="flex items-center justify-between gap-2 mb-1.5 md:mb-5 md:pb-4 md:border-b md:border-[#E2E8F0] dark:md:border-[#1E222A]">
+            <div role="button" tabindex="0" onclick="toggleMobileClock()"
+                onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleMobileClock(); }"
+                id="btn-mobile-clock-toggle"
+                title="Contraer reloj compacto" aria-label="Contraer reloj compacto"
+                aria-expanded="true" aria-controls="mobile-clock-row"
+                class="flex items-center gap-2 md:gap-3 min-w-0 text-left cursor-pointer md:cursor-default md:pointer-events-none">
                 <div class="w-11 h-11 rounded-xl overflow-hidden shadow-lg shadow-blue-900/20 shrink-0 bg-[#1E3A8A] flex items-center justify-center">
                     <img src="icon.svg" alt="Icono EduPaje" class="w-full h-full object-cover">
                 </div>
                 <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-lg md:text-xl font-bold tracking-tight text-[#0F172A] dark:text-white leading-none">EduPaje</h1>
+                    <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 md:gap-2">
+                        <h1 id="mobile-brand-title" class="text-lg md:text-xl font-bold tracking-tight text-[#0F172A] dark:text-white leading-none">EduPaje</h1>
                         <span class="hidden md:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#3B82F6] border border-blue-200 dark:border-blue-800/50">
                             IES Juan de la Cierva
                         </span>
                     </div>
+                    <div id="mobile-brand-clock" class="hidden md:hidden">
+                        <div class="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] dark:text-white tabular-nums leading-none">
+                            <span id="mobile-brand-date">Vie 1 ene</span>
+                            <span class="opacity-50">·</span>
+                            <span id="mobile-brand-time">--:--</span>
+                        </div>
+                        <span id="mobile-clock-pill" class="mt-1 inline-flex md:hidden items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/80 text-[#16A34A] dark:text-[#22C55E] border border-emerald-200 dark:border-emerald-800/50 tabular-nums">
+                            <span id="mobile-clock-pill-dot" class="w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-[#22C55E] animate-pulse"></span>
+                            <span id="mobile-clock-pill-mode">En vivo</span>
+                        </span>
+                    </div>
                     <p class="hidden md:block text-xs text-[#475569] dark:text-gray-400 mt-1 font-medium truncate">Tu asistente docente</p>
                 </div>
+                <i data-lucide="chevron-up" id="mobile-clock-chevron" class="hidden md:hidden w-3.5 h-3.5 text-[#475569] dark:text-gray-400 shrink-0 transition-transform duration-200"></i>
             </div>
 
             <div class="flex items-center gap-1.5 md:gap-2 shrink-0">
@@ -96,12 +113,31 @@
             </div>
         </header>
 
+        <!-- RELOJ COMPACTO EN MÓVIL (< md): fila única bajo la cabecera -->
+        <div id="mobile-clock-row" class="md:hidden mobile-clock-panel">
+            <div class="flex items-center justify-between gap-2 py-1.5">
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] dark:text-white tabular-nums min-w-0 truncate">
+                    <span id="mobile-clock-time">--:--</span>
+                    <span class="opacity-50">·</span>
+                    <span id="mobile-clock-date" class="truncate font-medium text-[#475569] dark:text-gray-400">Vie, 1 de enero</span>
+                </div>
+                <button type="button" onclick="toggleDemoMode()" id="mobile-clock-status" title="Pulsa para alternar entre hora real y simulador"
+                    class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 dark:bg-emerald-950/80 text-[#16A34A] dark:text-[#22C55E] border border-emerald-200 dark:border-emerald-800/50 flex items-center gap-1.5 shrink-0 tabular-nums">
+                    <span id="mobile-clock-dot" class="w-1.5 h-1.5 rounded-full bg-[#16A34A] dark:bg-[#22C55E] animate-pulse"></span>
+                    <span id="mobile-clock-mode">En vivo</span>
+                    <span class="opacity-50">·</span>
+                    <span id="mobile-clock-countdown" class="truncate">Sincronizando...</span>
+                </button>
+            </div>
+        </div>
+
         <!-- CONTENEDOR ADAPTATIVO DE DOS COLUMNAS EN TABLET/PORTÁTIL -->
         <div id="workspace-grid" class="flex-1 flex flex-col md:grid md:grid-cols-12 md:gap-6 lg:gap-8 items-start">
 
             <!-- COLUMNA IZQUIERDA -->
             <aside id="left-sidebar" class="w-full md:col-span-5 lg:col-span-4 md:sticky md:top-6 flex flex-col gap-4 mb-4 md:mb-0">
                 <section class="md:bg-white md:dark:bg-[#111317] md:border md:border-[#E2E8F0] md:dark:border-[#1E222A] md:rounded-2xl md:p-5 md:shadow-2xs">
+                    <div class="hidden md:block">
                     <div class="flex items-center justify-between gap-2">
                         <div id="real-date-display" class="flex items-center gap-1.5 text-xs font-medium text-[#475569] dark:text-gray-400 min-w-0">
                             <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 dark:text-gray-500 shrink-0"></i>
@@ -116,6 +152,7 @@
                     <div class="flex items-baseline justify-between mt-1.5">
                         <div id="clock-display" class="text-4xl md:text-5xl font-bold tracking-tight text-[#0F172A] dark:text-white tabular-nums">--:--</div>
                         <span id="next-event-countdown" class="text-xs text-[#475569] dark:text-gray-400 font-medium whitespace-nowrap">Sincronizando...</span>
+                    </div>
                     </div>
 
                     <div id="demo-controls" class="hidden bg-white dark:bg-[#121418] md:bg-[#F8FAFC] md:dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-2.5 mt-3 shadow-2xs dark:shadow-none">
@@ -220,18 +257,19 @@
                                     </button>
                                 </div>
 
-                                <button type="button"
-    onclick="const p = document.getElementById('schedule-date-picker'); if (p.showPicker) { p.showPicker(); } else { p.click(); }"
-    title="Pulsa para elegir fecha en el calendario"
-    class="relative px-2 py-1 rounded-lg text-xs font-semibold text-[#0F172A] dark:text-white hover:bg-slate-200/50 dark:hover:bg-[#1E222A] transition-colors flex items-center gap-1.5 cursor-pointer min-w-0">
-    <span id="week-range-label" class="hidden"></span>
-    <span id="viewing-date-label" class="truncate"></span>
-    <i data-lucide="calendar" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
-    <input type="date" id="schedule-date-picker"
-        onchange="irAFechaEnJornada(this.value)"
-        aria-label="Elegir fecha"
-        class="sr-only pointer-events-none">
-</button>
+                                <div class="relative flex items-center min-w-0">
+                                    <button type="button"
+                                        onclick="abrirSelectorFecha(document.getElementById('schedule-date-picker'))"
+                                        title="Pulsa para elegir fecha en el calendario"
+                                        class="px-2 py-1 rounded-lg text-xs font-semibold text-[#0F172A] dark:text-white hover:bg-slate-200/50 dark:hover:bg-[#1E222A] transition-colors flex items-center gap-1.5 cursor-pointer min-w-0">
+                                        <span id="viewing-date-label" class="truncate"></span>
+                                        <i data-lucide="calendar" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
+                                    </button>
+                                    <input type="date" id="schedule-date-picker"
+                                        onchange="irAFechaEnJornada(this.value)"
+                                        aria-label="Elegir fecha"
+                                        class="sr-only pointer-events-none">
+                                </div>
 
                                 <div class="flex items-center gap-0.5 shrink-0">
                                     <button type="button" onclick="changeWeek(1)" title="Semana siguiente (›)" aria-label="Semana siguiente" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#475569] dark:text-gray-400 hover:bg-slate-200/60 dark:hover:bg-[#1E222A] hover:text-[#0F172A] dark:hover:text-white transition-colors">
@@ -241,7 +279,7 @@
                                         <i data-lucide="chevrons-right" class="w-4 h-4"></i>
                                     </button>
                                     <span class="w-px h-4 bg-[#E2E8F0] dark:bg-[#1E222A] mx-0.5"></span>
-                                    <button type="button" onclick="goToToday()" title="Ir a hoy" aria-label="Ir a hoy" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#2563EB] dark:text-[#60A5FA] hover:bg-blue-50 dark:hover:bg-blue-950/60 transition-colors">
+                                    <button type="button" id="btn-jornada-hoy" onclick="goToToday()" title="Ir a hoy" aria-label="Ir a hoy" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#2563EB] dark:text-[#60A5FA] hover:bg-blue-50 dark:hover:bg-blue-950/60 transition-colors">
                                         <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
                                     </button>
                                 </div>
@@ -1639,7 +1677,7 @@
     </div>
 
     <script>
-        const APP_VERSION = '2.51.4';
+        const APP_VERSION = '2.51.6';
     </script>
     <script src="./js/core.js"></script>
     <script src="./js/storage.js"></script>

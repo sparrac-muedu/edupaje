@@ -550,11 +550,8 @@
             const dateIso = state.groupsAttendanceDate || getTodayDateKey();
             const todayIso = getTodayDateKey();
             const diaNoLectivo = esDiaNoLectivo(dateIso);
-            const motivoNoLectivo = diaNoLectivo
-                ? ((state.calendarEvents || []).find(ev => ev.date === dateIso && ev.type === 'holiday')?.title || 'Fin de semana')
-                : '';
+            const motivoNoLectivo = diaNoLectivo ? getMotivoNoLectivo(dateIso) : '';
             const modoSoloListado = esModoSoloListadoEnGrupos(dateIso);
-            const hoyLectivoIso = esDiaNoLectivo(todayIso) ? findNextSchoolDay().isoDate : todayIso;
 
             const logBucketKey = `log_group::${currentGroup.key}`;
             const groupLogs = state.sessionLogs[logBucketKey] || [];
@@ -767,18 +764,20 @@
                             </button>
                         </div>
 
-                        <button type="button"
-    onclick="const p = this.querySelector('input[type=date]'); if (p && p.showPicker) { p.showPicker(); } else if (p) { p.click(); }"
-    title="Pulsa para elegir fecha en el calendario"
-    class="relative px-2 py-1 rounded-lg text-xs font-semibold text-[#0F172A] dark:text-white hover:bg-slate-200/50 dark:hover:bg-[#1E222A] transition-colors flex items-center gap-1.5 cursor-pointer min-w-0">
-    <span class="truncate">${escapeHTML(formatDateWithRelative(dateIso))}</span>
-    <i data-lucide="calendar" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
-    <input type="date"
-        value="${escapeHTML(dateIso)}"
-        onchange="if (this.value) setGroupsAttendanceDate(this.value)"
-        aria-label="Elegir fecha"
-        class="sr-only pointer-events-none">
-</button>
+                        <div class="relative flex items-center min-w-0">
+                            <button type="button"
+                                onclick="abrirSelectorFecha(this.parentElement.querySelector('input[type=date]'))"
+                                title="Pulsa para elegir fecha en el calendario"
+                                class="px-2 py-1 rounded-lg text-xs font-semibold text-[#0F172A] dark:text-white hover:bg-slate-200/50 dark:hover:bg-[#1E222A] transition-colors flex items-center gap-1.5 cursor-pointer min-w-0">
+                                <span class="truncate">${escapeHTML(formatDateWithRelative(dateIso))}</span>
+                                <i data-lucide="calendar" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
+                            </button>
+                            <input type="date"
+                                value="${escapeHTML(dateIso)}"
+                                onchange="if (this.value) setGroupsAttendanceDate(this.value)"
+                                aria-label="Elegir fecha"
+                                class="sr-only pointer-events-none">
+                        </div>
 
                         <div class="flex items-center gap-0.5 shrink-0">
                             <button type="button" onclick="moverFechaGrupo(1)" title="Día siguiente (›)" aria-label="Día siguiente" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#475569] dark:text-gray-400 hover:bg-slate-200/60 dark:hover:bg-[#1E222A] hover:text-[#0F172A] dark:hover:text-white transition-colors">
@@ -802,7 +801,7 @@
                     ` : `
                         ${modoSoloListado ? '' : `
                             <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                                <span class="text-[11px] font-bold text-[#0F172A] dark:text-white">Control diario de hoy:</span>
+                                <span class="text-[11px] font-bold text-[#0F172A] dark:text-white">Control diario:</span>
                                 <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
                                     <span title="Presentes" class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-[#16A34A] dark:text-[#22C55E]">P: ${countP}</span>
                                     <span title="Faltas" class="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">F: ${countF}</span>
