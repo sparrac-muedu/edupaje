@@ -679,21 +679,22 @@
             const activitiesCount = getGroupGradeActivities(currentGroup.key).length;
             const pendingTasksCount = groupTasks.length;
 
-            const subBtn = (id, label, icon, count, countKind) => {
+            const subBtn = (id, label, shortLabel, icon, count, countKind) => {
                 const active = subView === id;
                 let badge = '';
                 if (count !== null && count !== undefined) {
                     const inactiveBadge = countKind === 'grades'
                         ? 'bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300'
                         : 'bg-blue-100 dark:bg-blue-950 text-[#2563EB] dark:text-[#60A5FA]';
-                    badge = `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${active ? 'bg-white/20 text-white' : inactiveBadge}">${count}</span>`;
+                    badge = `<span class="shrink-0 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${active ? 'bg-white/20 text-white' : inactiveBadge}">${count}</span>`;
                 }
                 return `
-                    <button type="button" onclick="setGroupsSubView('${id}')" id="btn-groups-sub-${id}" class="${active
-                        ? 'min-w-0 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-[#2563EB] text-white transition-all flex items-center justify-center gap-1.5 shadow-2xs'
-                        : 'min-w-0 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1.5'}">
+                    <button type="button" onclick="setGroupsSubView('${id}')" id="btn-groups-sub-${id}" aria-label="${escapeHTML(label)}" title="${escapeHTML(label)}" class="w-full ${active
+                        ? 'min-w-0 py-1.5 px-1.5 sm:px-2.5 rounded-lg text-xs font-semibold bg-[#2563EB] text-white transition-all flex items-center justify-center gap-1 sm:gap-1.5 shadow-2xs'
+                        : 'min-w-0 py-1.5 px-1.5 sm:px-2.5 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white transition-all flex items-center justify-center gap-1 sm:gap-1.5'}">
                         <i data-lucide="${icon}" class="w-3.5 h-3.5 shrink-0"></i>
-                        <span class="truncate">${label}</span>
+                        <span class="hidden md:inline truncate">${label}</span>
+                        <span class="hidden sm:inline md:hidden truncate">${shortLabel}</span>
                         ${badge}
                     </button>
                 `;
@@ -926,10 +927,10 @@
             }
             if (subtabsEl) {
                 subtabsEl.innerHTML = `
-                    ${subBtn('list', 'Listado', 'users', null, null)}
-                    ${subBtn('grades', 'Calificaciones', 'graduation-cap', activitiesCount, 'grades')}
-                    ${subBtn('diary', 'Diario', 'book-marked', pendingTasksCount, 'diary')}
-                    ${subBtn('seating', 'Plano', 'layout-grid', null, null)}
+                    ${subBtn('list', 'Listado', 'Lista', 'users', null, null)}
+                    ${subBtn('grades', 'Calificaciones', 'Notas', 'graduation-cap', activitiesCount, 'grades')}
+                    ${subBtn('diary', 'Diario', 'Diario', 'book-marked', pendingTasksCount, 'diary')}
+                    ${subBtn('seating', 'Plano', 'Plano', 'layout-grid', null, null)}
                 `;
             }
 

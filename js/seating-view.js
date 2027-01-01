@@ -1,5 +1,4 @@
         // ==================== DISTRIBUCIÓN DEL AULA (PLANO DE PUPITRES) ====================
-        // ==================== DISTRIBUCIÓN DEL AULA (PLANO DE PUPITRES) ====================
         // Los datos opcionales viven en state.rosters[groupKey].seating:
         // { rows, cols, seats: { "fila-columna": studentId }, blocked: ["fila-columna"], flip: boolean }
         // No se modifica la estructura individual de cada alumno.
@@ -13,9 +12,14 @@
         let seatingAisleMode = false;
         let seatingLandscapeOpen = false;
         let seatingLandscapeConsultaAnterior = null;
+        let seatingDimsPanelOpen = false;
+        let seatingDimsDraftRows = null;
+        let seatingDimsDraftCols = null;
+        let seatingModeNoticeHidden = false;
 
         document.addEventListener('keydown', (event) => {
             if (event.key === 'Escape' && seatingLandscapeOpen) cerrarVistaApaisadaSeating();
+            else if (event.key === 'Escape' && seatingDimsPanelOpen) cerrarPanelDimensionesSeating();
         });
 
         function seatingCellKey(row, col) {
@@ -395,6 +399,114 @@
             return stu ? `${stu.name} (${ubicacion})` : `Pupitre (${ubicacion})`;
         }
 
+        function abrirPanelDimensionesSeating() {
+            const seating = ensureSeatingData(state.selectedGroupViewKey);
+            if (!seating) return;
+            seatingDimsDraftRows = seating.rows;
+            seatingDimsDraftCols = seating.cols;
+            seatingDimsPanelOpen = true;
+            cerrarSeatingActionsMenu();
+            renderSeatingView();
+        }
+
+        function cerrarPanelDimensionesSeating() {
+            seatingDimsPanelOpen = false;
+            seatingDimsDraftRows = null;
+            seatingDimsDraftCols = null;
+            renderSeatingView();
+        }
+
+        function adjustSeatingDraftDimension(kind, delta) {
+            const paso = Number(delta) || 0;
+            if (kind === 'rows') {
+                const base = Number.isFinite(seatingDimsDraftRows) ? seatingDimsDraftRows : (ensureSeatingData(state.selectedGroupViewKey)?.rows ?? 6);
+                seatingDimsDraftRows = clampSeatingDimension(base + paso, 1, SEATING_MAX_ROWS, base);
+            } else if (kind === 'cols') {
+                const base = Number.isFinite(seatingDimsDraftCols) ? seatingDimsDraftCols : (ensureSeatingData(state.selectedGroupViewKey)?.cols ?? 5);
+                seatingDimsDraftCols = clampSeatingDimension(base + paso, 1, SEATING_MAX_COLS, base);
+            }
+            renderSeatingView();
+        }
+
+        function aplicarDimensionesSeating() {
+            const rows = Number.isFinite(seatingDimsDraftRows) ? seatingDimsDraftRows : null;
+            const cols = Number.isFinite(seatingDimsDraftCols) ? seatingDimsDraftCols : null;
+            seatingDimsPanelOpen = false;
+            seatingDimsDraftRows = null;
+            seatingDimsDraftCols = null;
+            setSeatingDimensions(rows, cols);
+        }
+
+        function cerrarAvisoModoSeating() {
+            seatingModeNoticeHidden = true;
+            renderSeatingView();
+        }
+
+        function alternarModoSeating() {
+            setSeatingConsultMode(!seatingConsultMode);
+        }
+
+        function renderSeatingDimensionStepperHTML(kind, label, valor, min, max, disabled) {
+            const dimLabel = kind === 'rows' ? 'filas' : 'columnas';
+            const wrap = disabled
+                ? 'border-[#E2E8F0] dark:border-[#262B36] bg-slate-100 dark:bg-[#111317]'
+                : 'border-[#E2E8F0] dark:border-[#262B36] bg-[#F8FAFC] dark:bg-[#181B22]';
+            const numClass = disabled ? 'text-[#94A3B8] dark:text-gray-500' : 'text-[#0F172A] dark:text-white';
+            return `
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-xs font-semibold text-[#475569] dark:text-gray-300">${label}</span>
+                    <div class="inline-flex items-stretch rounded-xl border overflow-hidden ${wrap}">
+                        <button type="button" onclick="adjustSeatingDraftDimension('${kind}', -1)" ${disabled || valor <= min ? 'disabled aria-disabled="true"' : ''} aria-label="Reducir ${dimLabel}" title="Reducir ${dimLabel}" class="p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none">
+                            <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <span class="min-w-10 px-1 inline-flex items-center justify-center text-xs font-semibold tabular-nums border-x border-[#E2E8F0] dark:border-[#262B36] ${numClass}" aria-label="Número de ${dimLabel}">${valor}</span>
+                        <button type="button" onclick="adjustSeatingDraftDimension('${kind}', 1)" ${disabled || valor >= max ? 'disabled aria-disabled="true"' : ''} aria-label="Aumentar ${dimLabel}" title="Aumentar ${dimLabel}" class="p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSeatingDimensionsPanelHTML(seating, botonBase, botonInactivo) {
+            if (!seatingDimsPanelOpen) return '';
+            const draftRows = Number.isFinite(seatingDimsDraftRows) ? seatingDimsDraftRows : seating.rows;
+            const draftCols = Number.isFinite(seatingDimsDraftCols) ? seatingDimsDraftCols : seating.cols;
+            const total = draftRows * draftCols;
+            const body = `
+                <div class="flex items-center justify-between gap-3">
+                    <h4 class="text-sm font-bold text-[#0F172A] dark:text-white">Tamaño del aula</h4>
+                    <button type="button" onclick="cerrarPanelDimensionesSeating()" aria-label="Cerrar" title="Cerrar" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white transition-colors">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="space-y-3">
+                    ${renderSeatingDimensionStepperHTML('rows', 'Filas', draftRows, 1, SEATING_MAX_ROWS, false)}
+                    ${renderSeatingDimensionStepperHTML('cols', 'Columnas', draftCols, 1, SEATING_MAX_COLS, false)}
+                </div>
+                <p class="text-[11px] text-[#475569] dark:text-gray-400">Total: <strong class="text-[#0F172A] dark:text-gray-200">${total}</strong> pupitres (${draftRows} × ${draftCols})</p>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="cerrarPanelDimensionesSeating()" class="${botonBase} ${botonInactivo}">Cancelar</button>
+                    <button type="button" onclick="aplicarDimensionesSeating()" class="${botonBase} bg-[#2563EB] hover:bg-blue-700 border-[#2563EB] text-white">Aplicar cambios</button>
+                </div>
+            `;
+            return `
+                <div class="fixed inset-0 z-40 sm:hidden" aria-hidden="false">
+                    <button type="button" onclick="cerrarPanelDimensionesSeating()" class="absolute inset-0 bg-slate-900/40 dark:bg-black/50" aria-label="Cerrar panel de dimensiones" tabindex="-1"></button>
+                    <div class="absolute inset-x-0 bottom-0 bg-white dark:bg-[#111317] border-t border-[#E2E8F0] dark:border-[#1E222A] rounded-t-2xl p-4 shadow-2xl space-y-4" role="dialog" aria-modal="true" aria-label="Tamaño del aula">
+                        <div class="mx-auto mb-1 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-600"></div>
+                        ${body}
+                    </div>
+                </div>
+                <div class="hidden sm:block fixed inset-0 z-40">
+                    <button type="button" onclick="cerrarPanelDimensionesSeating()" class="absolute inset-0 bg-slate-900/20 dark:bg-black/35" aria-label="Cerrar panel de dimensiones" tabindex="-1"></button>
+                    <div class="absolute left-1/2 top-1/2 w-full max-w-sm -translate-x-1/2 -translate-y-1/2 bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 shadow-2xl space-y-4" role="dialog" aria-modal="true" aria-label="Tamaño del aula">
+                        ${body}
+                    </div>
+                </div>
+            `;
+        }
+
         function renderSeatingBarraPizarra(seating, botonBase, botonInactivo) {
             return `
                 <div class="flex justify-center print:hidden">
@@ -457,13 +569,21 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
             const indicesColumnas = Array.from({ length: seating.cols }, (_, c) => c);
             let indicesFilas = Array.from({ length: seating.rows }, (_, r) => r);
 
-            if (opciones.ocultarFilasVacias) {
-                const filasConAlumnos = indicesFilas.filter(r =>
-                    indicesColumnas.some(c => {
-                        const clave = seatingCellKey(r, c);
-                        return !seating.blocked.includes(clave) && Boolean(seating.seats[clave]);
-                    })
-                );
+            const filaTieneAlumno = (r) => indicesColumnas.some(c => {
+                const clave = seatingCellKey(r, c);
+                return !seating.blocked.includes(clave) && Boolean(seating.seats[clave]);
+            });
+
+            if (opciones.ocultarFilasVaciasAlFinal) {
+                let ultimaFilaConAlumno = -1;
+                indicesFilas.forEach(r => {
+                    if (filaTieneAlumno(r)) ultimaFilaConAlumno = r;
+                });
+                if (ultimaFilaConAlumno >= 0) {
+                    indicesFilas = indicesFilas.filter(r => r <= ultimaFilaConAlumno);
+                }
+            } else if (opciones.ocultarFilasVacias) {
+                const filasConAlumnos = indicesFilas.filter(filaTieneAlumno);
                 if (filasConAlumnos.length > 0) {
                     indicesFilas = filasConAlumnos;
                 }
@@ -486,7 +606,7 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
             }
 
             const gridTemplate = indicesColumnas
-                .map(c => columnasVacias.has(c) ? 'minmax(24px, auto)' : 'minmax(76px, 1fr)')
+                .map(c => columnasVacias.has(c) ? 'minmax(2rem, max-content)' : 'minmax(76px, 1fr)')
                 .join(' ');
 
             const cabeceraColumnas = `<span class="w-5 shrink-0"></span>`
@@ -505,6 +625,12 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
             }).join('');
 
             return { cabeceraColumnas, filasHtml, gridTemplate };
+        }
+
+        function obtenerOpcionesGridSeating(modoConsulta) {
+            return modoConsulta
+                ? { ocultarFilasVaciasAlFinal: true, compactarColumnasVacias: true }
+                : {};
         }
 
         function renderSeatingLandscapeOverlayHTML(seating, cabeceraColumnas, filasHtml, gridTemplate) {
@@ -539,6 +665,10 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
             if (seatingActiveGroupKey !== groupKey) {
                 seatingActiveGroupKey = groupKey;
                 seatingSelection = null;
+                seatingDimsPanelOpen = false;
+                seatingDimsDraftRows = null;
+                seatingDimsDraftCols = null;
+                seatingModeNoticeHidden = false;
                 cerrarSeatingActionsMenu();
             }
             if (seatingSelection && seatingSelection.kind === 'seat' && !esClaveCeldaSeatingValida(seatingSelection.key, seating.rows, seating.cols)) {
@@ -558,146 +688,129 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
             let estadoDetalle = '';
             let estadoClase = 'text-[#475569] dark:text-gray-400';
             let estadoModoClase = 'text-[#475569] dark:text-gray-300';
+            let avisoClase = 'border-slate-200/80 dark:border-[#262B36] bg-slate-50/70 dark:bg-[#181B22]/60';
+            let avisoCerrarClase = 'text-[#475569] dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-[#20242E]';
             if (seatingConsultMode) {
-                estadoModo = 'Modo consulta:';
+                estadoModo = 'Modo vista:';
                 estadoDetalle = 'toca un pupitre o alumno para ver su ficha.';
                 estadoClase = 'text-emerald-700 dark:text-emerald-300';
                 estadoModoClase = 'text-emerald-800 dark:text-emerald-200';
+                avisoClase = 'border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/25';
+                avisoCerrarClase = 'text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/40';
             } else if (seatingAisleMode) {
                 estadoModo = 'Modo pasillos:';
-                estadoDetalle = 'toca una celda para marcarla o desmarcarla como pasillo.';
+                estadoDetalle = 'toca una celda para alternar.';
                 estadoClase = 'text-amber-700 dark:text-amber-300';
                 estadoModoClase = 'text-amber-800 dark:text-amber-200';
+                avisoClase = 'border-amber-200/80 dark:border-amber-500/40 bg-amber-500/10 dark:bg-amber-950/25';
+                avisoCerrarClase = 'text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 dark:hover:bg-amber-900/40';
             } else {
                 estadoModo = 'Modo edición:';
-                estadoDetalle = 'toca dos pupitres (o un alumno de «Sin asignar») para moverlos.';
+                estadoDetalle = 'toca dos pupitres para moverlos.';
                 estadoClase = 'text-[#2563EB] dark:text-[#60A5FA]';
                 estadoModoClase = 'text-[#1D4ED8] dark:text-[#93C5FD]';
+                avisoClase = 'border-blue-200/80 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/25';
+                avisoCerrarClase = 'text-[#2563EB] dark:text-[#60A5FA] hover:bg-blue-100 dark:hover:bg-blue-900/40';
             }
+            const mostrarAvisoModo = !seatingModeNoticeHidden;
 
-            const { cabeceraColumnas, filasHtml, gridTemplate } = renderSeatingGridHTML(groupKey, seating);
+            const opcionesGrid = obtenerOpcionesGridSeating(seatingConsultMode);
+            const { cabeceraColumnas, filasHtml, gridTemplate } = renderSeatingGridHTML(groupKey, seating, opcionesGrid);
 
             const pizarraHtml = renderSeatingBarraPizarra(seating, botonBase, botonInactivo);
 
             return `
-                <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
-                    <div class="flex flex-wrap items-start justify-between gap-2">
-                        <div class="hidden sm:block">
-                            <h3 class="text-sm font-bold text-[#0F172A] dark:text-white flex items-center gap-1.5">
-                                <span>Plano del aula</span>
-                            </h3>
-                            <p class="text-[11px] text-[#475569] dark:text-gray-400 mt-0.5">Organiza los pupitres de ${escapeHTML(roster.label || groupKey)} sin modificar las fichas del alumnado.</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-[11px] font-semibold px-2 py-1 rounded-full bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA]">${asignados}/${celdasUtiles} pupitres · ${sinAsignar.length} sin asignar</span>
-                            <div class="relative print:hidden" data-seating-actions>
-                                <button type="button" data-seating-actions-btn onclick="toggleSeatingActionsMenu(this)" aria-expanded="false" aria-haspopup="true" title="Imprimir o exportar plano" aria-label="Imprimir o exportar plano" class="${botonBase} ${botonInactivo}">
-                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                                    <span class="hidden sm:inline">Imprimir / Exportar</span>
-                                    <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
-                                </button>
-                                <div data-seating-actions-menu class="hidden absolute right-0 top-full mt-1.5 w-64 bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#262B36] rounded-xl p-1.5 shadow-xl z-30 space-y-0.5">
-                                    <button type="button" onclick="imprimirPlano()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
-                                        <i data-lucide="printer" class="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5"></i>
-                                        <span class="min-w-0">
-                                            <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Imprimir / Guardar PDF</span>
-                                            <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Usa el diálogo de impresión del navegador</span>
-                                        </span>
-                                    </button>
-                                    <div class="my-1 border-t border-[#E2E8F0] dark:border-[#262B36]"></div>
-                                    <button type="button" onclick="exportarPlanoJSON()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
-                                        <i data-lucide="file-json" class="w-4 h-4 text-indigo-500 dark:text-indigo-400 shrink-0 mt-0.5"></i>
-                                        <span class="min-w-0">
-                                            <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Descargar plano (JSON)</span>
-                                            <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Recomendado para importar o guardar una copia fiel</span>
-                                        </span>
-                                    </button>
-                                    <button type="button" onclick="exportarPlanoCSV()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
-                                        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-[#16A34A] dark:text-[#22C55E] shrink-0 mt-0.5"></i>
-                                        <span class="min-w-0">
-                                            <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Descargar plano (CSV Excel)</span>
-                                            <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Matriz del aula con filas, columnas y pasillos</span>
-                                        </span>
-                                    </button>
-                                    <button type="button" onclick="copiarPlanoTexto()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
-                                        <i data-lucide="copy" class="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5"></i>
-                                        <span class="min-w-0">
-                                            <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Copiar como texto</span>
-                                            <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Para pegar en correo, WhatsApp o diario</span>
-                                        </span>
-                                    </button>
-                                    <div class="my-1 border-t border-[#E2E8F0] dark:border-[#262B36]"></div>
-                                    <button type="button" onclick="solicitarImportacionPlano(this)" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
-                                        <i data-lucide="upload" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
-                                        <span class="min-w-0">
-                                            <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Importar plano (JSON)</span>
-                                            <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Sustituye la distribución actual de este grupo</span>
-                                        </span>
-                                    </button>
-                                    <input type="file" data-seating-import-input accept=".json,application/json" class="hidden" onchange="importarPlanoJSON(event)">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2 print:hidden">
-                        <div class="flex items-center gap-1.5 ${seatingConsultMode ? 'opacity-60' : ''}">
-                            <span class="text-xs font-semibold text-[#475569] dark:text-gray-300"><span class="sm:hidden">Fil.</span><span class="hidden sm:inline">Filas</span></span>
-                            <div class="inline-flex items-stretch rounded-xl border overflow-hidden ${seatingConsultMode ? 'border-[#E2E8F0] dark:border-[#262B36] bg-slate-100 dark:bg-[#111317]' : 'border-[#E2E8F0] dark:border-[#262B36] bg-[#F8FAFC] dark:bg-[#181B22]'}">
-                                <button type="button" onclick="adjustSeatingDimension('rows', -1)" ${seatingConsultMode || seating.rows <= 1 ? 'disabled aria-disabled="true"' : ''} aria-label="Reducir filas" title="Reducir filas" class="p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none">
-                                    <i data-lucide="minus" class="w-3.5 h-3.5"></i>
-                                </button>
-                                <span class="min-w-8 px-1 inline-flex items-center justify-center text-xs font-semibold tabular-nums border-x border-[#E2E8F0] dark:border-[#262B36] ${seatingConsultMode ? 'text-[#94A3B8] dark:text-gray-500' : 'text-[#0F172A] dark:text-white'}" aria-label="Número de filas">${seating.rows}</span>
-                                <button type="button" onclick="adjustSeatingDimension('rows', 1)" ${seatingConsultMode || seating.rows >= SEATING_MAX_ROWS ? 'disabled aria-disabled="true"' : ''} aria-label="Aumentar filas" title="Aumentar filas" class="p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-1.5 ${seatingConsultMode ? 'opacity-60' : ''}">
-                            <span class="text-xs font-semibold text-[#475569] dark:text-gray-300"><span class="sm:hidden">Col.</span><span class="hidden sm:inline">Columnas</span></span>
-                            <div class="inline-flex items-stretch rounded-xl border overflow-hidden ${seatingConsultMode ? 'border-[#E2E8F0] dark:border-[#262B36] bg-slate-100 dark:bg-[#111317]' : 'border-[#E2E8F0] dark:border-[#262B36] bg-[#F8FAFC] dark:bg-[#181B22]'}">
-                                <button type="button" onclick="adjustSeatingDimension('cols', -1)" ${seatingConsultMode || seating.cols <= 1 ? 'disabled aria-disabled="true"' : ''} aria-label="Reducir columnas" title="Reducir columnas" class="p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none">
-                                    <i data-lucide="minus" class="w-3.5 h-3.5"></i>
-                                </button>
-                                <span class="min-w-8 px-1 inline-flex items-center justify-center text-xs font-semibold tabular-nums border-x border-[#E2E8F0] dark:border-[#262B36] ${seatingConsultMode ? 'text-[#94A3B8] dark:text-gray-500' : 'text-[#0F172A] dark:text-white'}" aria-label="Número de columnas">${seating.cols}</span>
-                                <button type="button" onclick="adjustSeatingDimension('cols', 1)" ${seatingConsultMode || seating.cols >= SEATING_MAX_COLS ? 'disabled aria-disabled="true"' : ''} aria-label="Aumentar columnas" title="Aumentar columnas" class="p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none">
-                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <button type="button" onclick="autoFillSeatingAlphabetico()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} title="Rellenar alfabético" aria-label="Rellenar alfabético" class="${botonBase} justify-center ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : 'bg-[#2563EB] hover:bg-blue-700 border-[#2563EB] text-white'}">
+                <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-3 sm:p-4 shadow-2xs space-y-2">
+                    <div class="flex flex-nowrap items-center gap-1 sm:gap-1.5 print:hidden overflow-x-auto no-scrollbar">
+                        <span class="shrink-0 inline-flex items-center px-1.5 sm:px-2 py-2 sm:py-1.5 text-[11px] font-semibold rounded-full bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap">${asignados}/${celdasUtiles}<span class="hidden md:inline">&nbsp;pupitres</span> · ${sinAsignar.length}<span class="hidden md:inline">&nbsp;sin asignar</span></span>
+                        <button type="button" onclick="alternarModoSeating()" aria-pressed="${seatingConsultMode ? 'true' : 'false'}" title="${seatingConsultMode ? 'Pasar a modo edición' : 'Pasar a modo vista'}" aria-label="${seatingConsultMode ? 'Modo vista activo: cambiar a edición' : 'Modo edición activo: cambiar a vista'}" class="${botonBase} shrink-0 justify-center ${!seatingConsultMode ? 'bg-[#2563EB] hover:bg-blue-700 border-[#2563EB] text-white' : botonInactivo}">
+                            <i data-lucide="${seatingConsultMode ? 'eye' : 'pencil'}" class="w-3.5 h-3.5"></i>
+                            <span class="hidden md:inline">${seatingConsultMode ? 'Vista' : 'Edición'}</span>
+                        </button>
+                        <button type="button" onclick="abrirPanelDimensionesSeating()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} title="Cambiar filas y columnas" aria-label="Cambiar tamaño del aula: ${seating.rows} filas por ${seating.cols} columnas" aria-expanded="${seatingDimsPanelOpen ? 'true' : 'false'}" aria-haspopup="dialog" class="${botonBase} shrink-0 justify-center ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : botonInactivo}">
+                            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                            <span class="tabular-nums">${seating.rows}×${seating.cols}</span>
+                        </button>
+                        <button type="button" onclick="autoFillSeatingAlphabetico()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} title="Rellenar alfabético" aria-label="Rellenar alfabético" class="${botonBase} shrink-0 justify-center ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : botonInactivo}">
                             <i data-lucide="arrow-down-a-z" class="w-3.5 h-3.5"></i>
-                            <span class="hidden sm:inline">Rellenar alfabético</span>
                         </button>
-                        <button type="button" onclick="toggleSeatingPasillos()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} aria-pressed="${seatingAisleMode ? 'true' : 'false'}" title="Marcar pasillos" aria-label="Marcar pasillos" class="${botonBase} justify-center ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : (seatingAisleMode ? 'bg-amber-500 border-amber-500 text-white' : botonInactivo)}">
+                        <button type="button" onclick="toggleSeatingPasillos()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} aria-pressed="${seatingAisleMode ? 'true' : 'false'}" title="Marcar pasillos" aria-label="Marcar pasillos" class="${botonBase} shrink-0 justify-center ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : (seatingAisleMode ? 'bg-amber-500 border-amber-500 text-white' : botonInactivo)}">
                             <i data-lucide="footprints" class="w-3.5 h-3.5"></i>
-                            <span class="hidden sm:inline">Marcar pasillos</span>
                         </button>
-                        <div class="inline-flex items-stretch rounded-xl border border-[#E2E8F0] dark:border-[#262B36] overflow-hidden shrink-0">
-                            <button type="button" onclick="setSeatingConsultMode(true)" aria-pressed="${seatingConsultMode ? 'true' : 'false'}" title="Modo consulta" aria-label="Modo consulta" class="p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center sm:gap-1.5 text-xs font-semibold transition-colors ${seatingConsultMode ? 'bg-[#2563EB] text-white' : 'bg-[#F8FAFC] dark:bg-[#181B22] text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white'}">
-                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                                <span class="hidden sm:inline">Consulta</span>
-                            </button>
-                            <button type="button" onclick="setSeatingConsultMode(false)" aria-pressed="${!seatingConsultMode ? 'true' : 'false'}" title="Modo editar" aria-label="Modo editar" class="p-2 sm:px-2.5 sm:py-1.5 inline-flex items-center justify-center sm:gap-1.5 text-xs font-semibold border-l border-[#E2E8F0] dark:border-[#262B36] transition-colors ${!seatingConsultMode ? 'bg-[#2563EB] text-white' : 'bg-[#F8FAFC] dark:bg-[#181B22] text-[#475569] dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#20242E] hover:text-[#0F172A] dark:hover:text-white'}">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                <span class="hidden sm:inline">Editar</span>
-                            </button>
-                        </div>
-                        <button type="button" onclick="abrirVistaApaisadaSeating()" title="Vista apaisada" aria-label="Vista apaisada" class="${botonBase} justify-center sm:hidden ${botonInactivo}">
+                        <button type="button" onclick="abrirVistaApaisadaSeating({ consulta: true })" title="Vista apaisada" aria-label="Vista apaisada" class="${botonBase} shrink-0 justify-center ${botonInactivo}">
                             <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
                         </button>
+                        <div class="relative print:hidden shrink-0" data-seating-actions>
+                            <button type="button" data-seating-actions-btn onclick="toggleSeatingActionsMenu(this)" aria-expanded="false" aria-haspopup="true" title="Imprimir o exportar plano" aria-label="Imprimir o exportar plano" class="${botonBase} ${botonInactivo}">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                <span class="hidden md:inline">Imprimir</span>
+                                <i data-lucide="chevron-down" class="w-3 h-3 opacity-70 hidden md:inline"></i>
+                            </button>
+                            <div data-seating-actions-menu class="hidden absolute right-0 top-full mt-1.5 w-64 bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#262B36] rounded-xl p-1.5 shadow-xl z-30 space-y-0.5">
+                                <button type="button" onclick="imprimirPlano()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
+                                    <i data-lucide="printer" class="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5"></i>
+                                    <span class="min-w-0">
+                                        <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Imprimir / Guardar PDF</span>
+                                        <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Usa el diálogo de impresión del navegador</span>
+                                    </span>
+                                </button>
+                                <div class="my-1 border-t border-[#E2E8F0] dark:border-[#262B36]"></div>
+                                <button type="button" onclick="exportarPlanoJSON()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
+                                    <i data-lucide="file-json" class="w-4 h-4 text-indigo-500 dark:text-indigo-400 shrink-0 mt-0.5"></i>
+                                    <span class="min-w-0">
+                                        <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Descargar plano (JSON)</span>
+                                        <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Recomendado para importar o guardar una copia fiel</span>
+                                    </span>
+                                </button>
+                                <button type="button" onclick="exportarPlanoCSV()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
+                                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-[#16A34A] dark:text-[#22C55E] shrink-0 mt-0.5"></i>
+                                    <span class="min-w-0">
+                                        <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Descargar plano (CSV Excel)</span>
+                                        <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Matriz del aula con filas, columnas y pasillos</span>
+                                    </span>
+                                </button>
+                                <button type="button" onclick="copiarPlanoTexto()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
+                                    <i data-lucide="copy" class="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5"></i>
+                                    <span class="min-w-0">
+                                        <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Copiar como texto</span>
+                                        <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Para pegar en correo, WhatsApp o diario</span>
+                                    </span>
+                                </button>
+                                <div class="my-1 border-t border-[#E2E8F0] dark:border-[#262B36]"></div>
+                                <button type="button" onclick="solicitarImportacionPlano(this)" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
+                                    <i data-lucide="upload" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
+                                    <span class="min-w-0">
+                                        <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Importar plano (JSON)</span>
+                                        <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Sustituye la distribución actual de este grupo</span>
+                                    </span>
+                                </button>
+                                <input type="file" data-seating-import-input accept=".json,application/json" class="hidden" onchange="importarPlanoJSON(event)">
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] ${estadoClase}">
-                        <span><strong class="${estadoModoClase}">${estadoModo}</strong> ${estadoDetalle}${seatingSelection ? ` <strong class="${estadoModoClase}">Seleccionado:</strong> ${escapeHTML(descripcionSeleccionSeating(groupKey))}.` : ''}</span>
-                        ${seatingSelection ? `<button type="button" onclick="cancelarSeleccionSeating()" class="font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline">Cancelar selección</button>` : ''}
+                    ${mostrarAvisoModo ? `
+                    <div class="flex items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-[11px] ${avisoClase} ${estadoClase}">
+                        <span class="min-w-0 truncate"><strong class="${estadoModoClase}">${estadoModo}</strong> ${estadoDetalle}${seatingSelection ? ` · <strong class="${estadoModoClase}">Sel.:</strong> ${escapeHTML(descripcionSeleccionSeating(groupKey))}` : ''}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${seatingSelection ? `<button type="button" onclick="cancelarSeleccionSeating()" class="font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline whitespace-nowrap">Cancelar</button>` : ''}
+                            <button type="button" onclick="cerrarAvisoModoSeating()" aria-label="Cerrar aviso" title="Cerrar aviso" class="p-1 rounded-lg transition-colors ${avisoCerrarClase}">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
                     </div>
+                    ` : (seatingSelection ? `
+                    <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-[#262B36] bg-slate-50/70 dark:bg-[#181B22]/60 px-2.5 py-1.5 text-[11px] ${estadoClase}">
+                        <span class="min-w-0 truncate"><strong class="${estadoModoClase}">Seleccionado:</strong> ${escapeHTML(descripcionSeleccionSeating(groupKey))}.</span>
+                        <button type="button" onclick="cancelarSeleccionSeating()" class="shrink-0 font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline whitespace-nowrap">Cancelar</button>
+                    </div>
+                    ` : '')}
 
                     ${seating.flip ? '' : pizarraHtml}
                     <div class="relative">
                         <div class="overflow-x-auto pb-1">
                             <div class="min-w-max space-y-1.5">
-                                <div class="grid gap-1.5" style="grid-template-columns: 1.25rem repeat(${seating.cols}, minmax(76px, 1fr));">${cabeceraColumnas}</div>
+                                <div class="grid gap-1.5" style="grid-template-columns: 1.25rem ${gridTemplate};">${cabeceraColumnas}</div>
                                 ${filasHtml}
                             </div>
                         </div>
@@ -724,7 +837,7 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
                                 `;
                             }).join('')}</div>`}
                     </div>
-                    ${seatingLandscapeOpen ? renderSeatingLandscapeOverlayHTML(seating, cabeceraColumnas, filasHtml, gridTemplate) : ''}
+                    ${renderSeatingDimensionsPanelHTML(seating, botonBase, botonInactivo)}
                 </div>
             `;
         }
@@ -732,16 +845,39 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
         function renderSeatingView() {
             if (!state.selectedGroupViewKey) return;
             const html = renderSeatingPanel(state.selectedGroupViewKey);
-        
+
             const root = document.getElementById('seating-panel-root');
             if (root) root.innerHTML = html;
-        
+
             const modal = document.getElementById('modal-seating');
             const modalBody = document.getElementById('modal-seating-body');
             if (modal && modalBody && !modal.classList.contains('hidden')) {
                 modalBody.innerHTML = html;
             }
-        
+
+            refrescarOverlayApaisadoSeating();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function refrescarOverlayApaisadoSeating() {
+            let root = document.getElementById('seating-landscape-overlay-root');
+            if (!seatingLandscapeOpen) {
+                if (root) root.innerHTML = '';
+                return;
+            }
+            if (!root) {
+                root = document.createElement('div');
+                root.id = 'seating-landscape-overlay-root';
+                document.body.appendChild(root);
+            }
+            const groupKey = state.selectedGroupViewKey;
+            const seating = ensureSeatingData(groupKey);
+            if (!seating) {
+                root.innerHTML = '';
+                return;
+            }
+            const { cabeceraColumnas, filasHtml, gridTemplate } = renderSeatingGridHTML(groupKey, seating, obtenerOpcionesGridSeating(seatingConsultMode));
+            root.innerHTML = renderSeatingLandscapeOverlayHTML(seating, cabeceraColumnas, filasHtml, gridTemplate);
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
@@ -752,28 +888,13 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
 
         function abrirVistaApaisadaSeating(opciones = {}) {
             if (opciones.consulta) {
-                seatingLandscapeConsultaAnterior = seatingConsultMode;
+                if (!seatingLandscapeOpen) seatingLandscapeConsultaAnterior = seatingConsultMode;
                 seatingConsultMode = true;
                 seatingAisleMode = false;
                 seatingSelection = null;
             }
             seatingLandscapeOpen = true;
-            if (opciones.sinModal) {
-                const groupKey = state.selectedGroupViewKey;
-                const seating = ensureSeatingData(groupKey);
-                if (!seating) return;
-                const { cabeceraColumnas, filasHtml, gridTemplate } = renderSeatingGridHTML(groupKey, seating, {ocultarFilasVacias: true, compactarColumnasVacias: true});     
-                let root = document.getElementById('seating-landscape-overlay-root');
-                if (!root) {
-                    root = document.createElement('div');
-                    root.id = 'seating-landscape-overlay-root';
-                    document.body.appendChild(root);
-                }
-                root.innerHTML = renderSeatingLandscapeOverlayHTML(seating, cabeceraColumnas, filasHtml, gridTemplate);
-                if (typeof lucide !== 'undefined') lucide.createIcons();
-            } else {
-                renderSeatingView();
-            }
+            renderSeatingView();
         }
 
         function cerrarVistaApaisadaSeating() {
@@ -794,6 +915,12 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
             seatingConsultMode = next;
             if (seatingConsultMode) seatingAisleMode = false;
             seatingSelection = null;
+            seatingModeNoticeHidden = false;
+            if (seatingConsultMode) {
+                seatingDimsPanelOpen = false;
+                seatingDimsDraftRows = null;
+                seatingDimsDraftCols = null;
+            }
             renderSeatingView();
         }
 
@@ -801,6 +928,7 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
             seatingAisleMode = !seatingAisleMode;
             if (seatingAisleMode) seatingConsultMode = false;
             seatingSelection = null;
+            seatingModeNoticeHidden = false;
             renderSeatingView();
         }
 
@@ -810,11 +938,7 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
             if (!seating) return;
             seating.flip = !seating.flip;
             saveToStorage();
-            if (seatingLandscapeOpen && document.getElementById('seating-landscape-overlay-root')?.innerHTML) {
-                abrirVistaApaisadaSeating({ sinModal: true });
-            } else {
-                renderSeatingView();
-            }
+            renderSeatingView();
         }
 
         function setSeatingDimensions(rowsValue, colsValue) {
@@ -986,7 +1110,7 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
 
             state.selectedGroupViewKey = groupKey;
             if (window.innerWidth < 640) {
-                abrirVistaApaisadaSeating({ consulta: true, sinModal: true });
+                abrirVistaApaisadaSeating({ consulta: true });
                 return;
             }
             const titleEl = document.getElementById('modal-seating-title');
