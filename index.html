@@ -4,6 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#090A0C">
+    <script>
+        (function () {
+            var temas = ['light', 'sepia', 'dim', 'dark'];
+            var colores = { light: '#F8FAFC', sepia: '#F4EFE6', dim: '#151C28', dark: '#090A0C' };
+            var tema = 'dark';
+            try {
+                var guardado = localStorage.getItem('aulahub_theme');
+                if (!guardado) {
+                    var ajustes = JSON.parse(localStorage.getItem('aulahub_settings') || 'null');
+                    if (ajustes && typeof ajustes.theme === 'string') guardado = ajustes.theme;
+                }
+                if (temas.indexOf(guardado) !== -1) tema = guardado;
+            } catch (e) {}
+            var html = document.documentElement;
+            if (html) {
+                html.setAttribute('data-theme', tema);
+                html.classList.toggle('dark', tema === 'dark' || tema === 'dim');
+            }
+            var meta = document.querySelector ? document.querySelector('meta[name="theme-color"]') : null;
+            if (meta) meta.setAttribute('content', colores[tema]);
+        })();
+    </script>
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -85,13 +107,36 @@
                 </button>
 
                 <button type="button" onclick="openAppointmentModal()" title="Agendar cita con familias" class="p-2 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
-                    <i data-lucide="user-plus" class="w-4 h-4 text-amber-600 dark:text-amber-400"></i>
+                    <i data-lucide="calendar-plus" class="w-4 h-4 text-amber-600 dark:text-amber-400"></i>
                 </button>
 
-                <button onclick="toggleTheme()" id="btn-theme" title="Cambiar entre tema claro y oscuro" class="p-2 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
-                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
-                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
-                </button>
+                <div class="relative shrink-0">
+                    <button type="button" onclick="toggleThemeMenu()" id="btn-theme" title="Elegir tema" aria-label="Elegir tema" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu" class="p-2 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
+                        <i data-lucide="moon" id="theme-current-icon" class="w-4 h-4"></i>
+                    </button>
+                    <div id="theme-menu" role="menu" aria-label="Selector de tema" class="hidden absolute right-0 top-full mt-1 z-40 flex flex-row sm:flex-col items-center sm:items-stretch gap-1 p-1.5 rounded-xl bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] shadow-lg">
+                        <button type="button" role="menuitemradio" aria-checked="false" data-theme-option="light" onclick="setTheme('light')" title="Claro" aria-label="Claro" class="theme-option w-10 h-10 sm:w-full sm:h-auto flex items-center justify-center sm:justify-start gap-2 sm:px-3 sm:py-2 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:bg-slate-50 dark:hover:bg-[#1A1D24] transition-colors">
+                            <i data-lucide="sun" class="w-4 h-4 shrink-0"></i>
+                            <span class="hidden sm:inline">Claro</span>
+                            <i data-lucide="check" class="theme-option-check w-3.5 h-3.5 ml-auto"></i>
+                        </button>
+                        <button type="button" role="menuitemradio" aria-checked="false" data-theme-option="sepia" onclick="setTheme('sepia')" title="Papel" aria-label="Papel" class="theme-option w-10 h-10 sm:w-full sm:h-auto flex items-center justify-center sm:justify-start gap-2 sm:px-3 sm:py-2 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:bg-slate-50 dark:hover:bg-[#1A1D24] transition-colors">
+                            <i data-lucide="scroll" class="w-4 h-4 shrink-0"></i>
+                            <span class="hidden sm:inline">Papel</span>
+                            <i data-lucide="check" class="theme-option-check w-3.5 h-3.5 ml-auto"></i>
+                        </button>
+                        <button type="button" role="menuitemradio" aria-checked="false" data-theme-option="dim" onclick="setTheme('dim')" title="Suave" aria-label="Suave" class="theme-option w-10 h-10 sm:w-full sm:h-auto flex items-center justify-center sm:justify-start gap-2 sm:px-3 sm:py-2 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:bg-slate-50 dark:hover:bg-[#1A1D24] transition-colors">
+                            <i data-lucide="contrast" class="w-4 h-4 shrink-0"></i>
+                            <span class="hidden sm:inline">Suave</span>
+                            <i data-lucide="check" class="theme-option-check w-3.5 h-3.5 ml-auto"></i>
+                        </button>
+                        <button type="button" role="menuitemradio" aria-checked="false" data-theme-option="dark" onclick="setTheme('dark')" title="Oscuro" aria-label="Oscuro" class="theme-option w-10 h-10 sm:w-full sm:h-auto flex items-center justify-center sm:justify-start gap-2 sm:px-3 sm:py-2 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:bg-slate-50 dark:hover:bg-[#1A1D24] transition-colors">
+                            <i data-lucide="moon" class="w-4 h-4 shrink-0"></i>
+                            <span class="hidden sm:inline">Oscuro</span>
+                            <i data-lucide="check" class="theme-option-check w-3.5 h-3.5 ml-auto"></i>
+                        </button>
+                    </div>
+                </div>
 
                 <button onclick="toggleNotifications()" id="btn-notif" title="Activar avisos 5 min antes" class="p-2 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors relative">
                     <i data-lucide="bell" class="w-4 h-4"></i>
@@ -99,7 +144,7 @@
                 </button>
 
                 <button onclick="openModal('modal-schedule')" title="Gestionar horario" class="p-2 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
-                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                    <i data-lucide="calendar-clock" class="w-4 h-4"></i>
                 </button>
 
                 <button type="button" onclick="toggleLeftSidebar()" id="btn-toggle-sidebar" title="Contraer panel izquierdo" aria-label="Contraer panel izquierdo" class="hidden md:inline-flex p-2 rounded-lg bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white shadow-2xs transition-colors">
@@ -506,7 +551,7 @@
                                 <p class="text-xs text-[#475569] dark:text-gray-400">Pulsa una cita para editarla o registrar acuerdos</p>
                             </div>
                             <button type="button" onclick="openAppointmentModal({ date: state.calendarSelectedDate || getTodayDateKey() })" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors">
-                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                                <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
                                 <span>+ Nueva cita</span>
                             </button>
                         </div>
@@ -555,17 +600,36 @@
                             <div id="groups-selector-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1"></div>
                             <div class="shrink-0 flex items-center gap-1.5">
                                 <span id="groups-header-active-actions" class="shrink-0 flex items-center gap-1.5"></span>
-                                <button type="button" onclick="toggleNewGroupPanel()" title="Crear un nuevo grupo" aria-label="Crear un nuevo grupo" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-[#F8FAFC] dark:bg-[#181B22] hover:bg-slate-100 dark:hover:bg-[#20242E] border border-[#E2E8F0] dark:border-[#262B36] text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] flex items-center gap-1 transition-colors">
-                                    <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
-                                    <span class="hidden sm:inline">+ Nuevo grupo</span>
-                                </button>
                                 <div class="relative">
-                                    <button type="button" id="btn-groups-import-menu" onclick="toggleGroupsImportMenu()" aria-expanded="false" aria-haspopup="true" title="Cargar alumnado" aria-label="Cargar alumnado" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-[#F8FAFC] dark:bg-[#181B22] hover:bg-slate-100 dark:hover:bg-[#20242E] border border-[#E2E8F0] dark:border-[#262B36] text-xs font-semibold text-[#0F172A] dark:text-white flex items-center gap-1.5 transition-colors">
-                                        <i data-lucide="upload" class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]"></i>
-                                        <span class="hidden sm:inline">Cargar alumnado</span>
+                                    <button type="button" id="btn-groups-import-menu" onclick="toggleGroupsImportMenu()" aria-expanded="false" aria-haspopup="true" title="Gestionar" aria-label="Gestionar" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-[#F8FAFC] dark:bg-[#181B22] hover:bg-slate-100 dark:hover:bg-[#20242E] border border-[#E2E8F0] dark:border-[#262B36] text-xs font-semibold text-[#0F172A] dark:text-white flex items-center gap-1.5 transition-colors">
+                                        <i data-lucide="folder-cog" class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]"></i>
+                                        <span class="hidden sm:inline">Gestionar</span>
                                         <i data-lucide="chevron-down" class="w-3 h-3 opacity-70 hidden sm:block"></i>
                                     </button>
                                     <div id="groups-import-menu" class="hidden absolute right-0 top-full mt-1.5 w-72 bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#262B36] rounded-xl p-1.5 shadow-xl z-30 space-y-0.5">
+                                        <button type="button" onclick="toggleNewGroupPanel(true)" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
+                                            <i data-lucide="folder-plus" class="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5"></i>
+                                            <span class="min-w-0">
+                                                <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Nuevo grupo</span>
+                                                <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Crea un grupo adicional no vinculado al horario</span>
+                                            </span>
+                                        </button>
+                                        <button type="button" onclick="openEditGroupModal(); toggleGroupsImportMenu(false);"
+    class="w-full px-3 py-2.5 text-left rounded-xl hover:bg-slate-50 dark:hover:bg-[#1A1D24] transition-colors flex items-start gap-2.5">
+    <i data-lucide="pencil" class="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5"></i>
+    <div class="min-w-0">
+        <div class="text-xs font-bold text-slate-900 dark:text-white leading-tight">Editar grupo</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Alias visible, tutor/a y correo</div>
+    </div>
+                                        </button>
+                                        <button type="button" onclick="toggleGroupsImportMenu(false); abrirModalClassroomGrupo(state.selectedGroupViewKey)" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
+                                            <i data-lucide="pencil" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
+                                            <span class="min-w-0">
+                                                <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Enlaces de Classroom</span>
+                                                <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Configura un enlace por asignatura</span>
+                                            </span>
+                                        </button>
+                                        <div class="border-t border-[#E2E8F0] dark:border-[#262B36] my-1"></div>
                                         <button type="button" onclick="elegirImportacionGrupos('csv')" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
                                             <i data-lucide="file-spreadsheet" class="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5"></i>
                                             <span class="min-w-0">
@@ -926,7 +990,7 @@
                 <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-xl p-3.5 space-y-3">
                     <h4 class="text-xs font-semibold text-[#0F172A] dark:text-gray-200 flex items-center gap-1.5">
                         <i data-lucide="link" class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#3B82F6]"></i>
-                        Enlaces directos (Deep Links)
+                        Enlaces directos
                     </h4>
                     <div>
                         <label class="block text-[11px] text-[#475569] dark:text-gray-400 mb-1">URL Plumier XXI (Faltas de asistencia)</label>
@@ -937,7 +1001,7 @@
                         <input type="url" id="setting-redar-url" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#16A34A]">
                     </div>
                     <div>
-                        <label class="block text-[11px] text-[#475569] dark:text-gray-400 mb-1">URL Google Classroom (global / por defecto)</label>
+                        <label class="block text-[11px] text-[#475569] dark:text-gray-400 mb-1">URL Google Classroom (Aula virtual)</label>
                         <input type="url" id="setting-classroom-url" class="w-full bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-[#2563EB]">
                         <p class="text-[10px] text-[#64748B] dark:text-gray-500 mt-1">Se usa cuando un grupo no tiene enlace propio. Cada grupo puede tener su URL en Grupos y alumnado.</p>
                     </div>
@@ -1193,8 +1257,11 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">Alumno/a</label>
-                        <input type="text" id="appt-student" list="appt-students-datalist" oninput="onAppointmentStudentInput(this.value)" required placeholder="Nombre del alumno/a" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-amber-500">
-                        <datalist id="appt-students-datalist"></datalist>
+                        <div class="relative">
+                            <input type="text" id="appt-student" oninput="onAppointmentStudentInput(this.value)" onfocus="onAppointmentStudentInput(this.value)" onkeydown="onAppointmentStudentKeydown(event)" autocomplete="off" placeholder="Buscar por nombre y apellidos" class="w-full bg-[#F8FAFC] dark:bg-[#090A0C] border border-[#E2E8F0] dark:border-[#1E222A] rounded-lg px-3 py-2 text-xs text-[#0F172A] dark:text-white focus:outline-none focus:border-amber-500">
+                            <div id="appt-student-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 z-30 max-h-36 overflow-y-auto bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#262B36] rounded-xl p-1 shadow-xl space-y-0.5"></div>
+                        </div>
+                        <div id="appt-student-chips" class="flex flex-wrap gap-1.5 mt-1.5"></div>
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-[#475569] dark:text-gray-400 mb-1">Grupo</label>
@@ -1229,10 +1296,13 @@
                         <span>Realizada</span>
                     </label>
                     <div class="flex items-center gap-3">
-                        <button type="button" onclick="openStudentProfileFromAppointmentModal()" class="text-[11px] font-semibold text-[#475569] dark:text-gray-300 hover:text-[#0F172A] dark:hover:text-white hover:underline">
-                            Ver ficha
-                        </button>
-                        <button type="button" onclick="syncAppointmentNotesToStudent()" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline">
+                        <div class="relative">
+                            <button type="button" id="appt-btn-ver-ficha" onclick="openStudentProfileFromAppointmentModal()" class="text-[11px] font-semibold text-[#475569] dark:text-gray-300 hover:text-[#0F172A] dark:hover:text-white hover:underline">
+                                Ver ficha
+                            </button>
+                            <div id="appt-profile-menu" style="bottom:100%;margin-bottom:0.25rem;" class="hidden absolute right-0 w-56 bg-white dark:bg-[#121418] border border-[#E2E8F0] dark:border-[#262B36] rounded-xl p-1.5 shadow-xl z-30 space-y-0.5"></div>
+                        </div>
+                        <button type="button" id="appt-btn-volcar-acta" onclick="syncAppointmentNotesToStudent()" class="text-[11px] font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline">
                             Volcar acta a ficha del alumno
                         </button>
                     </div>
@@ -1364,7 +1434,7 @@
                         <i data-lucide="external-link" class="w-3 h-3"></i>
                     </a>
                     <button type="button" onclick="openAppointmentFromStudentProfile()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs">
-                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
                         <span>+ Citar</span>
                     </button>
                     <button type="button" onclick="closeModal('modal-student-profile')" class="p-1.5 rounded-lg text-[#475569] dark:text-gray-400 hover:text-[#0F172A] dark:hover:text-white bg-slate-100 dark:bg-[#1A1D24]">
@@ -1656,6 +1726,60 @@
             <div id="modal-seating-body" class="p-3 sm:p-4"></div>
         </div>
     </div>
+
+    <!-- MODAL -->
+    <div id="modal-edit-group" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#161920] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+            <div>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">Editar grupo</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">No altera el nombre original ni los enlaces internos</p>
+            </div>
+            <button type="button" onclick="closeModal('modal-edit-group')" aria-label="Cerrar"
+                class="min-h-11 w-11 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 inline-flex items-center justify-center transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <form onsubmit="saveEditGroupModal(event)" class="p-5 space-y-4">
+            <input type="hidden" id="edit-group-key">
+            <div>
+                <label for="edit-group-alias" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Nombre visible (alias)
+                </label>
+                <input type="text" id="edit-group-alias"
+                    class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1A1D24] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                    placeholder="Dejar vacío para usar el nombre original">
+                <p id="edit-group-original-hint" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1"></p>
+            </div>
+            <div>
+                <label for="edit-group-tutor-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Tutor/a
+                </label>
+                <input type="text" id="edit-group-tutor-name"
+                    class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1A1D24] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                    placeholder="Nombre del tutor o tutora">
+            </div>
+            <div>
+                <label for="edit-group-tutor-email" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Correo del tutor/a
+                </label>
+                <input type="email" id="edit-group-tutor-email"
+                    class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1A1D24] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                    placeholder="tutor@centro.es">
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <button type="button" onclick="closeModal('modal-edit-group')"
+                    class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    Cancelar
+                </button>
+                <button type="submit"
+                    class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition-colors">
+                    Guardar cambios
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
     
     <!-- TOAST DE NOTIFICACIÓN RÁPIDA -->
     <div id="toast-container" role="status" aria-live="polite" aria-atomic="true" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-max max-w-[calc(100vw-2rem)]"></div>
@@ -1677,7 +1801,7 @@
     </div>
 
     <script>
-        const APP_VERSION = '2.51.6';
+        const APP_VERSION = '2.51.7';
     </script>
     <script src="./js/core.js"></script>
     <script src="./js/storage.js"></script>

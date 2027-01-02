@@ -121,6 +121,9 @@
     function esGrupoValido(grupo) {
         return esObjetoPlano(grupo)
             && (grupo.label === undefined || esTextoSimple(grupo.label))
+            && (grupo.alias === undefined || esTextoSimple(grupo.alias))
+            && (grupo.tutorName === undefined || esTextoSimple(grupo.tutorName))
+            && (grupo.tutorEmail === undefined || esTextoSimple(grupo.tutorEmail))
             && (grupo.classroomUrlsBySubject === undefined || esMapaUrlsClassroomPorAsignaturaValido(grupo.classroomUrlsBySubject))
             && Array.isArray(grupo.students)
             && grupo.students.every(esAlumnoValido);

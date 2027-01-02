@@ -360,6 +360,7 @@
             if (willShow) {
                 toggleNewGroupPanel(false);
                 toggleGroupsExportMenu(false);
+                toggleClassroomMenu(false);
             }
         }
         function toggleGroupsExportMenu(forceState) {
@@ -370,8 +371,41 @@
             if (!menu || !btn) return;
             menu.classList.toggle('hidden', !willShow);
             btn.setAttribute('aria-expanded', String(willShow));
-            if (willShow) toggleGroupsImportMenu(false);
+            if (willShow) {
+                toggleGroupsImportMenu(false);
+                toggleClassroomMenu(false);
+            }
         }
+        function toggleClassroomMenu(forceOpen) {
+            const menu = document.getElementById('classroom-menu');
+            const btn = document.getElementById('btn-classroom-menu');
+            if (!menu) {
+                state.classroomMenuOpen = false;
+                return;
+            }
+            const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : menu.classList.contains('hidden');
+            state.classroomMenuOpen = nextOpen;
+            menu.classList.toggle('hidden', !nextOpen);
+            if (btn) btn.setAttribute('aria-expanded', String(nextOpen));
+            if (nextOpen) {
+                toggleGroupsImportMenu(false);
+                toggleGroupsExportMenu(false);
+            }
+        }
+        function abrirClassroomAsignatura(groupKey, asignatura) {
+            toggleClassroomMenu(false);
+            abrirClassroomParaGrupo(groupKey, asignatura || '');
+        }
+        document.addEventListener('click', (event) => {
+            if (!state.classroomMenuOpen) return;
+            const menu = document.getElementById('classroom-menu');
+            const btn = document.getElementById('btn-classroom-menu');
+            if ((menu && menu.contains(event.target)) || (btn && btn.contains(event.target))) return;
+            toggleClassroomMenu(false);
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && state.classroomMenuOpen) toggleClassroomMenu(false);
+        });
         function exportViewGroupCSV() {
             const groupKey = state.selectedGroupViewKey;
             if (!groupKey) return;
@@ -498,6 +532,7 @@
             const panelEl = document.getElementById('groups-active-panel');
             const subtabsEl = document.getElementById('groups-subtabs');
             const activeActionsEl = document.getElementById('groups-header-active-actions');
+            state.classroomMenuOpen = false;
             if (!pillsEl || !panelEl) return;
 
             const groups = getAllTeachingGroups();
@@ -540,7 +575,7 @@
                             ? 'bg-[#0F172A] dark:bg-[#23272F] text-white border-[#0F172A] dark:border-[#3B82F6]/60 shadow-xs'
                             : 'bg-[#F8FAFC] dark:bg-[#090A0C] text-[#475569] dark:text-gray-300 border-[#E2E8F0] dark:border-[#1E222A] hover:text-[#0F172A] dark:hover:text-white'
                     }">
-                        <span>${escapeHTML(g.label)}</span>
+                        <span>${escapeHTML(getGroupDisplayLabel(g.key))}</span>
                         ${countBadge}
                     </button>
                 `;
@@ -593,7 +628,7 @@
             const studentsRowsHtml = students.length === 0
                 ? `
                     <div class="bg-[#F8FAFC] dark:bg-[#090A0C] border border-dashed border-[#CBD5E1] dark:border-[#262B36] rounded-xl p-6 text-center space-y-2">
-                        <p class="text-xs font-semibold text-[#0F172A] dark:text-white">Aún no hay alumnos cargados en ${escapeHTML(currentGroup.label)}</p>
+                        <p class="text-xs font-semibold text-[#0F172A] dark:text-white">Aún no hay alumnos cargados en ${escapeHTML(getGroupDisplayLabel(currentGroup.key))}</p>
                         <p class="text-[11px] text-[#475569] dark:text-gray-400">Usa <strong>"Cargar alumnado"</strong> arriba para cargar el alumnado y empezar a pasar lista.</p>
                     </div>
                 `
@@ -658,7 +693,7 @@
                                                 <i data-lucide="message-square-plus" class="w-3.5 h-3.5"></i>
                                             </button>
                                             <button type="button" onclick="openAppointmentModal({ studentName: ${valorJSParaAtributo(stu.name)}, group: ${valorJSParaAtributo(currentGroup.label)} })" title="Agendar cita con la familia de ${escapeHTML(stu.name)}" class="w-7 h-7 sm:w-6 sm:h-6 rounded-md flex items-center justify-center text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50">
-                                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                                                <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
                                             </button>
                                             <button type="button" onclick="removeViewStudentFromRoster(${valorJSParaAtributo(stu.id)})" title="Eliminar alumno" class="w-7 h-7 sm:w-6 sm:h-6 rounded-md flex items-center justify-center text-slate-400 hover:text-red-500">
                                                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -902,7 +937,14 @@
             const panelSeating = subView === 'seating' ? `<div id="seating-panel-root">${renderSeatingPanel(currentGroup.key)}</div>` : '';
 
             const activePanel = subView === 'grades' ? panelGrades : (subView === 'diary' ? panelDiary : (subView === 'seating' ? panelSeating : panelList));
-            const classroomConfigCount = Object.values(obtenerMapaUrlsClassroomGrupo(currentGroup.key)).filter(v => typeof v === 'string' && v.trim()).length;
+            const classroomLinks = Object.entries(obtenerMapaUrlsClassroomGrupo(currentGroup.key))
+                .filter(([, url]) => typeof url === 'string' && url.trim())
+                .map(([subject, url]) => ({ subject: String(subject || '').trim(), url }));
+            const classroomCount = classroomLinks.length;
+            const classroomAction = classroomCount > 1
+                ? 'toggleClassroomMenu()'
+                : `abrirClassroomParaGrupo(${valorJSParaAtributo(currentGroup.key)}${classroomCount === 1 ? `, ${valorJSParaAtributo(classroomLinks[0].subject)}` : ''})`;
+            const classroomTitle = classroomCount > 1 ? 'Elegir enlace de Classroom' : 'Abrir Classroom';
 
             if (activeActionsEl) {
                 activeActionsEl.innerHTML = `
@@ -910,14 +952,22 @@
                         <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]"></i>
                         <span class="hidden sm:inline">Horario</span>
                     </button>
-                    <div class="inline-flex items-stretch rounded-lg border border-amber-200/80 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/60 overflow-hidden">
-                        <button type="button" onclick="abrirClassroomParaGrupo(${valorJSParaAtributo(currentGroup.key)})" class="p-2 sm:px-2.5 sm:py-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors flex items-center gap-1.5" title="Abrir Classroom" aria-label="Abrir Classroom">
+                    <div class="relative inline-flex">
+                        <button type="button" onclick="${classroomAction}" ${classroomCount > 1 ? 'id="btn-classroom-menu" aria-haspopup="true" aria-expanded="false"' : ''} class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl border border-amber-200/80 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/60 text-[11px] font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors flex items-center gap-1.5" title="${classroomTitle}" aria-label="${classroomTitle}">
                             <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
                             <span class="hidden sm:inline">Classroom</span>
+                            ${classroomCount > 1 ? '<i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>' : ''}
                         </button>
-                        <button type="button" onclick="abrirModalClassroomGrupo(${valorJSParaAtributo(currentGroup.key)})" class="p-2 sm:px-2 sm:py-1.5 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors border-l border-amber-200/80 dark:border-amber-800/50 flex items-center" title="${classroomConfigCount > 0 ? 'Editar enlaces de Classroom por asignatura' : 'Configurar enlaces de Classroom por asignatura'}" aria-label="${classroomConfigCount > 0 ? 'Editar enlaces de Classroom por asignatura' : 'Configurar enlaces de Classroom por asignatura'}">
-                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                        </button>
+                        ${classroomCount > 1 ? `
+                            <div id="classroom-menu" class="hidden absolute right-0 top-full mt-1.5 w-64 bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#262B36] rounded-xl p-1.5 shadow-xl z-30 space-y-0.5">
+                                ${classroomLinks.map(enlace => `
+                                    <button type="button" onclick="abrirClassroomAsignatura(${valorJSParaAtributo(currentGroup.key)}, ${valorJSParaAtributo(enlace.subject)})" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-center gap-2">
+                                        <i data-lucide="book-open" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0"></i>
+                                        <span class="min-w-0 text-xs font-semibold text-[#0F172A] dark:text-white truncate">${escapeHTML(enlace.subject)}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        ` : ''}
                     </div>
                     ${(!currentGroup.fromSchedule && students.length === 0) ? `
                         <button type="button" onclick="deleteEmptyCustomGroup(${valorJSParaAtributo(currentGroup.key)})" class="text-[11px] text-rose-600 dark:text-rose-400 hover:underline">Eliminar grupo</button>
@@ -938,7 +988,9 @@
         }
         function openGroupScheduleModal(groupKey) {
             const key = String(groupKey || '').toLowerCase();
-            const groupLabel = state.rosters?.[key]?.label || getAllTeachingGroups().find(g => g.key === key)?.label || key;
+            const groupLabel = typeof getGroupDisplayLabel === 'function'
+                ? getGroupDisplayLabel(key)
+                : (state.rosters?.[key]?.label || getAllTeachingGroups().find(g => g.key === key)?.label || key);
             const titulo = document.getElementById('group-schedule-modal-title');
             const body = document.getElementById('group-schedule-modal-body');
             if (titulo) titulo.textContent = `Horario · ${groupLabel}`;

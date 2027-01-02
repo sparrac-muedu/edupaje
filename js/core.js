@@ -181,10 +181,16 @@
             groupsSubView: 'list',
             groupsImportMenuOpen: false,
             groupsExportMenuOpen: false,
+            classroomMenuOpen: false,
+            apptSelectedStudents: [],
+            apptSuggestionItems: [],
+            apptSuggestionActive: -1,
+            apptProfileMenuOpen: false,
             groupsOnlyListing: false,
             groupsNonLectivoOverride: false,
             curriculumFilter: '',
             moreViewsMenuOpen: false,
+            themeMenuOpen: false,
             notifiedSessions: {},
             deferredInstallPrompt: null,
             waitingServiceWorker: null
@@ -440,23 +446,65 @@
 
 
 
-        function toggleTheme() {
-            state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
-            applyTheme(state.settings.theme);
-            saveToStorage();
-            showToast(state.settings.theme === 'dark' ? 'Tema oscuro activado' : 'Tema claro activado');
+        const TEMAS = [
+            { id: 'light', etiqueta: 'Claro', icono: 'sun', colorMeta: '#F8FAFC' },
+            { id: 'sepia', etiqueta: 'Papel', icono: 'scroll', colorMeta: '#F4EFE6' },
+            { id: 'dim', etiqueta: 'Suave', icono: 'contrast', colorMeta: '#151C28' },
+            { id: 'dark', etiqueta: 'Oscuro', icono: 'moon', colorMeta: '#090A0C' }
+        ];
+
+        function normalizarTema(tema) {
+            return TEMAS.some(t => t.id === tema) ? tema : 'dark';
         }
 
-        function applyTheme(theme) {
+        function toggleThemeMenu(forceOpen) {
+            const menu = document.getElementById('theme-menu');
+            const btn = document.getElementById('btn-theme');
+            if (!menu) return;
+            const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !nextOpen);
+            if (btn) btn.setAttribute('aria-expanded', String(nextOpen));
+            state.themeMenuOpen = nextOpen;
+        }
+
+        function actualizarSelectorTema(tema) {
+            const info = TEMAS.find(t => t.id === tema) || TEMAS[3];
+            const claseActiva = 'theme-option w-10 h-10 sm:w-full sm:h-auto flex items-center justify-center sm:justify-start gap-2 sm:px-3 sm:py-2 rounded-lg text-xs font-semibold bg-[#0F172A] dark:bg-[#23272F] text-white transition-colors';
+            const claseInactiva = 'theme-option w-10 h-10 sm:w-full sm:h-auto flex items-center justify-center sm:justify-start gap-2 sm:px-3 sm:py-2 rounded-lg text-xs font-semibold text-[#475569] dark:text-gray-400 hover:bg-slate-50 dark:hover:bg-[#1A1D24] transition-colors';
+            document.querySelectorAll('[data-theme-option]').forEach(opcion => {
+                const esActiva = opcion.dataset.themeOption === tema;
+                opcion.className = esActiva ? claseActiva : claseInactiva;
+                opcion.setAttribute('aria-checked', String(esActiva));
+            });
+            const icono = document.getElementById('theme-current-icon');
+            if (icono) icono.setAttribute('data-lucide', info.icono);
+            const btn = document.getElementById('btn-theme');
+            if (btn) {
+                btn.title = `Tema: ${info.etiqueta}`;
+                btn.setAttribute('aria-label', `Elegir tema (actual: ${info.etiqueta})`);
+            }
+            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') lucide.createIcons();
+        }
+
+        function applyTheme(tema) {
+            const theme = normalizarTema(tema);
             const htmlEl = document.documentElement;
             const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-            if (theme === 'dark') {
-                htmlEl.classList.add('dark');
-                if (metaThemeColor) metaThemeColor.setAttribute('content', '#090A0C');
-            } else {
-                htmlEl.classList.remove('dark');
-                if (metaThemeColor) metaThemeColor.setAttribute('content', '#F8FAFC');
-            }
+            const info = TEMAS.find(t => t.id === theme);
+            htmlEl.setAttribute('data-theme', theme);
+            htmlEl.classList.toggle('dark', theme === 'dark' || theme === 'dim');
+            if (metaThemeColor) metaThemeColor.setAttribute('content', info.colorMeta);
+            actualizarSelectorTema(theme);
+        }
+
+        function setTheme(tema) {
+            const theme = normalizarTema(tema);
+            state.settings.theme = theme;
+            applyTheme(theme);
+            toggleThemeMenu(false);
+            saveToStorage();
+            const info = TEMAS.find(t => t.id === theme);
+            showToast(`Tema ${info.etiqueta} activado`);
         }
 
         function applySidebarCollapsedState() {
@@ -1123,35 +1171,190 @@
 
 
 
-        function populateAppointmentStudentsDatalist() {
-            const dl = document.getElementById('appt-students-datalist');
-            if (!dl) return;
-            const seen = new Set();
-            const options = [];
-            Object.values(state.rosters || {}).forEach(roster => {
+        function normalizarBusquedaAlumno(valor) {
+            return String(valor || '')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase().trim();
+        }
+
+        function obtenerAlumnosCita() {
+            const mapa = new Map();
+            Object.entries(state.rosters || {}).forEach(([groupKey, roster]) => {
                 (roster.students || []).forEach(stu => {
-                    const key = `${stu.name}|${roster.label || ''}`;
-                    if (!seen.has(key)) {
-                        seen.add(key);
-                        options.push(`<option value="${escapeHTML(stu.name)}">${escapeHTML(roster.label || '')}</option>`);
-                    }
+                    const key = `${groupKey}::${stu.id}`;
+                    if (mapa.has(key) || !stu.name) return;
+                    mapa.set(key, {
+                        groupKey,
+                        studentId: stu.id,
+                        name: stu.name,
+                        group: roster.label || groupKey,
+                        nre: stu.nre || ''
+                    });
                 });
             });
-            dl.innerHTML = options.join('');
+            return Array.from(mapa.values()).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+        }
+
+        function cerrarSugerenciasAlumnoCita() {
+            const box = document.getElementById('appt-student-suggestions');
+            if (box) box.classList.add('hidden');
+            state.apptSuggestionItems = [];
+            state.apptSuggestionActive = -1;
+        }
+
+        function renderAppointmentStudentSuggestions(query) {
+            const box = document.getElementById('appt-student-suggestions');
+            if (!box) return;
+            const clean = normalizarBusquedaAlumno(query);
+            if (!clean) {
+                cerrarSugerenciasAlumnoCita();
+                return;
+            }
+            const terminos = clean.split(/\s+/).filter(Boolean);
+            const seleccionados = new Set((state.apptSelectedStudents || []).map(r => `${r.groupKey}::${r.studentId}`));
+            const items = obtenerAlumnosCita()
+                .filter(op => !seleccionados.has(`${op.groupKey}::${op.studentId}`))
+                .filter(op => {
+                    const nombreNorm = normalizarBusquedaAlumno(op.name);
+                    return terminos.every(t => nombreNorm.includes(t));
+                })
+                .slice(0, 8);
+            state.apptSuggestionItems = items;
+            state.apptSuggestionActive = -1;
+            if (items.length === 0) {
+                box.innerHTML = `<div class="px-2.5 py-2 text-[11px] text-[#475569] dark:text-gray-400">Sin coincidencias · puedes escribir el nombre libremente</div>`;
+            } else {
+                box.innerHTML = items.map((op, i) => `
+                    <button type="button" data-appt-option-index="${i}" onclick="seleccionarAlumnoCita(${valorJSParaAtributo(op.groupKey)}, ${valorJSParaAtributo(op.studentId)})" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center justify-between gap-2">
+                        <span class="min-w-0 text-xs font-semibold text-[#0F172A] dark:text-white truncate">${escapeHTML(op.name)}</span>
+                        <span class="text-[10px] text-[#475569] dark:text-gray-400 shrink-0">${escapeHTML(op.group)}</span>
+                    </button>
+                `).join('');
+            }
+            box.classList.remove('hidden');
         }
 
         function onAppointmentStudentInput(nameVal) {
-            const clean = String(nameVal || '').trim().toLowerCase();
-            if (!clean) return;
-            const groupInput = document.getElementById('appt-group');
-            for (const roster of Object.values(state.rosters || {})) {
-                const match = (roster.students || []).find(s => s.name.toLowerCase() === clean);
-                if (match && roster.label && groupInput && !groupInput.value.trim()) {
-                    groupInput.value = roster.label;
-                    break;
+            renderAppointmentStudentSuggestions(nameVal);
+        }
+
+        function resaltarSugerenciaAlumnoCita() {
+            const box = document.getElementById('appt-student-suggestions');
+            if (!box) return;
+            box.querySelectorAll('[data-appt-option-index]').forEach(btn => {
+                const idx = Number(btn.getAttribute('data-appt-option-index'));
+                btn.classList.toggle('bg-slate-100', idx === state.apptSuggestionActive);
+            });
+        }
+
+        function onAppointmentStudentKeydown(event) {
+            const box = document.getElementById('appt-student-suggestions');
+            const items = state.apptSuggestionItems || [];
+            if (event.key === 'Escape') {
+                cerrarSugerenciasAlumnoCita();
+                return;
+            }
+            if (!box || box.classList.contains('hidden') || items.length === 0) return;
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                if (event.key === 'ArrowDown') {
+                    state.apptSuggestionActive = (state.apptSuggestionActive + 1) % items.length;
+                } else {
+                    state.apptSuggestionActive = state.apptSuggestionActive <= 0 ? items.length - 1 : state.apptSuggestionActive - 1;
                 }
+                resaltarSugerenciaAlumnoCita();
+            } else if (event.key === 'Enter' && state.apptSuggestionActive >= 0) {
+                event.preventDefault();
+                const item = items[state.apptSuggestionActive];
+                seleccionarAlumnoCita(item.groupKey, item.studentId);
             }
         }
+
+        function seleccionarAlumnoCita(groupKey, studentId) {
+            const roster = state.rosters?.[groupKey];
+            const stu = roster?.students?.find(s => s.id === studentId);
+            if (!roster || !stu) return;
+            const seleccionados = state.apptSelectedStudents || [];
+            if (seleccionados.some(r => r.groupKey === groupKey && r.studentId === studentId)) {
+                cerrarSugerenciasAlumnoCita();
+                return;
+            }
+            seleccionados.push({ groupKey, studentId, name: stu.name, group: roster.label || groupKey, nre: stu.nre || '' });
+            state.apptSelectedStudents = seleccionados;
+            if (seleccionados.length === 1) {
+                const groupInput = document.getElementById('appt-group');
+                if (groupInput && !groupInput.value.trim()) groupInput.value = roster.label || groupKey;
+            }
+            const studentInput = document.getElementById('appt-student');
+            if (studentInput) studentInput.value = '';
+            cerrarSugerenciasAlumnoCita();
+            renderAppointmentStudentChips();
+            actualizarBotonesCitaMulti();
+            if (studentInput) studentInput.focus();
+        }
+
+        function quitarAlumnoCita(groupKey, studentId) {
+            state.apptSelectedStudents = (state.apptSelectedStudents || [])
+                .filter(r => !(r.groupKey === groupKey && r.studentId === studentId));
+            cerrarMenuFichasCita();
+            renderAppointmentStudentChips();
+            actualizarBotonesCitaMulti();
+        }
+
+        function renderAppointmentStudentChips() {
+            const container = document.getElementById('appt-student-chips');
+            if (!container) return;
+            container.innerHTML = (state.apptSelectedStudents || []).map(r => `
+                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                    <span class="min-w-0 truncate">${escapeHTML(r.name)} · ${escapeHTML(r.group)}</span>
+                    <button type="button" onclick="quitarAlumnoCita(${valorJSParaAtributo(r.groupKey)}, ${valorJSParaAtributo(r.studentId)})" title="Quitar ${escapeHTML(r.name)}" aria-label="Quitar ${escapeHTML(r.name)}" class="text-amber-600 dark:text-amber-400 hover:text-red-500 leading-none">×</button>
+                </span>
+            `).join('');
+        }
+
+        function actualizarBotonesCitaMulti() {
+            const count = (state.apptSelectedStudents || []).length;
+            const btnFicha = document.getElementById('appt-btn-ver-ficha');
+            const btnVolcar = document.getElementById('appt-btn-volcar-acta');
+            if (btnFicha) btnFicha.textContent = count > 1 ? 'Ver fichas' : 'Ver ficha';
+            if (btnVolcar) btnVolcar.textContent = count > 1 ? 'Volcar acta a fichas' : 'Volcar acta a ficha del alumno';
+            if (count <= 1) cerrarMenuFichasCita();
+        }
+
+        function cerrarMenuFichasCita() {
+            const menu = document.getElementById('appt-profile-menu');
+            const btn = document.getElementById('appt-btn-ver-ficha');
+            if (menu) menu.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+            state.apptProfileMenuOpen = false;
+        }
+
+        function abrirFichaAlumnoCita(groupKey, studentId) {
+            cerrarMenuFichasCita();
+            openStudentProfileModal(groupKey, studentId);
+        }
+
+        document.addEventListener('click', (event) => {
+            const sugerencias = document.getElementById('appt-student-suggestions');
+            const inputAlumno = document.getElementById('appt-student');
+            if (sugerencias && !sugerencias.classList.contains('hidden') && inputAlumno
+                && !sugerencias.contains(event.target) && !inputAlumno.contains(event.target)) {
+                cerrarSugerenciasAlumnoCita();
+            }
+            const menuFichas = document.getElementById('appt-profile-menu');
+            const btnFichas = document.getElementById('appt-btn-ver-ficha');
+            if (state.apptProfileMenuOpen && menuFichas
+                && !menuFichas.contains(event.target) && !(btnFichas && btnFichas.contains(event.target))) {
+                cerrarMenuFichasCita();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                cerrarSugerenciasAlumnoCita();
+                cerrarMenuFichasCita();
+            }
+        });
 
 
 
@@ -1166,6 +1369,17 @@
             showToast('Cita eliminada');
         }
 
+        function volcarActaAlumnoCita(stu, summary, stamp, dateVal) {
+            ensureStudentLogsMigrated(stu);
+            stu.logs.unshift({
+                id: `stulog-${generarIdUnico()}`,
+                date: dateVal,
+                type: 'family',
+                text: summary
+            });
+            stu.note = stu.note ? `${stu.note} | ${stamp}` : stamp;
+        }
+
         function syncAppointmentNotesToStudent() {
             const studentName = document.getElementById('appt-student').value.trim();
             const groupName = document.getElementById('appt-group').value.trim();
@@ -1173,31 +1387,37 @@
             const topic = document.getElementById('appt-topic').value.trim();
             const notes = document.getElementById('appt-notes').value.trim();
             const summary = [topic, notes].filter(Boolean).join(': ');
-            if (!studentName || !summary) {
+            const seleccionados = state.apptSelectedStudents || [];
+            if ((seleccionados.length === 0 && !studentName) || !summary) {
                 showToast('Escribe el motivo o acuerdos antes de volcar el acta');
                 return;
             }
             const stamp = `[Cita ${formatShortLogDate(dateVal)}] ${summary}`;
-            let synced = false;
-            Object.values(state.rosters || {}).forEach(roster => {
-                if (groupName && roster.label && roster.label.toLowerCase() !== groupName.toLowerCase()) return;
-                const stu = (roster.students || []).find(s => s.name.toLowerCase() === studentName.toLowerCase());
-                if (stu) {
-                    ensureStudentLogsMigrated(stu);
-                    stu.logs.unshift({
-                        id: `stulog-${generarIdUnico()}`,
-                        date: dateVal,
-                        type: 'family',
-                        text: summary
-                    });
-                    stu.note = stu.note ? `${stu.note} | ${stamp}` : stamp;
-                    synced = true;
-                }
-            });
-            if (synced) {
+            const volcados = [];
+            if (seleccionados.length > 0) {
+                seleccionados.forEach(ref => {
+                    const stu = state.rosters?.[ref.groupKey]?.students?.find(s => s.id === ref.studentId);
+                    if (stu) {
+                        volcarActaAlumnoCita(stu, summary, stamp, dateVal);
+                        volcados.push(stu.name);
+                    }
+                });
+            } else {
+                Object.values(state.rosters || {}).forEach(roster => {
+                    if (groupName && roster.label && roster.label.toLowerCase() !== groupName.toLowerCase()) return;
+                    const stu = (roster.students || []).find(s => s.name.toLowerCase() === studentName.toLowerCase());
+                    if (stu) {
+                        volcarActaAlumnoCita(stu, summary, stamp, dateVal);
+                        volcados.push(stu.name);
+                    }
+                });
+            }
+            if (volcados.length > 0) {
                 saveToStorage();
                 updateUI(true);
-                showToast(`Acta guardada en la ficha de ${studentName}`);
+                showToast(volcados.length === 1
+                    ? `Acta guardada en la ficha de ${volcados[0]}`
+                    : `Acta guardada en la ficha de ${volcados.length} alumnos`);
             } else {
                 showToast('Alumno no encontrado en listas de clase (guarda el grupo primero)');
             }
@@ -1274,6 +1494,94 @@
             return found ? found.key : null;
         }
 
+/**
+ * Devuelve el nombre visible de un grupo (alias si existe, o label/groupKey original).
+ * No altera la clave interna groupKey.
+ */
+function getGroupDisplayLabel(groupKey) {
+    if (!groupKey) return '';
+    const key = String(groupKey).trim().toLowerCase();
+    const roster = state.rosters?.[key];
+    if (roster?.alias && roster.alias.trim()) {
+        return roster.alias.trim();
+    }
+    if (roster?.label && roster.label.trim()) {
+        return roster.label.trim();
+    }
+    const groups = typeof getAllTeachingGroups === 'function' ? getAllTeachingGroups() : [];
+    const found = groups.find(g => g.key === key);
+    return found?.label || groupKey;
+}
+
+/**
+ * Abre el modal para editar alias, tutor/a y correo del grupo seleccionado.
+ */
+function openEditGroupModal(groupKey = state.selectedGroupViewKey) {
+    if (!groupKey) return;
+    const key = String(groupKey).trim().toLowerCase();
+    const roster = state.rosters?.[key] || {};
+    const groups = typeof getAllTeachingGroups === 'function' ? getAllTeachingGroups() : [];
+    const found = groups.find(g => g.key === key);
+    const originalLabel = roster.label || found?.label || key;
+
+    const keyInput = document.getElementById('edit-group-key');
+    const aliasInput = document.getElementById('edit-group-alias');
+    const tutorNameInput = document.getElementById('edit-group-tutor-name');
+    const tutorEmailInput = document.getElementById('edit-group-tutor-email');
+    const hint = document.getElementById('edit-group-original-hint');
+
+    if (keyInput) keyInput.value = key;
+    if (aliasInput) {
+        aliasInput.value = roster.alias || '';
+        aliasInput.placeholder = originalLabel;
+    }
+    if (tutorNameInput) tutorNameInput.value = roster.tutorName || '';
+    if (tutorEmailInput) tutorEmailInput.value = roster.tutorEmail || '';
+    if (hint) hint.textContent = `Nombre original: ${originalLabel}`;
+
+    openModal('modal-edit-group');
+}
+
+/**
+ * Guarda alias, tutor/a y correo en state.rosters[groupKey] sin cambiar groupKey.
+ */
+function saveEditGroupModal(event) {
+    if (event) event.preventDefault();
+    const key = (document.getElementById('edit-group-key')?.value || '').trim().toLowerCase();
+    if (!key) return;
+
+    if (!state.rosters) state.rosters = {};
+    if (!state.rosters[key]) {
+        const groups = typeof getAllTeachingGroups === 'function' ? getAllTeachingGroups() : [];
+        const found = groups.find(g => g.key === key);
+        state.rosters[key] = {
+            label: found?.label || key,
+            students: [],
+            seating: {}
+        };
+    }
+
+    const alias = (document.getElementById('edit-group-alias')?.value || '').trim();
+    const tutorName = (document.getElementById('edit-group-tutor-name')?.value || '').trim();
+    const tutorEmail = (document.getElementById('edit-group-tutor-email')?.value || '').trim();
+
+    if (alias) state.rosters[key].alias = alias;
+    else delete state.rosters[key].alias;
+
+    if (tutorName) state.rosters[key].tutorName = tutorName;
+    else delete state.rosters[key].tutorName;
+
+    if (tutorEmail) state.rosters[key].tutorEmail = tutorEmail;
+    else delete state.rosters[key].tutorEmail;
+
+    if (typeof saveToStorage === 'function') saveToStorage();
+    closeModal('modal-edit-group');
+
+    if (typeof renderGroupsView === 'function') renderGroupsView();
+    if (typeof renderScheduleView === 'function') renderScheduleView();
+    if (typeof showToast === 'function') showToast('Grupo actualizado');
+}
+        
         function selectGroupInView(groupKey) {
             state.selectedGroupViewKey = groupKey;
             state.editingViewNoteStudentId = null;
@@ -1779,6 +2087,33 @@
         }
 
         function openStudentProfileFromAppointmentModal() {
+            const seleccionados = (state.apptSelectedStudents || []).map(ref => {
+                const roster = state.rosters?.[ref.groupKey];
+                const stu = roster?.students?.find(s => s.id === ref.studentId);
+                return stu ? { groupKey: ref.groupKey, studentId: stu.id, name: stu.name, group: roster.label || ref.group || '' } : null;
+            }).filter(Boolean);
+            if (seleccionados.length > 1) {
+                const menu = document.getElementById('appt-profile-menu');
+                const btn = document.getElementById('appt-btn-ver-ficha');
+                if (!menu) {
+                    showToast('Alumno no registrado aún en los grupos');
+                    return;
+                }
+                menu.innerHTML = seleccionados.map(op => `
+                    <button type="button" onclick="abrirFichaAlumnoCita(${valorJSParaAtributo(op.groupKey)}, ${valorJSParaAtributo(op.studentId)})" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 flex items-center justify-between gap-2">
+                        <span class="min-w-0 text-xs font-semibold text-[#0F172A] dark:text-white truncate">${escapeHTML(op.name)}</span>
+                        <span class="text-[10px] text-[#475569] dark:text-gray-400 shrink-0">${escapeHTML(op.group)}</span>
+                    </button>
+                `).join('');
+                menu.classList.remove('hidden');
+                btn?.setAttribute('aria-expanded', 'true');
+                state.apptProfileMenuOpen = true;
+                return;
+            }
+            if (seleccionados.length === 1) {
+                abrirFichaAlumnoCita(seleccionados[0].groupKey, seleccionados[0].studentId);
+                return;
+            }
             const studentName = document.getElementById('appt-student')?.value || '';
             const groupName = document.getElementById('appt-group')?.value || '';
             const found = findStudentByNameAndGroup(studentName, groupName);
@@ -1786,7 +2121,7 @@
                 showToast('Alumno no registrado aún en los grupos');
                 return;
             }
-            openStudentProfileModal(found.groupKey, found.studentId);
+            abrirFichaAlumnoCita(found.groupKey, found.studentId);
         }
 
 

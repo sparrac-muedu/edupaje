@@ -1,4 +1,4 @@
-        document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () => {
             registerServiceWorker();
             setupInstallPrompt();
             loadFromStorage();
@@ -37,6 +37,19 @@
                         toggleMoreViewsMenu(false);
                     }
                 }
+                if (state.themeMenuOpen) {
+                    const menu = document.getElementById('theme-menu');
+                    const btn = document.getElementById('btn-theme');
+                    if (menu && !menu.contains(event.target) && btn && !btn.contains(event.target)) {
+                        toggleThemeMenu(false);
+                    }
+                }
+                if (typeof seatingActionsMenuOpen !== 'undefined' && seatingActionsMenuOpen) {
+                    const container = event.target.closest('[data-seating-actions]');
+                    if (!container) {
+                        cerrarSeatingActionsMenu();
+                    }
+                }
             });
 
             document.addEventListener('keydown', (event) => {
@@ -44,6 +57,8 @@
                 if (state.groupsImportMenuOpen) toggleGroupsImportMenu(false);
                 if (state.groupsExportMenuOpen) toggleGroupsExportMenu(false);
                 if (state.moreViewsMenuOpen) toggleMoreViewsMenu(false);
+                if (state.themeMenuOpen) toggleThemeMenu(false);
+                if (typeof seatingActionsMenuOpen !== 'undefined' && seatingActionsMenuOpen) cerrarSeatingActionsMenu();
             });
 
             setInterval(() => {
@@ -60,5 +75,3 @@
                 }
             }, 5000);
         });
-
-

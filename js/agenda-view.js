@@ -508,14 +508,24 @@
             showToast(appt.done ? 'Cita marcada como realizada' : 'Cita marcada como pendiente');
         }
         function openAppointmentModal(options = {}) {
-            populateAppointmentStudentsDatalist();
             const existing = options.id ? (state.appointments || []).find(a => a.id === options.id) : null;
+            state.apptSelectedStudents = Array.isArray(existing?.studentRefs)
+                ? existing.studentRefs
+                    .map(ref => {
+                        const roster = state.rosters?.[ref.groupKey];
+                        const stu = roster?.students?.find(s => s.id === ref.studentId);
+                        return stu
+                            ? { groupKey: ref.groupKey, studentId: stu.id, name: stu.name, group: roster.label || ref.group || ref.groupKey, nre: stu.nre || ref.nre || '' }
+                            : { groupKey: ref.groupKey, studentId: ref.studentId, name: ref.name || '', group: ref.group || ref.groupKey, nre: ref.nre || '' };
+                    })
+                    .filter(r => r.name)
+                : [];
             document.getElementById('appt-edit-id').value = existing ? existing.id : '';
             document.getElementById('appt-modal-title').textContent = existing ? 'Editar cita con familia' : 'Nueva cita con familia';
             document.getElementById('appt-date').value = existing ? existing.date : (options.date || getDateForSelectedWeekday(state.selectedDay));
             document.getElementById('appt-start').value = existing ? existing.start : (options.start || '11:00');
             document.getElementById('appt-end').value = existing ? existing.end : (options.end || '11:20');
-            document.getElementById('appt-student').value = existing ? existing.studentName : (options.studentName || '');
+            document.getElementById('appt-student').value = state.apptSelectedStudents.length > 0 ? '' : (existing ? existing.studentName : (options.studentName || ''));
             document.getElementById('appt-group').value = existing ? existing.group : (options.group || '');
             document.getElementById('appt-attendee').value = existing ? existing.attendee : 'Madre / Padre';
             document.getElementById('appt-room').value = existing ? existing.room : (options.room || 'Sala de visitas');
@@ -525,6 +535,10 @@
 
             const delBtn = document.getElementById('btn-delete-appt');
             if (delBtn) delBtn.classList.toggle('hidden', !existing);
+            cerrarSugerenciasAlumnoCita();
+            cerrarMenuFichasCita();
+            renderAppointmentStudentChips();
+            actualizarBotonesCitaMulti();
 
             checkAppointmentOverlap();
             openModal('modal-appointment');
@@ -564,8 +578,18 @@
             const prevAppt = editId ? (state.appointments || []).find(a => a.id === editId) : null;
             const stuNameVal = document.getElementById('appt-student').value.trim();
             const grpVal = document.getElementById('appt-group').value.trim();
-            const matchedStuRef = findStudentByNameAndGroup(stuNameVal, grpVal);
+            const seleccionados = Array.isArray(state.apptSelectedStudents) ? state.apptSelectedStudents : [];
+            const studentName = [...seleccionados.map(r => r.name), stuNameVal].filter(Boolean).join(', ');
+            if (!studentName) {
+                showToast('Indica el alumno/a o selecciónalo de la lista');
+                return;
+            }
+            const primerRef = seleccionados.length > 0
+                ? state.rosters?.[seleccionados[0].groupKey]?.students?.find(s => s.id === seleccionados[0].studentId)
+                : null;
+            const matchedStuRef = findStudentByNameAndGroup(seleccionados.length === 1 ? seleccionados[0].name : stuNameVal, grpVal);
             const matchedStuObj = matchedStuRef ? state.rosters[matchedStuRef.groupKey]?.students.find(s => s.id === matchedStuRef.studentId) : null;
+            const refPrincipal = primerRef || matchedStuObj;
 
             const apptData = {
                 ...(prevAppt || {}),
@@ -573,16 +597,27 @@
                 date,
                 start,
                 end,
-                studentName: stuNameVal,
-                group: grpVal,
-                studentId: matchedStuObj ? matchedStuObj.id : (prevAppt?.studentId || ''),
-                studentNre: (matchedStuObj && matchedStuObj.nre) ? String(matchedStuObj.nre).trim() : (prevAppt?.studentNre || ''),
+                studentName,
+                group: grpVal || (seleccionados[0]?.group || ''),
+                studentId: refPrincipal ? refPrincipal.id : (prevAppt?.studentId || ''),
+                studentNre: (refPrincipal && refPrincipal.nre) ? String(refPrincipal.nre).trim() : (prevAppt?.studentNre || ''),
                 attendee: document.getElementById('appt-attendee').value.trim(),
                 room: document.getElementById('appt-room').value.trim(),
                 topic: document.getElementById('appt-topic').value.trim(),
                 notes: document.getElementById('appt-notes').value.trim(),
                 done: document.getElementById('appt-done').checked
             };
+            if (seleccionados.length > 0) {
+                apptData.studentRefs = seleccionados.map(r => ({
+                    groupKey: r.groupKey,
+                    studentId: r.studentId,
+                    name: r.name,
+                    group: r.group,
+                    nre: r.nre || ''
+                }));
+            } else {
+                delete apptData.studentRefs;
+            }
 
             if (!Array.isArray(state.appointments)) state.appointments = [];
             if (editId) {

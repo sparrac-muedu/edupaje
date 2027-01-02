@@ -16,10 +16,16 @@
         let seatingDimsDraftRows = null;
         let seatingDimsDraftCols = null;
         let seatingModeNoticeHidden = false;
+        let seatingActionsMenuOpen = false;
 
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && seatingLandscapeOpen) cerrarVistaApaisadaSeating();
-            else if (event.key === 'Escape' && seatingDimsPanelOpen) cerrarPanelDimensionesSeating();
+            if (event.key !== 'Escape') return;
+            if (seatingActionsMenuOpen) {
+                cerrarSeatingActionsMenu();
+                return;
+            }
+            if (seatingLandscapeOpen) cerrarVistaApaisadaSeating();
+            else if (seatingDimsPanelOpen) cerrarPanelDimensionesSeating();
         });
 
         function seatingCellKey(row, col) {
@@ -136,11 +142,13 @@
             const toggleBtn = container.querySelector('[data-seating-actions-btn]');
             if (!menu || !toggleBtn) return;
             const willShow = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+            seatingActionsMenuOpen = willShow;
             menu.classList.toggle('hidden', !willShow);
             toggleBtn.setAttribute('aria-expanded', String(willShow));
         }
 
         function cerrarSeatingActionsMenu() {
+            seatingActionsMenuOpen = false;
             document.querySelectorAll('[data-seating-actions-menu]').forEach(menu => menu.classList.add('hidden'));
             document.querySelectorAll('[data-seating-actions-btn]').forEach(btn => btn.setAttribute('aria-expanded', 'false'));
         }
@@ -265,7 +273,11 @@
 
         function imprimirPlano() {
             cerrarSeatingActionsMenu();
-            renderSeatingView();
+            if (!state.selectedGroupViewKey) return;
+            const html = renderSeatingPanel(state.selectedGroupViewKey);
+            const modalBody = document.getElementById('modal-seating-body');
+            if (modalBody) modalBody.innerHTML = html;
+            if (typeof lucide !== 'undefined') lucide.createIcons();
             window.print();
         }
 
@@ -721,37 +733,39 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
 
             return `
                 <div class="bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#1E222A] rounded-2xl p-3 sm:p-4 shadow-2xs space-y-2">
-                    <div class="flex flex-nowrap items-center gap-1 sm:gap-1.5 print:hidden overflow-x-auto no-scrollbar">
-                        <span class="shrink-0 inline-flex items-center px-1.5 sm:px-2 py-2 sm:py-1.5 text-[11px] font-semibold rounded-full bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap">${asignados}/${celdasUtiles}<span class="hidden md:inline">&nbsp;pupitres</span> · ${sinAsignar.length}<span class="hidden md:inline">&nbsp;sin asignar</span></span>
-                        <button type="button" onclick="alternarModoSeating()" aria-pressed="${seatingConsultMode ? 'true' : 'false'}" title="${seatingConsultMode ? 'Pasar a modo edición' : 'Pasar a modo vista'}" aria-label="${seatingConsultMode ? 'Modo vista activo: cambiar a edición' : 'Modo edición activo: cambiar a vista'}" class="${botonBase} shrink-0 justify-center ${!seatingConsultMode ? 'bg-[#2563EB] hover:bg-blue-700 border-[#2563EB] text-white' : botonInactivo}">
-                            <i data-lucide="${seatingConsultMode ? 'eye' : 'pencil'}" class="w-3.5 h-3.5"></i>
-                            <span class="hidden md:inline">${seatingConsultMode ? 'Vista' : 'Edición'}</span>
-                        </button>
-                        <button type="button" onclick="abrirPanelDimensionesSeating()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} title="Cambiar filas y columnas" aria-label="Cambiar tamaño del aula: ${seating.rows} filas por ${seating.cols} columnas" aria-expanded="${seatingDimsPanelOpen ? 'true' : 'false'}" aria-haspopup="dialog" class="${botonBase} shrink-0 justify-center ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : botonInactivo}">
-                            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-                            <span class="tabular-nums">${seating.rows}×${seating.cols}</span>
-                        </button>
-                        <button type="button" onclick="autoFillSeatingAlphabetico()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} title="Rellenar alfabético" aria-label="Rellenar alfabético" class="${botonBase} shrink-0 justify-center ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : botonInactivo}">
-                            <i data-lucide="arrow-down-a-z" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" onclick="toggleSeatingPasillos()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} aria-pressed="${seatingAisleMode ? 'true' : 'false'}" title="Marcar pasillos" aria-label="Marcar pasillos" class="${botonBase} shrink-0 justify-center ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : (seatingAisleMode ? 'bg-amber-500 border-amber-500 text-white' : botonInactivo)}">
-                            <i data-lucide="footprints" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" onclick="abrirVistaApaisadaSeating({ consulta: true })" title="Vista apaisada" aria-label="Vista apaisada" class="${botonBase} shrink-0 justify-center ${botonInactivo}">
-                            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <div class="relative print:hidden shrink-0" data-seating-actions>
-                            <button type="button" data-seating-actions-btn onclick="toggleSeatingActionsMenu(this)" aria-expanded="false" aria-haspopup="true" title="Imprimir o exportar plano" aria-label="Imprimir o exportar plano" class="${botonBase} ${botonInactivo}">
-                                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                                <span class="hidden md:inline">Imprimir</span>
-                                <i data-lucide="chevron-down" class="w-3 h-3 opacity-70 hidden md:inline"></i>
+                    <div class="flex items-start justify-between gap-1.5 print:hidden">
+                        <div class="flex flex-nowrap items-center gap-1 sm:gap-1.5 min-w-0 flex-1 overflow-x-auto no-scrollbar">
+                            <span class="shrink-0 inline-flex items-center px-1.5 sm:px-2 py-2 sm:py-1.5 text-[11px] font-semibold rounded-full bg-blue-50 dark:bg-blue-950/70 text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap">${asignados}/${celdasUtiles}<span class="hidden md:inline">&nbsp;pupitres</span> · ${sinAsignar.length}<span class="hidden md:inline">&nbsp;sin asignar</span></span>
+                            <button type="button" onclick="alternarModoSeating()" aria-pressed="${seatingConsultMode ? 'true' : 'false'}" title="${seatingConsultMode ? 'Pasar a modo edición' : 'Pasar a modo vista'}" aria-label="${seatingConsultMode ? 'Modo vista activo: cambiar a edición' : 'Modo edición activo: cambiar a vista'}" class="${botonBase} shrink-0 justify-center ${!seatingConsultMode ? 'bg-[#2563EB] hover:bg-blue-700 border-[#2563EB] text-white' : botonInactivo}">
+                                <i data-lucide="${seatingConsultMode ? 'eye' : 'pencil'}" class="w-3.5 h-3.5"></i>
+                                <span class="hidden md:inline">${seatingConsultMode ? 'Vista' : 'Edición'}</span>
                             </button>
-                            <div data-seating-actions-menu class="hidden absolute right-0 top-full mt-1.5 w-64 bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#262B36] rounded-xl p-1.5 shadow-xl z-30 space-y-0.5">
+                            <button type="button" onclick="abrirPanelDimensionesSeating()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} title="Cambiar filas y columnas" aria-label="Cambiar tamaño del aula: ${seating.rows} filas por ${seating.cols} columnas" aria-expanded="${seatingDimsPanelOpen ? 'true' : 'false'}" aria-haspopup="dialog" class="${botonBase} shrink-0 justify-center ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : botonInactivo}">
+                                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                                <span class="tabular-nums">${seating.rows}×${seating.cols}</span>
+                            </button>
+                            <button type="button" onclick="autoFillSeatingAlphabetico()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} title="Rellenar alfabético" aria-label="Rellenar alfabético" class="${botonBase} shrink-0 justify-center ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : botonInactivo}">
+                                <i data-lucide="arrow-down-a-z" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" onclick="toggleSeatingPasillos()" ${seatingConsultMode ? 'disabled aria-disabled="true"' : ''} aria-pressed="${seatingAisleMode ? 'true' : 'false'}" title="Marcar pasillos" aria-label="Marcar pasillos" class="${botonBase} shrink-0 justify-center ${seatingConsultMode ? `${botonInactivo} opacity-60 cursor-not-allowed pointer-events-none` : (seatingAisleMode ? 'bg-amber-500 border-amber-500 text-white' : botonInactivo)}">
+                                <i data-lucide="footprints" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" onclick="abrirVistaApaisadaSeating({ consulta: true })" title="Vista apaisada" aria-label="Vista apaisada" class="${botonBase} shrink-0 justify-center ${botonInactivo}">
+                                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="relative shrink-0" data-seating-actions>
+                            <button type="button" data-seating-actions-btn onclick="toggleSeatingActionsMenu(this)" aria-expanded="${seatingActionsMenuOpen ? 'true' : 'false'}" aria-haspopup="true" title="Imprimir o exportar plano" aria-label="Imprimir o exportar plano" class="${botonBase} ${botonInactivo}">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                <span class="hidden sm:inline">Imprimir</span>
+                                <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+                            </button>
+                            <div data-seating-actions-menu class="${seatingActionsMenuOpen ? '' : 'hidden'} absolute right-0 top-full mt-1.5 w-64 bg-white dark:bg-[#111317] border border-[#E2E8F0] dark:border-[#262B36] rounded-xl p-1.5 shadow-xl z-30 space-y-0.5">
                                 <button type="button" onclick="imprimirPlano()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
                                     <i data-lucide="printer" class="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5"></i>
                                     <span class="min-w-0">
                                         <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Imprimir / Guardar PDF</span>
-                                        <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Usa el diálogo de impresión del navegador</span>
+                                        <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Diálogo de impresión del navegador</span>
                                     </span>
                                 </button>
                                 <div class="my-1 border-t border-[#E2E8F0] dark:border-[#262B36]"></div>
@@ -759,21 +773,21 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
                                     <i data-lucide="file-json" class="w-4 h-4 text-indigo-500 dark:text-indigo-400 shrink-0 mt-0.5"></i>
                                     <span class="min-w-0">
                                         <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Descargar plano (JSON)</span>
-                                        <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Recomendado para importar o guardar una copia fiel</span>
+                                        <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Recomendado para importar</span>
                                     </span>
                                 </button>
                                 <button type="button" onclick="exportarPlanoCSV()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
                                     <i data-lucide="file-spreadsheet" class="w-4 h-4 text-[#16A34A] dark:text-[#22C55E] shrink-0 mt-0.5"></i>
                                     <span class="min-w-0">
                                         <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Descargar plano (CSV Excel)</span>
-                                        <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Matriz del aula con filas, columnas y pasillos</span>
+                                        <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Matriz del aula</span>
                                     </span>
                                 </button>
                                 <button type="button" onclick="copiarPlanoTexto()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1A1D24] flex items-start gap-2.5">
                                     <i data-lucide="copy" class="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5"></i>
                                     <span class="min-w-0">
                                         <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Copiar como texto</span>
-                                        <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Para pegar en correo, WhatsApp o diario</span>
+                                        <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Para pegar en correo...</span>
                                     </span>
                                 </button>
                                 <div class="my-1 border-t border-[#E2E8F0] dark:border-[#262B36]"></div>
@@ -781,7 +795,7 @@ function renderSeatingCeldaHTML(groupKey, seating, fila, columna, opciones = {})
                                     <i data-lucide="upload" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
                                     <span class="min-w-0">
                                         <span class="block text-xs font-semibold text-[#0F172A] dark:text-white">Importar plano (JSON)</span>
-                                        <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Sustituye la distribución actual de este grupo</span>
+                                        <span class="block text-[10px] text-[#475569] dark:text-gray-400 leading-tight">Sustituye la distribución actual</span>
                                     </span>
                                 </button>
                                 <input type="file" data-seating-import-input accept=".json,application/json" class="hidden" onchange="importarPlanoJSON(event)">

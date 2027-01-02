@@ -99,6 +99,14 @@
 
     function doesAppointmentBelongToStudent(appt, stu) {
         if (!appt || !stu) return false;
+        if (Array.isArray(appt.studentRefs) && appt.studentRefs.some(ref => {
+            if (ref.studentId && stu.id && ref.studentId === stu.id) return true;
+            const refNre = String(ref.nre || '').trim();
+            const stuNre = String(stu.nre || '').trim();
+            if (stuNre && refNre && refNre === stuNre) return true;
+            return Boolean(ref.name && stu.name
+                && String(ref.name).trim().toLowerCase() === stu.name.trim().toLowerCase());
+        })) return true;
         if (appt.studentId && stu.id && appt.studentId === stu.id) return true;
         const stuNre = String(stu.nre || '').trim();
         const apptNre = String(appt.studentNre || '').trim();

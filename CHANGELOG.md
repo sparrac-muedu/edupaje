@@ -1,6 +1,9 @@
 # Historial de versiones
 
 - **v2.51.6:**
+  - **Nuevos temas «Papel» y «Suave»:** el botón de tema abre un selector con cuatro opciones (*Claro*, *Papel*, *Suave* y *Oscuro*) con iconos, accesible en horizontal en móvil y en lista en escritorio. La elección se aplica al instante, se guarda en el dispositivo y se conserva al volver a abrir la aplicación, con contraste adaptado en tarjetas, badges, botones y tablas.
+  
+- **v2.51.7:**
   - **Reloj compacto y colapsable en móvil:** al pulsar el logotipo de EduPaje se alterna entre una fila única con la hora, la fecha y el estado («12:02 · Vie, 1 de enero» y «● En vivo · En 6 días») y una cabecera ultra-compacta que sustituye el nombre por la fecha y la hora («Vie 1 ene · 12:19») con el badge «● En vivo» justo debajo, dejando las pestañas a la altura máxima. La preferencia se guarda en el dispositivo y el diseño de escritorio no cambia.
 
 - **v2.51.5:**

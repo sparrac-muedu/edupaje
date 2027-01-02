@@ -100,7 +100,7 @@
             card.className = `rounded-2xl p-3.5 flex items-center justify-between gap-3 ${controlesBloqueados ? 'cursor-default' : 'cursor-pointer'} transition-all ${borderAndBg}`;
             if (!controlesBloqueados) card.onclick = () => handleSessionClick(session);
 
-            const subtitleParts = [session.group, session.room].filter(Boolean).join(' · ');
+            const subtitleParts = [getGroupDisplayLabel(getGroupRosterKey(session)), session.room].filter(Boolean).join(' · ');
             const latestLogHtml = (showLogSection && latestLog) ? `
                 <button type="button"${disabledAttr} ${controlesBloqueados ? '' : `onclick="event.stopPropagation(); openRoomOverride(${valorJSParaAtributo(session.id)})"`} title="${controlesBloqueados ? 'Día no lectivo' : 'Pulsa para ver historial o registrar lo visto hoy'}" class="mt-1.5 w-full text-left flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/50 ${controlesBloqueados ? 'opacity-60 cursor-not-allowed' : 'hover:opacity-90'} transition-opacity${disabledClass}">
                     <i data-lucide="book-marked" class="w-3 h-3 shrink-0 text-[#16A34A] dark:text-[#22C55E]"></i>
@@ -153,9 +153,8 @@
             ` : '';
 
             const quickApptBtnHtml = canHostFamilyAppt ? `
-                <button type="button"${disabledAttr} ${controlesBloqueados ? '' : `onclick="event.stopPropagation(); openAppointmentForSlotId(${valorJSParaAtributo(session.id)})"`} title="${controlesBloqueados ? 'Día no lectivo' : 'Agendar cita con familia en este tramo'}" class="min-h-11 px-2 py-2 rounded-lg text-xs font-semibold bg-amber-50/90 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/50 ${controlesBloqueados ? '' : 'hover:bg-amber-100 dark:hover:bg-amber-900/50'} transition-colors inline-flex items-center gap-1${disabledClass}">
-                    <i data-lucide="user-plus" class="w-3 h-3"></i>
-                    <span>+ Cita</span>
+                <button type="button"${disabledAttr} ${controlesBloqueados ? '' : `onclick="event.stopPropagation(); openAppointmentForSlotId(${valorJSParaAtributo(session.id)})"`} title="${controlesBloqueados ? 'Día no lectivo' : 'Agendar cita con familia en este tramo'}" aria-label="${controlesBloqueados ? 'Día no lectivo' : 'Agendar cita con familia en este tramo'}" class="min-h-11 w-11 rounded-lg bg-amber-50/90 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/50 ${controlesBloqueados ? '' : 'hover:bg-amber-100 dark:hover:bg-amber-900/50'} transition-colors inline-flex items-center justify-center${disabledClass}">
+                    <i data-lucide="calendar-plus" class="w-4 h-4"></i>
                 </button>
             ` : '';
 
@@ -1048,7 +1047,7 @@
                     </span>
                 </div>
                 <div class="text-sm font-bold text-[#0F172A] dark:text-white">${escapeHTML(target.title)}</div>
-                <div class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">${escapeHTML([target.group, target.room].filter(Boolean).join(' · '))}</div>
+                <div class="text-xs text-[#475569] dark:text-gray-400 mt-0.5">${escapeHTML([getGroupDisplayLabel(getGroupRosterKey(target)), target.room].filter(Boolean).join(' · '))}</div>
                 ${latestLog ? `<div class="mt-1.5 text-[11px] font-medium text-[#16A34A] dark:text-[#22C55E] truncate">📖 Última sesión (${escapeHTML(formatShortLogDate(latestLog.date))}): ${escapeHTML(latestLog.text)}</div>` : ''}
                 ${overrideText ? `<div class="mt-1.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">⚠ ${escapeHTML(overrideText)}</div>` : ''}
                 <div class="mt-3 flex gap-2">
@@ -1132,7 +1131,7 @@
                         isCurrent ? 'bg-blue-50 dark:bg-[#162033] border-[#2563EB] dark:border-[#3B82F6] shadow-xs' : 'bg-white dark:bg-[#111317] border-[#E2E8F0] dark:border-[#1E222A] hover:border-slate-300 dark:hover:border-gray-700'
                     }`;
                     cell.onclick = () => handleSessionClick(s);
-                    const subText = [s.group, s.room].filter(Boolean).join(' · ');
+                    const subText = [getGroupDisplayLabel(getGroupRosterKey(s)), s.room].filter(Boolean).join(' · ');
                     cell.innerHTML = `
                         <div>
                             <div class="flex items-center justify-between text-[10px] text-[#475569] dark:text-gray-400 tabular-nums mb-1">
