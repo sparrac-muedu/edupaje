@@ -1,5 +1,8 @@
 # Historial de versiones
 
+- **v2.52:**
+  - **Correcciones de temas**
+
 - **v2.51.6:**
   - **Nuevos temas «Papel» y «Suave»:** el botón de tema abre un selector con cuatro opciones (*Claro*, *Papel*, *Suave* y *Oscuro*) con iconos, accesible en horizontal en móvil y en lista en escritorio. La elección se aplica al instante, se guarda en el dispositivo y se conserva al volver a abrir la aplicación, con contraste adaptado en tarjetas, badges, botones y tablas.
   

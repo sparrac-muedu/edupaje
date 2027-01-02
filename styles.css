@@ -697,3 +697,31 @@ html.dark input[type=range]::-webkit-slider-runnable-track {
         background-color: #34D399;
     }
 
+/* Correcciones de compatibilidad: temas Papel y Suave */
+
+/* Papel: estados hover de Tailwind */
+[data-theme="sepia"] .hover\:bg-slate-50:hover,
+[data-theme="sepia"] .hover\:bg-slate-100:hover,
+[data-theme="sepia"] .hover\:bg-slate-200:hover,
+[data-theme="sepia"] .hover\:bg-slate-300:hover,
+[data-theme="sepia"] .hover\:bg-blue-50:hover,
+[data-theme="sepia"] .hover\:bg-amber-50:hover,
+[data-theme="sepia"] .hover\:bg-emerald-50:hover,
+[data-theme="sepia"] .hover\:bg-rose-50:hover {
+    background-color: var(--ep-hover);
+}
+
+/* Suave: superficies adicionales */
+[data-theme="dim"] .dark\:bg-\[\#161920\],
+[data-theme="dim"] .dark\:bg-slate-800 {
+    background-color: var(--ep-card);
+}
+
+/* Suave: estados hover de Tailwind */
+[data-theme="dim"] .dark\:hover\:bg-\[\#1A1D24\]:hover,
+[data-theme="dim"] .dark\:hover\:bg-\[\#1E222A\]:hover,
+[data-theme="dim"] .dark\:hover\:bg-\[\#20242E\]:hover,
+[data-theme="dim"] .dark\:hover\:bg-\[\#23272F\]:hover,
+[data-theme="dim"] .dark\:hover\:bg-slate-800:hover {
+    background-color: var(--ep-hover);
+}
